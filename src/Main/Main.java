@@ -35,6 +35,11 @@ public class Main {
             GameObject testObj = (GameObject) CustomMath.instantiate(new Player());
             testObj.transform.size = new Vector3(0.1, 0.1,1);
             Sprite testSprite = (Sprite) CustomMath.instantiate(new Sprite("images/Car_Green.png", testObj, 0, 30));
+
+            //This is a much better way to have the objects load instead of instantiating sprites too we just instantiate the game objects
+            GameObject newObj = new GameObject(new Vector3(0,0,0),new Vector3(5,10,1),0.0);
+            newObj.sprite = new Sprite("images/Car_Green.png",newObj);//really should have a setsprite function
+            CustomMath.instantiate(newObj);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -44,10 +49,12 @@ public class Main {
             GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
 
             ArrayList<Sprite> sprites = new ArrayList<>();
-
             for(GlobalUpdate listener : listeners){
                 listener.update();
                 if (listener instanceof GameObject go && go.active && go.sprite != null){
+                    go.transform.position.y +=0.01;
+                    go.transform.position.x -=0.01;
+
                     sprites.add(go.sprite);
                 }
             }
