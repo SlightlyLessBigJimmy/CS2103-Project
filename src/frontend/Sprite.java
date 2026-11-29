@@ -10,17 +10,24 @@ import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
-public class Sprite implements GlobalUpdate
-{
+public class Sprite implements GlobalUpdate {
     private final GameObject parentObj; // points to the sprites GameObject
     private Image sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
-    private int zIndex = 0; //higher draws on top
+    private int zIndex = 1; //higher draws on top
     private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
 
     public Sprite(String imgFileName, GameObject parentObj) throws IOException {
-        this(imgFileName, parentObj, 0, 0);
+        this(imgFileName, parentObj, 1, 0);
     }
 
+    /**
+     * Constructor for Sprite
+     * @param imgFileName the source file of this sprite's image
+     * @param parentObj the GameObject this sprite belongs to
+     * @param zIndex the layer this sprite should be drawn on
+     * @param rotationOffset the difference between the default orientation of the sprite and the orientation of the image
+     * @throws IOException if the image file cannot be loaded
+     */
     public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) throws IOException {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
@@ -35,8 +42,12 @@ public class Sprite implements GlobalUpdate
         }
     }
 
-    //returns a real copy of the parent's transform.
-    //(Transform's copy constructor currently copies position into size, so it is not used here.)
+
+    /**
+     * Returns a real copy of the parent's transform. Changing this copy will not affect the parent's transform
+     * (Transform's copy constructor currently copies position into size, so it is not used here.)
+     * @return a copy of this sprite's parent's transform (position vector)
+     */
     public Transform getTransformPos(){
         Transform src = parentObj.transform;
         return new Transform(
@@ -45,14 +56,33 @@ public class Sprite implements GlobalUpdate
                 src.orientation);
     }
 
+    /**
+     * @return the image file associated with this sprite
+     */
     public Image getImage() {
         return sprite;
     }
 
+    /**
+     * @return the layer this sprite should be drawn on
+     */
     public int getZindex() { return zIndex; }
+
+    /**
+     * sets the layer the sprite belongs to. 0 is bottom, 1 is where most sprites go
+     * @param zIndex the layer this sprite should be drawn on
+     */
     public void setZindex(int zIndex) { this.zIndex = zIndex; }
 
+    /**
+     * @return the difference between the default orientation of the sprite and the orientation of the image
+     */
     public double getRotationOffset() { return rotationOffset; }
+
+    /**
+     * I guess this permanently rotates a sprite. We should probaly never use it.
+     * @param degrees the new difference between the default orientation of the sprite and the orientation of the image
+     */
     public void setRotationOffset(double degrees) { this.rotationOffset = degrees; }
 
 }
