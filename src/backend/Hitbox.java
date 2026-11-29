@@ -86,6 +86,14 @@ public class Hitbox implements GlobalUpdate{
         return true;
     }
 
+    /**
+     * Returns true if a ray cast determines that the first vertex in shape A is
+     * within the shape defined B. Used as a helper for intersects2D.
+     * @param verticesA the vertices of the shape to determine if it's inside the other
+     * @param verticesB the vertices of the potential outside shape
+     * @param edgesB the edges of the potential outside shape
+     * @return true if the first of A's vertices is within the shape of B.
+     */
     private static boolean hitboxFullyInsideOther(
             ArrayList<Vector3> verticesA, ArrayList<Vector3> verticesB, ArrayList<Vector3> edgesB)
     {
@@ -130,6 +138,11 @@ public class Hitbox implements GlobalUpdate{
         return newVertices;
     }
 
+    /**
+     * Converts a vertex from world space to the local space of this hitbox
+     * @param vertex the vertex to change the position of
+     * @return The vertex's position in the local space of this hitbox.
+     */
     private Vector3 vertexLocalSpace(Vector3 vertex) {
         vertex = vertex.subtract(this.parentObject.transform.position);
         vertex = vertex.divide(this.parentObject.transform.size);
