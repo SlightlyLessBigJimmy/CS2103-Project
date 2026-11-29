@@ -3,6 +3,7 @@ package backend;
 import javax.swing.event.EventListenerList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 
 public class Hitbox implements GlobalUpdate{
     private final ArrayList<Vector3> vertices; //Positions of vertices on hitboxes relative to their origins.
@@ -13,7 +14,7 @@ public class Hitbox implements GlobalUpdate{
 
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
-        this.vertices = vertices;
+        this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
         this.parentObject = parentObject;
         this.distanceFurthestVertex = vertices.stream().max(
                 (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
@@ -45,9 +46,10 @@ public class Hitbox implements GlobalUpdate{
      * Determines this hitbox is colliding with another based on the first edge intersection found, or if a ray from the first point declares the shape
      * is completely inside the other.
      * @param other The other hitbox to check a collision with.
+     * @throws NoIntersectionException if one shape is strictly inside the other.
      * @return If the hitboxes are colliding, based on a ray of the closest vertex of this hitbox.
      */
-    public boolean intersects2D(Hitbox other) {
+    public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
@@ -56,34 +58,45 @@ public class Hitbox implements GlobalUpdate{
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
         ArrayList<Vector3> otherEdges = edges(other);
 
+        ArrayList<Vector3> intersectionPointsWorldSpace = new ArrayList<>();
+
         for(int i = 0; i < thisVerts.size(); i++) {
             Vector3 vert1 = thisVerts.get(i);
             Vector3 edge1 = thisEdges.get(i);
             for(int j = 0; j < otherVerts.size(); j++) {
                 Vector3 vert2 = otherVerts.get(j);
                 Vector3 edge2 = otherEdges.get(j);
-
-
-                if(linesIntersect(vert1, edge1, vert2, edge2)) {
-                    return true;
-                    //TODO: Collision event of the hit point
-                }
+                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert1, edge1, vert2, edge2));} catch (NoIntersectionException _) {}
+                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));} catch (NoIntersectionException _) {}
             }
         }
 
-        Vector3 ray = new Vector3(Math.random() + 1, Math.random() + 1, 0).normalized().multiply(Integer.MAX_VALUE);
+        if(intersectionPointsWorldSpace.isEmpty()) {
+            if(hitboxFullyInsideOther(thisVerts, otherVerts, otherEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
+            else if(hitboxFullyInsideOther(otherVerts, thisVerts, thisEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
+            else return false;
+        }
 
+        Vector3 meanIntersectionLocation = new Vector3();
+        for(Vector3 intersection : intersectionPointsWorldSpace) {meanIntersectionLocation = meanIntersectionLocation.add(intersection);}
+        meanIntersectionLocation = meanIntersectionLocation.divide(intersectionPointsWorldSpace.size());
+
+        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other));
+
+        return true;
+    }
+
+    private static boolean hitboxFullyInsideOther(
+            ArrayList<Vector3> verticesA, ArrayList<Vector3> verticesB, ArrayList<Vector3> edgesB)
+    {
+        Vector3 ray = new Vector3(Math.random() + 1, Math.random() + 1, 0).normalized().multiply(Integer.MAX_VALUE);
         int intersections = 0;
 
-        for (int i = 0; i < otherEdges.size(); i++) {
-            if (rayIntersect(thisVerts.get(1), ray, otherVerts.get(i), otherEdges.get(i))) intersections++;
+        for (int i = 0; i < edgesB.size(); i++) {
+            if (rayIntersect(verticesA.get(1), ray, verticesB.get(i), edgesB.get(i))) intersections++;
         }
 
-        if(intersections % 2 == 1) {
-            //TODO: Collision event of vertices closest to the collision in relative space.
-            return true;
-        }
-        else return false;
+        return intersections % 2 == 1;
     }
 
     /**A point on an edge can never be farther from the origin than the farthest vertex.
@@ -115,6 +128,13 @@ public class Hitbox implements GlobalUpdate{
             newVertices.add(vert);
         }
         return newVertices;
+    }
+
+    private Vector3 vertexLocalSpace(Vector3 vertex) {
+        vertex = vertex.subtract(this.parentObject.transform.position);
+        vertex = vertex.divide(this.parentObject.transform.size);
+        vertex = vertex.unrotate2D(this.parentObject.transform.orientation);
+        return vertex;
     }
 
     /**
@@ -171,4 +191,28 @@ public class Hitbox implements GlobalUpdate{
 
         return t <= 1 && s <= 1 && t >= 0 && s >= 0;
     }
+
+    /**
+     * Determines where two lines intersect. Does not check to see if the lines actually intersect in their ranges.
+     *
+     * @param point1 First line segment's beginning
+     * @param slopes1 First line segment's direction and magnitude
+     * @param point2 Second line segment's beginning
+     * @param slopes2 Second line segment's direction and magnitude
+     *
+     * @return Where the lines intersect,
+     */
+    private static Vector3 whereLinesIntersect(
+            Vector3 point1, Vector3 slopes1, Vector3 point2, Vector3 slopes2
+    ) throws NoIntersectionException{
+
+        //Time the x is equal
+        double t = (slopes2.x * (point2.y - point1.y) - slopes2.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
+        //Time the y is equal
+        double s = (slopes1.x * (point2.y - point1.y) - slopes1.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
+
+        if( ! (t <= 1 && s <= 1 && t >= 0 && s >= 0)) throw new NoIntersectionException("Didn't intersect.");
+        return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
+    }
 }
+
