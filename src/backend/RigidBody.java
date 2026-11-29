@@ -25,6 +25,9 @@ public class RigidBody implements GlobalUpdate{
         this.centerOfMass = new Vector3();
     }
 
+    /**
+     * Update is called once every frame
+     */
     public void update() {
         updateLinear();
         updateAngular();
@@ -67,6 +70,10 @@ public class RigidBody implements GlobalUpdate{
         torqueAccumulator = 0; //TODO: This method makes instantaneous forces less impactful at higher frame rates.
     }
 
+    /**
+     * Sets the total mass of this object.
+     * @param mass the new mass of the object.
+     */
     public void setMass(double mass) {
         if (mass <= 0 || Double.isInfinite(mass)) {
             inverseMass = 0;
@@ -75,6 +82,10 @@ public class RigidBody implements GlobalUpdate{
         }
     }
 
+    /**
+     * Sets the rotational inertia of this object.
+     * @param inertia the new rotational intertia of the object.
+     */
     public void setInertia(double inertia) {
         if (inertia <= 0 || Double.isInfinite(inertia)) {
             inverseInertia = 0;
@@ -83,6 +94,10 @@ public class RigidBody implements GlobalUpdate{
         }
     }
 
+    /**
+     * Get the mass of this object.
+     * @return the mass of this object.
+     */
     public double getMass() {
         if (inverseMass == 0) {
             return Double.POSITIVE_INFINITY;
@@ -90,18 +105,34 @@ public class RigidBody implements GlobalUpdate{
         return 1.0 / inverseMass;
     }
 
+    /**
+     * Add a force to this object.
+     * @param force the force to add this frame.
+     */
     public void addForce(Vector3 force) {
         forceAccumulator = forceAccumulator.add(force);
     }
 
+    /**
+     * Immediately add a change in momentum for this object.
+     * @param impulse the instantaneous change to add.
+     */
     public void addImpulse(Vector3 impulse) {
         linearVelocity = linearVelocity.add(impulse.multiply(inverseMass));
     }
 
+    /**
+     * Add a torque to this object.
+     * @param torque the torque to add, where positive is clockwise.
+     */
     public void addTorque(double torque) {
         torqueAccumulator += torque;
     }
 
+    /**
+     * Add an instantaneous change to the angular momentum.
+     * @param impulse the instantaneous change to add.
+     */
     public void addAngularImpulse(double impulse) {
         angularVelocity += impulse * inverseInertia;
     }

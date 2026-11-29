@@ -5,35 +5,68 @@ public class Vector3{
     public double y;
     public double z;
 
+    /**
+     * Create a new vector at the origin
+     */
     public Vector3(){
         new Vector3(0,0,0);
     }
+
+    /**
+     * Create a new vector at specified coordinates
+     * @param x the x
+     * @param y the y
+     * @param z the z
+     */
     public Vector3(double x, double y, double z){
         this.x = x;
         this.y = y;
         this.z = z;
     }
 
-    //adds up all dimensions of the vector
+    /**
+     * Sum the components of this vector
+     * @return the sum of the components of this vector.
+     */
     public double sum(){
         return this.x+this.y+this.z;
     }
 
-    //multiplies by another vector or a scalar
+    /**
+     * Multiply this Vector3 component wise by another Vector3.
+     * @param other the other Vector3.
+     * @return the new vector
+     */
     public Vector3 multiply(Vector3 other){
         return new Vector3(this.x * other.x, this.y * other.y, this.z * other.z);
     }
+
+    /**
+     * Multiply this Vector3 by a factor.
+     * @param scalar the factor to multiply by
+     * @return the new vector
+     */
     public Vector3 multiply(double scalar){
         return new Vector3(this.x * scalar, this.y * scalar, this.z * scalar);
     }
 
-    //divides by another vector (component-wise) or a scalar
+    /**
+     * Divide this Vector3 component wise by another Vector3.
+     * @param other the other Vector3.
+     * @return the new vector
+     */
     public Vector3 divide(Vector3 other){
         if (other.x == 0 || other.y == 0 || other.z == 0){
             throw new IllegalStateException("no noo divide by zero");
         }
         return new Vector3(this.x / other.x, this.y / other.y, this.z / other.z);
     }
+
+    /**
+     * Divide this Vector3 by a factor.
+     * @param scalar the factor to divide by
+     * @return the new vector
+     */
     public Vector3 divide(double scalar){
         if (scalar == 0){
             throw new IllegalStateException("no noo divide by zero");
@@ -41,7 +74,11 @@ public class Vector3{
         return new Vector3(this.x / scalar, this.y / scalar, this.z / scalar);
     }
 
-    //adds another vector or scalar to this
+    /**
+     * adds another vector or scalar to this
+     * @param other the vector or scalar to add
+     * @return the new vector
+     */
     public Vector3 add(Vector3 other){
         return new Vector3(this.x + other.x, this.y + other.y, this.z + other.z);
     }
@@ -57,14 +94,28 @@ public class Vector3{
         return new Vector3(this.x - scalar, this.y - scalar, this.z - scalar);
     }
 
+    /**
+     * Get the magnitude of this Vector3.
+     * @return The magnitude of this Vector3.
+     */
     public double magnitude(){
         return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2) + Math.pow(this.z , 2));
     }
 
+    /**
+     * Get the dot product between this Vector3 and the other Vector#.
+     * @param other the other Vector3.
+     * @return The dot product of this Vector3 and the other Vector3.
+     */
     public double dot(Vector3 other){
         return this.x * other.x + this.y * other.y + this.z * other.z;
     }
 
+    /**
+     * Get the distance between this and the other vector3 object representing points
+     * @param other the other point
+     * @return the distance between this vector3 and the other vector3 representing points
+     */
     public double distance(Vector3 other) {return line(other).magnitude();}
 
     /**
@@ -74,6 +125,10 @@ public class Vector3{
      */
     public Vector3 line(Vector3 other) {return new Vector3(other.x-this.x, other.y-this.y, other.z-this.z);}
 
+    /**
+     * Return the direction of this vector as a unit vector.
+     * @return a unit vector representing this vector's direction.
+     */
     public Vector3 normalized() {
         double magnitude = magnitude();
         return new Vector3(this.x / magnitude, this.y / magnitude, this.z / magnitude);
@@ -93,6 +148,11 @@ public class Vector3{
                 );
     }
 
+    /**
+     * Rotates a Vector3 around (0,0) on the (x,y) plane.
+     * @param orientation The angle, in degrees, to anti rotate by.
+     * @return A new Vector3 which represents the caller rotated.
+     */
     public Vector3 unrotate2D(double orientation) {
         double radians = Math.toRadians(orientation);
         return new Vector3(
