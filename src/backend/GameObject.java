@@ -6,6 +6,7 @@ import java.awt.*;
 
 public class GameObject implements GlobalUpdate{
     public boolean active = true;
+    //a vector that points to the center of the object
     public Transform transform;
     public Sprite sprite;
     private String spriteId;

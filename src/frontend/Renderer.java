@@ -11,17 +11,22 @@ import backend.Transform;
 import javax.swing.*;
 
 
-//This class is a JFrame that handles the rendering of each sprite
+//This class is a JFrame in which the entire game is rendered.
 public class Renderer extends JFrame {
     private final BufferStrategy strategy;
     private final double pxPerGameUnit;
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
     private Color clearColor = Color.BLACK;
 
+    /**
+     * constructor for the main content frame on which things are rendered
+     * @param width the width of the game's window
+     * @param height the height of the game's window
+     */
     public Renderer(int width, int height){
         this.setTitle("Jersey Slide");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setResizable(false);// TODO Change later
+        this.setResizable(false);// TODO Make the window resize dynamically or have a fullscreen mode
 
         //this panel is what allows us to check for MouseEvents inside the application
         JPanel screen = (JPanel) this.getContentPane();
@@ -38,11 +43,21 @@ public class Renderer extends JFrame {
         this.createBufferStrategy(2);// 2 buffers should be plenty
         strategy = this.getBufferStrategy();
 
+        //the ratio of on-screen pixels to on-screen game units
         pxPerGameUnit = (double) height / GAME_UNITS_TALL;
     }
 
+    /**
+     * sets the color of that will be displayed if nothing else is rendered at a particular pixel
+     * @param color the new color to use
+     */
     public void setClearColor(Color color) { this.clearColor = color; }
 
+    /**
+     * renders a single frame and displays it using the bufferstrategy
+     * @param renderableSprites a list of all the sprites that should be visible
+     * @param camera a transform relating how far away the bottom of the screen is from the game origin
+     */
     public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
         //Standard BufferStrategy loop: redraw if the buffer was lost/restored mid-frame
         do {
@@ -66,7 +81,16 @@ public class Renderer extends JFrame {
         Toolkit.getDefaultToolkit().sync(); //avoids stutter on Linux/macOS
     }
 
-    //Draws one full frame into g. Static + package-private so it can be tested on a BufferedImage without a window.
+    /**
+     *  Draws one full frame into g. Static + package-private so it can be tested on a BufferedImage without a window.
+     * @param g the graphics object the frame is drawn on.
+     * @param sprites a list of all the sprites that might be visible
+     * @param camera the location of the area onscreen relative to the game origin
+     * @param viewW the width of the renderable area
+     * @param viewH the height of the renderable area
+     * @param pxPerGameUnit the ratio of on-screen pixels to on-screen game units
+     * @param clearColor the color of that will be displayed if nothing else is rendered at a particular pixel
+     */
     static void drawFrame(Graphics2D g, ArrayList<Sprite> sprites, Transform camera,
                           int viewW, int viewH, double pxPerGameUnit, Color clearColor) {
         //clear the previous frame, otherwise moving/rotating sprites smear
@@ -88,7 +112,15 @@ public class Renderer extends JFrame {
         }
     }
 
-    //Draws a single sprite centered on its transform position, rotated by its orientation, scaled to its size
+    /**
+     * Draws a single sprite centered on its transform position, rotated by its orientation, scaled to its size
+     * @param g the graphics object the sprite is drawn on.
+     * @param sprite the sprite object
+     * @param camera the location of the area onscreen relative to the game origin
+     * @param viewW the width of the renderable area
+     * @param viewH the height of the renderable area
+     * @param pxPerGameUnit the ratio of on-screen pixels to on-screen game units
+     */
     static void drawSprite(Graphics2D g, Sprite sprite, Transform camera, int viewW, int viewH, double pxPerGameUnit) {
         Image img = sprite.getImage();
         if (img == null) return;
@@ -115,12 +147,29 @@ public class Renderer extends JFrame {
 
     }
 
-    //calculates where obj is drawn on screen based off of relative position to the camera and adjusted to game scale via game units
-    //the camera sits in the middle of the screen; game y goes up, screen y goes down
+    /**
+     * calculates where obj is drawn on screen based off of relative position to the camera and adjusted to game scale via game units
+     * the camera sits in the middle of the screen; game y goes up, screen y goes down
+     * @param camera the location of the area onscreen relative to the game origin
+     * @param obj the object whose onscreen position will be calculated
+     * @param viewW the width of the viewing area
+     * @param pxPerGameUnit the ratio of on-screen pixels to on-screen game units
+     * @return the on-screen X position where the center of the center of the sprite should be
+     */
     public static double projectX(Transform camera, Transform obj, int viewW, double pxPerGameUnit){
         double camX = (camera == null) ? 0 : camera.position.x;
         return viewW / 2.0 + (obj.position.x - camX) * pxPerGameUnit;
     }
+
+    /**
+     * calculates where obj is drawn on screen based off of relative position to the camera and adjusted to game scale via game units
+     * the camera sits in the middle of the screen; game y goes up, screen y goes down
+     * @param camera the location of the area onscreen relative to the game origin
+     * @param obj the object whose onscreen position will be calculated
+     * @param viewH the width of the viewing area
+     * @param pxPerGameUnit the ratio of on-screen pixels to on-screen game units
+     * @return the on-screen Y position where the center of the center of the sprite should be
+     */
     public static double projectY(Transform camera, Transform obj, int viewH, double pxPerGameUnit){
         double camY = (camera == null) ? 0 : camera.position.y;
         return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
