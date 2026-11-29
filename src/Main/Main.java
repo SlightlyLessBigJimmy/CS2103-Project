@@ -4,7 +4,6 @@ import backend.*;
 import frontend.*;
 
 import javax.swing.event.EventListenerList;
-import java.io.IOException;
 import java.util.ArrayList;
 
 public class Main {
@@ -14,7 +13,10 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
+    public static GameManager gameManager;
+
     public static Transform camera;
+
 
     //problably wanna change this later for proper encapsulation
     public static void addToUpdateListeners(GlobalUpdate listener){
@@ -26,18 +28,12 @@ public class Main {
     }
 
     public static void main() {
-
         Renderer renderer = new Renderer(900,600);
         renderer.setVisible(true);
         renderer.setVisible(true);
+
+        gameManager = Methods.instantiate(new GameManager());
         camera = new Transform();
-        try {
-            GameObject testObj = (GameObject) CustomMath.instantiate(new Player());
-            testObj.transform.size = new Vector3(0.1, 0.1,1);
-            Sprite testSprite = (Sprite) CustomMath.instantiate(new Sprite("images/Car_Green.png", testObj, 0, 30));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
 
         while (isRunning){
             if(!fixedTime) Timing.updateTime(); else Timing.updateTime(fixedFrameRate);

@@ -2,15 +2,12 @@ package backend;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
-import java.net.http.WebSocket;
-
-import static backend.CustomMath.lerp;
 
 public class Player extends Car implements KeyListener, GlobalUpdate {
-    private boolean movingUp = false;
-    private boolean movingDown = false;
-    private boolean turningRight = false;
-    private boolean turningLeft = false;
+    private boolean upHeld = false;
+    private boolean downHeld = false;
+    private boolean rightHeld = false;
+    private boolean leftHeld = false;
     //TODO: get the key pressed connected to the panel listeners
 
     @Override
@@ -20,68 +17,52 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_W) {
-            if(!movingUp)
-                movingUp = true;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_S) {
-            if(!movingDown)
-                movingDown = true;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_A) {
-            if(!turningLeft)
-                turningLeft = true;
-        }
-        if (e.getKeyCode() == KeyEvent.VK_D) {
-            if(!turningRight)
-                turningRight = true;
-        }
+        upHeld = e.getKeyCode() == KeyEvent.VK_W;
+        downHeld = e.getKeyCode() == KeyEvent.VK_S;
+        leftHeld = e.getKeyCode() == KeyEvent.VK_A;
+        rightHeld = e.getKeyCode() == KeyEvent.VK_D;
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_W) {
-            if(movingUp)
-                movingUp = false;
+            if(upHeld)
+                upHeld = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_S) {
-            if(movingDown)
-                movingDown = false;
+            if(downHeld)
+                downHeld = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_A) {
-            if(turningLeft)
-                turningLeft = false;
+            if(leftHeld)
+                leftHeld = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_D) {
-            if(turningRight)
-                turningRight = false;
+            if(rightHeld)
+                rightHeld = false;
         }
     }
 
-    public double getAccelerationInput() {
-        return accelerationInput;
-    }
-
-    public double getSteeringInput() {
-        return steeringInput;
-    }
-
-    @Override
     public void update() {
-        //TODO: make sure the actual numbers for the lerping works
-        double currentAccel = getAccelerationInput();
-        double currentSteer = getSteeringInput();
-        double steering = currentSteer;
-        double acceleration = currentAccel;
-        if(movingUp){
-            acceleration = lerp(currentAccel, 1, 1.0);
+        super.update();
+        int steering;
+        int acceleration;
+        if(upHeld){
+            acceleration = 1;
         }
-        else if(movingDown)
-            acceleration = lerp(currentAccel, -1, 1.0);
-        if(turningLeft)
-            steering = lerp(currentSteer, -1, 1.0);
-        else if(turningRight)
-            steering = lerp(currentSteer, 1, 1.0);
+        else if(downHeld)
+            acceleration = -1;
+        else{
+            acceleration = 0;
+        }
+        if(leftHeld)
+            steering = -1;
+        else if(rightHeld)
+            steering = 1;
+        else{
+            steering = 0;
+        }
+
         updateInputs(acceleration, steering);
     }
 }

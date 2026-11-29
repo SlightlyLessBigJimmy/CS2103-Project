@@ -5,7 +5,6 @@ import java.awt.image.BufferStrategy;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-import backend.Player;
 import backend.Transform;
 
 import javax.swing.*;

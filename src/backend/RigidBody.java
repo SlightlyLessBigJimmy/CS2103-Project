@@ -34,9 +34,8 @@ public class RigidBody implements GlobalUpdate{
      * Updates linear-related physics of this RigidBody.
      */
     private void updateLinear(){
-        Vector3 acceleration = forceAccumulator.multiply(inverseMass);
-
-        linearVelocity = linearVelocity.add(acceleration.multiply(Timing.deltaTime()));
+        Vector3 linearAcceleration = forceAccumulator.multiply(inverseMass);
+        linearVelocity = linearVelocity.add(linearAcceleration.multiply(Timing.deltaTime()));
 
         linearVelocity = linearVelocity.multiply(Math.exp(-linearDrag * Timing.deltaTime()));
 

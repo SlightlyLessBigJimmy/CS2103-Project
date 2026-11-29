@@ -21,7 +21,7 @@ public class Sprite implements GlobalUpdate
         this(imgFileName, parentObj, 0, 0);
     }
 
-    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) throws IOException {
+    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
         this.rotationOffset = rotationOffset;
