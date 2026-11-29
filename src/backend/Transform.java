@@ -5,18 +5,31 @@ public class Transform {
     public Vector3 size;
     public double orientation;
 
+    /**
+     * Initializes a new transform at the origin, with the default size, with no rotation.
+     */
     public Transform(){
         position = new Vector3(0,0, 0);
         size = new Vector3(1,1, 1);
         orientation = 0;
     }
 
+    /**
+     * Initializes a new transform with an initial position, scale, and rotation
+     * @param position the initial position
+     * @param size the initial scale
+     * @param orientation the initial rotation angle
+     */
     public Transform(Vector3 position, Vector3 size, double orientation){
         this.position = position;
         this.size = size;
         this.orientation = orientation;
     }
 
+    /**
+     * Creates an exact duplicate of another transform
+     * @param other the transform to duplicate the parameters of
+     */
     public Transform(Transform other){
         this.position = other.position;
         this.size = other.position;

@@ -45,6 +45,7 @@ public class Main {
         }
 
         while (isRunning){
+            System.out.println(Timing.deltaTime());
             if(!fixedTime) Timing.updateTime(); else Timing.updateTime(fixedFrameRate);
             GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
 

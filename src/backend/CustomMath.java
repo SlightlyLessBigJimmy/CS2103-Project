@@ -2,12 +2,17 @@ package backend;
 import Main.Main;
 
 public class CustomMath {//this name is really stupid but idk what to call this
-    //this class is just a spot to put all our math functions that might be needed anywhere and dont fit in one class.
+    //this class is just a spot to put all our math functions that might be needed anywhere and don't fit in one class.
 
     public static double lerp(double start, double end, double t){
         return start + (end - start) * t;
     }
 
+    /**
+     * Enables every-frame updates for any object that extends GlobalUpdate. Typically, this includes GameObjects.
+     * @param object the object to enable updates for.
+     * @return the object.
+     */
     public static GlobalUpdate instantiate(GlobalUpdate object){
         Main.addToUpdateListeners(object);
         return object;

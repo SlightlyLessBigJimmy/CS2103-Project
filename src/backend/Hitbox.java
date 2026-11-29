@@ -46,6 +46,7 @@ public class Hitbox implements GlobalUpdate{
      * Determines this hitbox is colliding with another based on the first edge intersection found, or if a ray from the first point declares the shape
      * is completely inside the other.
      * @param other The other hitbox to check a collision with.
+     * @throws NoIntersectionException if one shape is strictly inside the other.
      * @return If the hitboxes are colliding, based on a ray of the closest vertex of this hitbox.
      */
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
@@ -53,15 +54,11 @@ public class Hitbox implements GlobalUpdate{
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         ArrayList<Vector3> thisEdges = edges(this);
-        HashMap<Vector3, connectedVertices> thisConnectedVertices = connectedVertices(this, thisEdges);
 
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
         ArrayList<Vector3> otherEdges = edges(other);
 
-        //Stores the first intersection an edge has to calculate a midpoint if it is intersected again
-        HashMap<Vector3, ArrayList<Vector3>> edgeAlreadyIntersected = new HashMap<>();
-        //Stores a vertex if its edge is involved in a collision. Maps to false on the first involvement, and true on subsequent ones.
-        HashMap<Vector3, Boolean> vertexInvolved = new HashMap<>();
+        ArrayList<Vector3> intersectionPointsWorldSpace = new ArrayList<>();
 
         for(int i = 0; i < thisVerts.size(); i++) {
             Vector3 vert1 = thisVerts.get(i);
@@ -69,60 +66,34 @@ public class Hitbox implements GlobalUpdate{
             for(int j = 0; j < otherVerts.size(); j++) {
                 Vector3 vert2 = otherVerts.get(j);
                 Vector3 edge2 = otherEdges.get(j);
-                try{
-                    Vector3 collisionPoint = whereLinesIntersect(vert1, edge1, vert2, edge2);
-
-                    if(!edgeAlreadyIntersected.containsKey(edge1)) edgeAlreadyIntersected.put(edge1, new ArrayList<>());
-                    edgeAlreadyIntersected.get(edge1).add(collisionPoint);
-
-                    //Assign vectors of this hitbox to local space, then put them in vertexInvolved
-                    vert1 = thisConnectedVertices.get(edge1).vertex1;
-                    Vector3 vert3 = thisConnectedVertices.get(edge1).vertex2;
-
-                    if(vertexInvolved.containsKey(vert1)) vertexInvolved.put(vert1, true); else vertexInvolved.put(vert1, false);
-                    if(vertexInvolved.containsKey(vert3)) vertexInvolved.put(vert3, true); else vertexInvolved.put(vert3, false);
-
-                } catch (NoIntersectionException _) {}
+                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert1, edge1, vert2, edge2));} catch (NoIntersectionException _) {}
+                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));} catch (NoIntersectionException _) {}
             }
         }
 
-        ArrayList<Vector3> collisionsWorldSpace = new ArrayList<>();
-
-        edgeAlreadyIntersected.forEach(
-            (_, value) -> {
-                if(value.size() < 2) return;
-                Vector3 total = new Vector3();
-                for(Vector3 vector : value) total.add(vector);
-                collisionsWorldSpace.add(total.divide(value.size()));
-            }
-        );
-
-        ArrayList<Vector3> collisionsLocalSpace = new ArrayList<>();
-
-        vertexInvolved.forEach(
-                (key, value) -> {
-                    if(value) collisionsLocalSpace.add(key);
-                }
-        );
-
-        for(Vector3 collision : collisionsWorldSpace) {
-            collision.subtract(parentObject.transform.position);
-            collision.divide(parentObject.transform.size);
-            collision.unrotate2D(parentObject.transform.orientation);
-            collisionsLocalSpace.add(collision);
+        if(intersectionPointsWorldSpace.isEmpty()) {
+            if(hitboxFullyInsideOther(thisVerts, otherVerts, otherEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
+            else if(hitboxFullyInsideOther(otherVerts, thisVerts, thisEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
+            else return false;
         }
 
-        for(Vector3 collision : collisionsLocalSpace) onCollision(new CollisionEvent(this, collision, other));
+        Vector3 meanIntersectionLocation = new Vector3();
+        for(Vector3 intersection : intersectionPointsWorldSpace) {meanIntersectionLocation = meanIntersectionLocation.add(intersection);}
+        meanIntersectionLocation = meanIntersectionLocation.divide(intersectionPointsWorldSpace.size());
 
+        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other));
 
-        if(!collisionsLocalSpace.isEmpty()) return true;
-
-        if(hitboxFullyInsideOther(thisVerts, otherVerts, otherEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
-        if(hitboxFullyInsideOther(otherVerts, thisVerts, thisEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
-
-        return false;
+        return true;
     }
 
+    /**
+     * Returns true if a ray cast determines that the first vertex in shape A is
+     * within the shape defined B. Used as a helper for intersects2D.
+     * @param verticesA the vertices of the shape to determine if it's inside the other
+     * @param verticesB the vertices of the potential outside shape
+     * @param edgesB the edges of the potential outside shape
+     * @return true if the first of A's vertices is within the shape of B.
+     */
     private static boolean hitboxFullyInsideOther(
             ArrayList<Vector3> verticesA, ArrayList<Vector3> verticesB, ArrayList<Vector3> edgesB)
     {
@@ -168,6 +139,18 @@ public class Hitbox implements GlobalUpdate{
     }
 
     /**
+     * Converts a vertex from world space to the local space of this hitbox
+     * @param vertex the vertex to change the position of
+     * @return The vertex's position in the local space of this hitbox.
+     */
+    private Vector3 vertexLocalSpace(Vector3 vertex) {
+        vertex = vertex.subtract(this.parentObject.transform.position);
+        vertex = vertex.divide(this.parentObject.transform.size);
+        vertex = vertex.unrotate2D(this.parentObject.transform.orientation);
+        return vertex;
+    }
+
+    /**
      * Create vectors that draw from each vertex to the next one's, as though in a circular linked list.
      * @param hitbox The hitbox whose vertices to draw edges between
      * @return Vectors with magnitude and direction such that they draw from the corresponding vertex to the next one in the list.
@@ -180,32 +163,6 @@ public class Hitbox implements GlobalUpdate{
         }
         edges.add(vertices.getLast().line(vertices.getFirst()));
         return edges;
-    }
-
-    /**
-     * Relates vertices in local space to their edges in world space. Serves as a helper to intersects2D.
-     * @param hitbox The hitbox to operate on the vertices of
-     * @param allEdges The edges of the hitbox, as returned by the edges method.
-     * @return A hashmap connecting each edge in world space to the two vertices that it is made from.
-     */
-    private static HashMap<Vector3, connectedVertices> connectedVertices(Hitbox hitbox, ArrayList<Vector3> allEdges) {
-        HashMap<Vector3, connectedVertices> map = new HashMap<>();
-        ArrayList<Vector3> vertices = hitbox.vertices;
-
-        //Map all the edges, except for the last, to their vertices
-        for(int i = 0; i < vertices.size()-1; i++) {
-            Vector3 vert1 = vertices.get(i); //Starting vertex
-            Vector3 vert2 = vertices.get(i+1); //Ending vertex
-            connectedVertices verticesRecord = new connectedVertices(vert1, vert2);
-            map.put(allEdges.get(i), verticesRecord);
-        }
-
-        Vector3 vert1 = vertices.getLast(); //Starting vertex
-        Vector3 vert2 = vertices.getFirst(); //Ending vertex
-        connectedVertices verticesRecord = new connectedVertices(vert1, vert2);
-        map.put(allEdges.getLast(), verticesRecord);
-
-        return map;
     }
 
     /**
@@ -268,10 +225,7 @@ public class Hitbox implements GlobalUpdate{
         double s = (slopes1.x * (point2.y - point1.y) - slopes1.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
 
         if( ! (t <= 1 && s <= 1 && t >= 0 && s >= 0)) throw new NoIntersectionException("Didn't intersect.");
-        return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * s, 0);
+        return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
     }
-
-    //Used to map vertices and edges to each other
-    private record connectedVertices(Vector3 vertex1, Vector3 vertex2) {}
 }
 

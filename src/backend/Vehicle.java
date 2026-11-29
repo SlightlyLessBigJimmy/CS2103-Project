@@ -1,6 +1,6 @@
 package backend;
 
-public abstract class Vehicle extends GameObject{
+public abstract class Vehicle extends GameObject implements GlobalUpdate{
     //TODO: transform and position things
     private boolean isCrashed; //So it can be towed
 

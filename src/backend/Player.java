@@ -74,14 +74,15 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
         double steering = currentSteer;
         double acceleration = currentAccel;
         if(movingUp){
-            acceleration = lerp(currentAccel, 1, 1.0);
+            acceleration = lerp(currentAccel, 1, 0.5);
         }
         else if(movingDown)
-            acceleration = lerp(currentAccel, -1, 1.0);
+            acceleration = lerp(currentAccel, -1, 0.5);
         if(turningLeft)
-            steering = lerp(currentSteer, -1, 1.0);
+            steering = lerp(currentSteer, -1, 0.5);
         else if(turningRight)
-            steering = lerp(currentSteer, 1, 1.0);
+            steering = lerp(currentSteer, 1, 0.5);
+
         updateInputs(acceleration, steering);
     }
 }
