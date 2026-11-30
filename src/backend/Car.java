@@ -68,9 +68,12 @@ public class Car extends Vehicle{
     /**
      * Update is called every frame.
      */
+    @Override
     public void update(){
+       // System.out.println("car update");
         applyEngineForce();
         applySteering();
+        rigidBody.update();
     }
 
     /**
