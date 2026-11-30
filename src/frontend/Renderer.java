@@ -125,4 +125,9 @@ public class Renderer extends JFrame implements InputListener{
         double camY = (camera == null) ? 0 : camera.position.y;
         return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
     }
+
+    @Override
+    public void onAction(String action, boolean pressed) {
+        //TODO: implement controls
+    }
 }
