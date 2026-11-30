@@ -9,9 +9,10 @@ import backend.Transform;
 
 import javax.swing.*;
 
+import Main.Main;
 
 //This class is a JFrame that handles the rendering of each sprite
-public class Renderer extends JFrame {
+public class Renderer extends JFrame implements InputListener{
     private final BufferStrategy strategy;
     private final double pxPerGameUnit;
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
@@ -123,5 +124,33 @@ public class Renderer extends JFrame {
     public static double projectY(Transform camera, Transform obj, int viewH, double pxPerGameUnit){
         double camY = (camera == null) ? 0 : camera.position.y;
         return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
+    }
+
+
+
+    //todo move this code into the gamescreen class
+    @Override
+    public void onAction(String action, boolean pressed){//we just detect the move on each screen in the frontend and let the backend know
+        Player player = Main.player;
+        if (player == null) return;
+        switch (action){
+            case "drive" ->{
+                System.out.println("Driving");
+                player.accelerate(pressed);
+            }
+            case "brake" ->{
+                System.out.println("Braking");
+                player.brake(pressed);
+            }
+            case "left" -> {
+                System.out.println("Turning left");
+                player.turningLeft(pressed);
+            }
+            case "right" ->{
+                System.out.println("Turning right");
+                player.turningRight(pressed);
+            }
+            default -> {}//we dont care about this input
+        }
     }
 }

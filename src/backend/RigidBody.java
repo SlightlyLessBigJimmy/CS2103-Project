@@ -26,9 +26,11 @@ public class RigidBody implements GlobalUpdate{
     }
 
     /**
-     * Update is called once every frame
+     * Update is called once every frame:      false but brody fixed it
      */
+    @Override
     public void update() {
+       // System.out.println("AM I BEIGN CLLAED AT ALLLLLL");
         updateLinear();
         updateAngular();
     }
