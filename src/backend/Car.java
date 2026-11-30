@@ -15,8 +15,8 @@ public class Car extends Vehicle{
     private final double turnFactor;
     private double rotationAngle;
 
-    protected double accelerationInput;
-    protected double steeringInput;
+    protected int accelerationInput;
+    protected int steeringInput;
 
     private RigidBody rigidBody = new RigidBody(this);
     private Hitbox hitbox;
@@ -25,32 +25,16 @@ public class Car extends Vehicle{
     //region Constructors
 
     public Car() {
-        turnFactor = 3.5;
-        accelerationFactor = 30;
+        turnFactor = 0.15;
+        accelerationFactor = 70;
         driftFactor = 0.95;
-        maxSpeed = 20;
+        maxSpeed = 9000;
         maxReverseSpeed = this.maxSpeed/2;
         maxDragResistance = 3;
 
         accelerationInput = 0;
         steeringInput = 0;
         rotationAngle = 0;
-    }
-
-    public Car(double turnFactor, double accelerationFactor, double driftFactor, double maxSpeed,
-               double maxReverseSpeed, double maxDragResistance,
-               double accelerationInput, double steeringInput, double rotationAngle) {
-        //TODO: Improve this because it's horrible to use
-        this.turnFactor = turnFactor;
-        this.accelerationFactor = accelerationFactor;
-        this.driftFactor = driftFactor;
-        this.maxSpeed = maxSpeed;
-        this.maxReverseSpeed = maxReverseSpeed;
-        this.maxDragResistance = maxDragResistance;
-
-        this.accelerationInput = accelerationInput;
-        this.steeringInput = steeringInput;
-        this.rotationAngle = rotationAngle;
     }
 
     //endregion
@@ -60,7 +44,7 @@ public class Car extends Vehicle{
      * @param acceleration the linear input
      * @param steering the angular input
      */
-    public void updateInputs(double acceleration, double steering){
+    public void updateInputs(int acceleration, int steering){
         this.accelerationInput = acceleration;
         this.steeringInput = steering;
     }
@@ -122,7 +106,7 @@ public class Car extends Vehicle{
     private boolean speedConstraints() {
         double velocityForwards = this.transform.up().dot(rigidBody.linearVelocity);
         //limit speed reverse
-        if (velocityForwards < maxReverseSpeed  && accelerationInput < 0) return true;
+        if (velocityForwards < -maxReverseSpeed  && accelerationInput < 0) return true;
         //limit to max speed while accelerating
         return rigidBody.linearVelocity.magnitude() > maxSpeed && accelerationInput > 0;
     }
