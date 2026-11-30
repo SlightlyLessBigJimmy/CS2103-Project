@@ -2,12 +2,16 @@ package backend;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.net.http.WebSocket;
+
+import static backend.CustomMath.lerp;
 
 public class Player extends Car implements KeyListener, GlobalUpdate {
-    private boolean upHeld = false;
-    private boolean downHeld = false;
-    private boolean rightHeld = false;
-    private boolean leftHeld = false;
+    private boolean movingUp = false;
+    private boolean movingDown = false;
+    private boolean turningRight = false;
+    private boolean turningLeft = false;
+    private GameObject playerObj;
     //TODO: get the key pressed connected to the panel listeners
 
     @Override
@@ -17,53 +21,84 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        upHeld = e.getKeyCode() == KeyEvent.VK_W;
-        downHeld = e.getKeyCode() == KeyEvent.VK_S;
-        leftHeld = e.getKeyCode() == KeyEvent.VK_A;
-        rightHeld = e.getKeyCode() == KeyEvent.VK_D;
+        if (e.getKeyCode() == KeyEvent.VK_W) {
+            if(!movingUp)
+                movingUp = true;
+        }
+        if (e.getKeyCode() == KeyEvent.VK_S) {
+            if(!movingDown)
+                movingDown = true;
+        }
+        if (e.getKeyCode() == KeyEvent.VK_A) {
+            if(!turningLeft)
+                turningLeft = true;
+        }
+        if (e.getKeyCode() == KeyEvent.VK_D) {
+            if(!turningRight)
+                turningRight = true;
+        }
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_W) {
-            if(upHeld)
-                upHeld = false;
+            if(movingUp)
+                movingUp = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_S) {
-            if(downHeld)
-                downHeld = false;
+            if(movingDown)
+                movingDown = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_A) {
-            if(leftHeld)
-                leftHeld = false;
+            if(turningLeft)
+                turningLeft = false;
         }
         if (e.getKeyCode() == KeyEvent.VK_D) {
-            if(rightHeld)
-                rightHeld = false;
+            if(turningRight)
+                turningRight = false;
         }
     }
 
+    public void accelerate(boolean isPressed){
+        movingUp = isPressed;
+    }
+    public void brake(boolean isPressed){
+        movingDown = isPressed;
+    }
+    public void turningLeft(boolean isPressed){
+        turningLeft = isPressed;
+    }
+    public void turningRight(boolean isPressed){
+        turningRight = isPressed;
+    }
+
+    public double getAccelerationInput() {
+        return accelerationInput;
+    }
+    public double getSteeringInput() {
+        return steeringInput;
+    }
+
+    @Override
     public void update() {
-        super.update();
-        int steering;
-        int acceleration;
-        if(upHeld){
-            acceleration = 1;
+        //TODO: make sure the actual numbers for the lerping works
+        //  System.out.println("Update Player");
+        double currentAccel = getAccelerationInput();
+        double currentSteer = getSteeringInput();
+        double steering = currentSteer;
+        double acceleration = currentAccel;
+        if(movingUp){
+            acceleration = lerp(currentAccel, 1, 0.5);
         }
-        else if(downHeld)
-            acceleration = -1;
-        else{
-            acceleration = 0;
-        }
-        if(leftHeld)
-            steering = -1;
-        else if(rightHeld)
-            steering = 1;
-        else{
-            steering = 0;
-        }
+        else if(movingDown)
+            acceleration = lerp(currentAccel, -1, 0.5);
+        if(turningLeft)
+            steering = lerp(currentSteer, -1, 0.5);
+        else if(turningRight)
+            steering = lerp(currentSteer, 1, 0.5);
 
         updateInputs(acceleration, steering);
+        super.update();//necessary to apply engine torque and steering for the player
+
     }
 }
-

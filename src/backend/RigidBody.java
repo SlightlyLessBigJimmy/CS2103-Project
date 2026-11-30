@@ -30,7 +30,7 @@ public class RigidBody implements GlobalUpdate{
      */
     @Override
     public void update() {
-       // System.out.println("AM I BEIGN CLLAED AT ALLLLLL");
+        // System.out.println("AM I BEIGN CLLAED AT ALLLLLL");
         updateLinear();
         updateAngular();
     }
@@ -39,8 +39,9 @@ public class RigidBody implements GlobalUpdate{
      * Updates linear-related physics of this RigidBody.
      */
     private void updateLinear(){
-        Vector3 linearAcceleration = forceAccumulator.multiply(inverseMass);
-        linearVelocity = linearVelocity.add(linearAcceleration.multiply(Timing.deltaTime()));
+        Vector3 acceleration = forceAccumulator.multiply(inverseMass);
+
+        linearVelocity = linearVelocity.add(acceleration.multiply(Timing.deltaTime()));
 
         linearVelocity = linearVelocity.multiply(Math.exp(-linearDrag * Timing.deltaTime()));
 
