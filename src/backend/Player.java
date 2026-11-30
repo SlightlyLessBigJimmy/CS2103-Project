@@ -11,6 +11,7 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
     private boolean movingDown = false;
     private boolean turningRight = false;
     private boolean turningLeft = false;
+    private GameObject playerObj;
     //TODO: get the key pressed connected to the panel listeners
 
     @Override
@@ -58,10 +59,22 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
         }
     }
 
+    public void accelerate(boolean isPressed){
+        movingUp = isPressed;
+    }
+    public void brake(boolean isPressed){
+        movingDown = isPressed;
+    }
+    public void turningLeft(boolean isPressed){
+        turningLeft = isPressed;
+    }
+    public void turningRight(boolean isPressed){
+        turningRight = isPressed;
+    }
+
     public double getAccelerationInput() {
         return accelerationInput;
     }
-
     public double getSteeringInput() {
         return steeringInput;
     }
@@ -69,20 +82,24 @@ public class Player extends Car implements KeyListener, GlobalUpdate {
     @Override
     public void update() {
         //TODO: make sure the actual numbers for the lerping works
+      //  System.out.println("Update Player");
         double currentAccel = getAccelerationInput();
         double currentSteer = getSteeringInput();
         double steering = currentSteer;
         double acceleration = currentAccel;
         if(movingUp){
-            acceleration = lerp(currentAccel, 1, 1.0);
+            acceleration = lerp(currentAccel, 1, 0.5);
         }
         else if(movingDown)
-            acceleration = lerp(currentAccel, -1, 1.0);
+            acceleration = lerp(currentAccel, -1, 0.5);
         if(turningLeft)
-            steering = lerp(currentSteer, -1, 1.0);
+            steering = lerp(currentSteer, -1, 0.5);
         else if(turningRight)
-            steering = lerp(currentSteer, 1, 1.0);
+            steering = lerp(currentSteer, 1, 0.5);
+
         updateInputs(acceleration, steering);
+        super.update();//necessary to apply engine torque and steering for the player
+
     }
 }
 

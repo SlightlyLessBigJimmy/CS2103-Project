@@ -1,6 +1,6 @@
 package backend;
 
-public class Car extends Vehicle {
+public class Car extends Vehicle{
 
     //TODO: What actually needs to be in this class, and what can we move to the Vehicle class?
 
@@ -55,19 +55,33 @@ public class Car extends Vehicle {
 
     //endregion
 
+    /**
+     * Changes the inputs based on the player's actions.
+     * @param acceleration the linear input
+     * @param steering the angular input
+     */
     public void updateInputs(double acceleration, double steering){
         this.accelerationInput = acceleration;
         this.steeringInput = steering;
     }
 
-    public void update(double deltaTime){
-        applyEngineForce(deltaTime);
+    /**
+     * Update is called every frame.
+     */
+    @Override
+    public void update(){
+       // System.out.println("car update");
+        applyEngineForce();
         applySteering();
+        rigidBody.update();
     }
 
-    void applyEngineForce(double deltaTime){
+    /**
+     * Applies linear changes for the car
+     */
+    private void applyEngineForce(){
         //adjust the drag that slows down the car as it changes
-        rigidBody.linearDrag = CustomMath.lerp(rigidBody.linearDrag, maxDragResistance, deltaTime * maxDragResistance);
+        rigidBody.linearDrag = CustomMath.lerp(rigidBody.linearDrag, maxDragResistance, Timing.deltaTime() * maxDragResistance);
 
         if(speedConstraints()) return;
 
@@ -75,7 +89,10 @@ public class Car extends Vehicle {
         rigidBody.addForce(engineForce);
     }
 
-    void applySteering()
+    /**
+     * Applies angular changes for the car
+     */
+    private void applySteering()
     {
         // get forward and right velocity of the car
         Vector3 forwardVelocity = this.transform.up().multiply(rigidBody.linearVelocity.dot(this.transform.up()));
@@ -98,6 +115,10 @@ public class Car extends Vehicle {
         rigidBody.setAngle(rotationAngle);
     }
 
+    /**
+     * Determines if the engine should be able to add force.
+     * @return true if the car is traveling too fast.
+     */
     private boolean speedConstraints() {
         double velocityForwards = this.transform.up().dot(rigidBody.linearVelocity);
         //limit speed reverse
