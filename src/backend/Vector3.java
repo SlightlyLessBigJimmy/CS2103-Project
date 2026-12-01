@@ -162,6 +162,14 @@ public class Vector3{
         );
     }
 
+    /**
+     * makes a new vector3 with the same values as this one.
+     * @return A new Vector3 with the same values.
+     */
+    public Vector3 copy(){
+        return new Vector3(this.x, this.y, this.z);
+    }
+
     @Override
     public String toString(){
         return "(" + x + ", " + y + ", " + z + ")";

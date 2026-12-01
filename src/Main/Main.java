@@ -13,7 +13,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
-    public static Transform camera;
+    public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
 
@@ -31,8 +31,8 @@ public class Main {
         Renderer renderer = new Renderer(900,600);
         renderer.setVisible(true);
 
-        camera = new Transform();
         gameManager = Methods.instantiate(new GameManager());
+        camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
 
         //TODO for the the following few lines do what each in-line comment asks
@@ -53,7 +53,7 @@ public class Main {
                     sprites.add(go.sprite);
                 }
             }
-            renderer.renderNextFrame(sprites, camera);
+            renderer.renderNextFrame(sprites, camera.transform);
         }
     }
 }
