@@ -1,7 +1,5 @@
 package backend;
 
-import static backend.CustomMath.lerp;
-
 public class Player extends Car implements GlobalUpdate {
     private boolean wPressed = false;
     private boolean sPressed = false;

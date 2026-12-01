@@ -28,7 +28,7 @@ public class Sprite implements GlobalUpdate {
      * @param rotationOffset the difference between the default orientation of the sprite and the orientation of the image
      * @throws IOException if the image file cannot be loaded
      */
-    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) throws IOException {
+    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
         this.rotationOffset = rotationOffset;
