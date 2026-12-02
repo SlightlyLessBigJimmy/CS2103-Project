@@ -25,12 +25,12 @@ public class Car extends Vehicle{
     //region Constructors
 
     public Car() {
-        turnFactor = 0.05;
-        accelerationFactor = 100;
+        turnFactor = 0.1;
+        accelerationFactor = 70;
         driftFactor = 0.95;
         maxSpeed = 9000;
         maxReverseSpeed = this.maxSpeed/2;
-        maxDragResistance = 3;
+        maxDragResistance = 0.5;
 
         accelerationInput = 0;
         steeringInput = 0;
@@ -67,7 +67,9 @@ public class Car extends Vehicle{
         //adjust the drag that slows down the car as it changes
         rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, maxDragResistance, Timing.deltaTime() * maxDragResistance);
 
-        if(speedConstraints()) return;
+        if(speedConstraints()) {
+            return;
+        }
 
         Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
         rigidBody.addForce(engineForce);

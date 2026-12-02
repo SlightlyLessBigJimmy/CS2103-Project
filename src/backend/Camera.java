@@ -7,7 +7,7 @@ public class Camera extends GameObject{
         this.target = target;
     }
 
-    public void update(){
-        this.transform.position = target.transform.position.copy();
+    public void lateUpdate(){
+        this.transform.position = target.transform.position;
     }
 }

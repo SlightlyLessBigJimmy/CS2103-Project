@@ -53,6 +53,9 @@ public class Main {
                     sprites.add(go.sprite);
                 }
             }
+            for(GlobalUpdate listener : listeners){
+                listener.lateUpdate();
+            }
             renderer.renderNextFrame(sprites, camera.transform);
         }
     }

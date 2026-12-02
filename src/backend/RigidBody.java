@@ -30,7 +30,6 @@ public class RigidBody implements GlobalUpdate{
      */
     @Override
     public void update() {
-       // System.out.println("AM I BEIGN CLLAED AT ALLLLLL");
         updateLinear();
         updateAngular();
     }

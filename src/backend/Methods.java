@@ -14,7 +14,6 @@ public class Methods {//this name is really stupid but idk what to call this
      * @return the object.
      */
     public static <T extends GlobalUpdate> T instantiate (T object){
-        System.out.println(object);
         Main.addToUpdateListeners(object);
         return object;
     }

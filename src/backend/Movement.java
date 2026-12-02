@@ -41,7 +41,6 @@ public class Movement extends JFrame implements KeyListener {
             if (e.getKeyCode() == KeyEvent.VK_D) {
                 x++;
             }
-            System.out.println("(" + x + "," + y + ")");
         }
     }
 
