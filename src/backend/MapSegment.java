@@ -9,7 +9,7 @@ public class MapSegment extends GameObject{
 
     public MapSegment(){
         System.out.println("created segment");
-        this.sprite = Methods.instantiate(new Sprite("images/Road.png", this, -10, 0));
+        this.sprite = new Sprite("images/Road.png", this, -10, 0);
         this.transform.size = new Vector3(40,40,1);
 
     }
