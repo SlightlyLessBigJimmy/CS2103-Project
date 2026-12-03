@@ -17,7 +17,7 @@ public class Renderer extends JFrame implements InputListener{
     private final BufferStrategy strategy;
     private final double pxPerGameUnit;
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
-    private Color clearColor = new Color(53, 95, 12);//color is dark green, as close as I could guesstimate to the color on MapSegmentBackground
+    private Color clearColor = new Color(48, 95, 12);//color of MapSegmentBackground
 
     public Renderer(int width, int height){
         this.setTitle("Jersey Slide");
