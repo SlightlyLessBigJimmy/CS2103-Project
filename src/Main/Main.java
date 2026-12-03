@@ -7,7 +7,7 @@ import javax.swing.event.EventListenerList;
 import java.util.ArrayList;
 
 public class Main {
-    private static boolean isRunning = true;
+    private static GameState gameState;
     private static EventListenerList updateListeners = new EventListenerList();
 
     private static boolean fixedTime = false;
@@ -17,6 +17,16 @@ public class Main {
     public static InputManager inputManager;
     public static GameManager gameManager;
 
+    public enum GameState {
+        GAME,
+        MAINMENU,
+        PAUSEMENU,
+        SETTINGS
+    }
+
+    public static void setState(GameState newVal) {
+        gameState = newVal;
+    }
     //probably wanna change this later for proper encapsulation
     public static void addToUpdateListeners(GlobalUpdate listener){
         listener.start();
@@ -41,22 +51,42 @@ public class Main {
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
 
-        while (isRunning){
-            if(!fixedTime) Timing.updateTime(); else Timing.updateTime(fixedFrameRate);
-            GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
-            inputManager.runActions();
-            ArrayList<Sprite> sprites = new ArrayList<>();
+        MainMenu menu = new MainMenu(renderer);
+        gameState = GameState.MAINMENU;
+        menu.display();
 
-            for(GlobalUpdate listener : listeners){
-                listener.update();
-                if (listener instanceof GameObject go && go.active && go.sprite != null){
-                    sprites.add(go.sprite);
+        while(true) {
+            switch (gameState) {
+                case GAME: {
+                    if (!fixedTime) Timing.updateTime();
+                    else Timing.updateTime(fixedFrameRate);
+                    GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
+                    inputManager.runActions();
+                    ArrayList<Sprite> sprites = new ArrayList<>();
+
+                    for (GlobalUpdate listener : listeners) {
+                        listener.update();
+                        if (listener instanceof GameObject go && go.active && go.sprite != null) {
+                            sprites.add(go.sprite);
+                        }
+                    }
+                    for (GlobalUpdate listener : listeners) {
+                        listener.lateUpdate();
+                    }
+                    renderer.renderNextFrame(sprites, camera.transform);
+                }
+                case MAINMENU:{
+                    //TODO:display background animation loop?
+                    //needs to do something so optimization doesn't kill the while loop
+                    System.out.print("");
+                }
+                case SETTINGS: {
+
+                }
+                case PAUSEMENU:{
+
                 }
             }
-            for(GlobalUpdate listener : listeners){
-                listener.lateUpdate();
-            }
-            renderer.renderNextFrame(sprites, camera.transform);
         }
     }
 }
