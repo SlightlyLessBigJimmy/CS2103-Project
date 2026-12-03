@@ -1,0 +1,85 @@
+package backend;
+
+import Main.Main;
+
+import java.util.ArrayList;
+
+public class WorldGenManager implements GlobalUpdate {
+
+    public ArrayList<MapSegment> mapSegments = new ArrayList<MapSegment>();
+    public int numOfSegments = 7; //the number of segments to keep loaded at a given time
+
+    private void generateSegment(boolean forward){
+        MapSegment newSegment = Methods.instantiate(new MapSegment());
+
+        if (mapSegments.isEmpty()){//spawn at the origin if there are no other segments
+            newSegment.transform.position = new Vector3(0, 0, 0);
+            mapSegments.add(newSegment);
+            return;
+        }
+
+        double overlap = 1;
+        MapSegment previous;
+        double direction;
+
+        if (forward) {
+            direction = 1;
+            previous = mapSegments.getLast();
+        } else {
+            direction = -1;
+            previous = mapSegments.getFirst();
+        }
+
+        //distance is calculated from half the size of each of the two relevant segments (previous and new)
+        double distance = previous.transform.size.y/2 + newSegment.transform.size.y/2 - overlap;
+
+        newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
+
+        if (forward) {
+            mapSegments.addLast(newSegment);
+            if (mapSegments.size() > numOfSegments) {
+                MapSegment removed = mapSegments.removeFirst();
+                removed.destroy();
+            }
+        } else {
+            mapSegments.addFirst(newSegment);
+            if (mapSegments.size() > numOfSegments) {
+                MapSegment removed = mapSegments.removeLast();
+                removed.destroy();
+            }
+        }
+    }
+
+    public WorldGenManager(){
+        //generate initial road segments
+        for (int i = 0; i <= numOfSegments-1; i++){
+            generateSegment(true);
+        }
+    }
+
+    public void update(){
+        Vector3 playerPosition = Main.gameManager.player.transform.position;
+        int closestSegmentIndex = -1;
+        double closestDistance = Double.MAX_VALUE;
+        int index = 0;
+        for (MapSegment segment : mapSegments){
+            double distance = segment.transform.position.distance(playerPosition);
+            if (distance < closestDistance){
+                closestSegmentIndex = index;
+                closestDistance = distance;
+            }
+            index++;
+        }
+
+        if (closestSegmentIndex < 0) throw new IllegalStateException("should be unreachable, no closest segment found");
+        int numBehind = closestSegmentIndex;
+        int numAhead = mapSegments.size()-closestSegmentIndex-1;
+
+        if (numAhead < numBehind){
+            generateSegment(true);
+        }
+        else if(numBehind < numAhead){
+            generateSegment(false);
+        }
+    }
+}

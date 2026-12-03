@@ -10,7 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
-public class Sprite implements GlobalUpdate {
+public class Sprite {
     private final GameObject parentObj; // points to the sprites GameObject
     private Image sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
     private int zIndex = 1; //higher draws on top
@@ -28,7 +28,7 @@ public class Sprite implements GlobalUpdate {
      * @param rotationOffset the difference between the default orientation of the sprite and the orientation of the image
      * @throws IOException if the image file cannot be loaded
      */
-    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) throws IOException {
+    public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
         this.rotationOffset = rotationOffset;

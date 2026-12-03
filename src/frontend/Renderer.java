@@ -5,6 +5,7 @@ import java.awt.image.BufferStrategy;
 import java.util.ArrayList;
 import java.util.Comparator;
 
+import Main.Main;
 import backend.Player;
 import backend.Transform;
 
@@ -127,7 +128,23 @@ public class Renderer extends JFrame implements InputListener{
     }
 
     @Override
-    public void onAction(String action, boolean pressed) {
-        //TODO: implement controls
+    public void onAction(String action, boolean pressed){//we just detect the move on each screen in the frontend and let the backend know
+        Player player = Main.gameManager.player;
+        if (player == null) return;
+        switch (action){
+            case "drive" ->{
+                player.accelerate(pressed);
+            }
+            case "brake" ->{
+                player.brake(pressed);
+            }
+            case "left" -> {
+                player.turningLeft(pressed);
+            }
+            case "right" ->{
+                player.turningRight(pressed);
+            }
+            default -> {}//we dont care about this input
+        }
     }
 }
