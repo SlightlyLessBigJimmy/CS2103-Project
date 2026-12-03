@@ -11,6 +11,8 @@ public class Car extends Vehicle{
     private final double driftFactor;
     private final double maxDragResistance;
     private final double maxReverseSpeed;
+    private final double slowingThreshold;
+    private final double slowingMultiplier;
     private final double maxSpeed;
     private final double turnFactor;
     private double rotationAngle;
@@ -25,12 +27,14 @@ public class Car extends Vehicle{
     //region Constructors
 
     public Car() {
-        turnFactor = 0.1;
-        accelerationFactor = 70;
+        turnFactor = 35;
+        accelerationFactor = 40;
         driftFactor = 0.95;
         maxSpeed = 9000;
         maxReverseSpeed = this.maxSpeed/2;
-        maxDragResistance = 0.5;
+        maxDragResistance = 0.2;
+        slowingThreshold = 15;
+        slowingMultiplier = 0.999;
 
         accelerationInput = 0;
         steeringInput = 0;
@@ -67,6 +71,11 @@ public class Car extends Vehicle{
         //adjust the drag that slows down the car as it changes
         rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, maxDragResistance, Timing.deltaTime() * maxDragResistance);
 
+        //prevents the car from sliding for a long time with no input
+        if (accelerationInput == 0 && rigidBody.linearVelocity.magnitude() <= slowingThreshold){
+            rigidBody.linearVelocity = rigidBody.linearVelocity.multiply(slowingMultiplier);
+        }
+
         if(speedConstraints()) {
             return;
         }
@@ -95,7 +104,7 @@ public class Car extends Vehicle{
         int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? 1 : -1;
 
         // update the rotation angle based on input
-        rotationAngle -= steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction;
+        rotationAngle -= steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction * Timing.deltaTime();
 
         // apply steering by rotating the car object
         rigidBody.setAngle(rotationAngle);

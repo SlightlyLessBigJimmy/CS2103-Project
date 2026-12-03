@@ -39,13 +39,13 @@ public class WorldGenManager implements GlobalUpdate {
             mapSegments.addLast(newSegment);
             if (mapSegments.size() > numOfSegments) {
                 MapSegment removed = mapSegments.removeFirst();
-                removed.destroy();
+                removed.unload();
             }
         } else {
             mapSegments.addFirst(newSegment);
             if (mapSegments.size() > numOfSegments) {
                 MapSegment removed = mapSegments.removeLast();
-                removed.destroy();
+                removed.unload();
             }
         }
     }
