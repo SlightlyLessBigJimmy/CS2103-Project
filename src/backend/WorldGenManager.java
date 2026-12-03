@@ -3,11 +3,14 @@ package backend;
 import Main.Main;
 
 import java.util.ArrayList;
+import java.util.NoSuchElementException;
 
 public class WorldGenManager implements GlobalUpdate {
 
     public ArrayList<MapSegment> mapSegments = new ArrayList<MapSegment>();
     public int numOfSegments = 7; //the number of segments to keep loaded at a given time
+
+    private Queue<MapSegment> deletionQueue = new Queue<>();
 
     private void generateSegment(boolean forward){
         MapSegment newSegment = Methods.instantiate(new MapSegment());
@@ -80,6 +83,26 @@ public class WorldGenManager implements GlobalUpdate {
         }
         else if(numBehind < numAhead){
             generateSegment(false);
+        }
+    }
+
+    private static class Queue<T>{
+        private ArrayList<T> list;
+
+        public void add(T item){
+            list.addLast(item);
+        }
+
+        public T remove(){
+            if(list.isEmpty()) throw new NoSuchElementException("backend.Queue is empty! " + this);
+            T first = list.getFirst();
+            for(int i = 1; i < list.size(); i++) list.set(i-1, list.get(i));
+            return first;
+        }
+
+        public T peek() {
+            if(list.isEmpty()) throw new NoSuchElementException("backend.Queue is empty! " + this);
+            return list.getFirst();
         }
     }
 }
