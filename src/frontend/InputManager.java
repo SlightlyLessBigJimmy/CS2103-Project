@@ -17,12 +17,13 @@ public class InputManager extends KeyAdapter{
     //This list of listeners to probe
     private final List<InputListener> listeners = new ArrayList<>();
 
-    //inits all keybuinds
+    //inits all keybinds
     public InputManager() {
         bind(KeyEvent.VK_W, "drive");
         bind(KeyEvent.VK_S, "brake");
         bind(KeyEvent.VK_A, "left");
         bind(KeyEvent.VK_D, "right");
+        bind(KeyEvent.VK_ESCAPE, "esc");
     }
 
     //This adds binds to the list of bindings
