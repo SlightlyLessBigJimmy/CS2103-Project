@@ -31,16 +31,16 @@ public class MainMenu extends Screen {
     public MainMenu(JFrame frame) {
         frame.add(this);
         setSize(frame.getSize());
+
+
         play = new JButton("Play");
         play.setVerticalTextPosition(AbstractButton.CENTER);
         play.setHorizontalTextPosition(AbstractButton.CENTER);
-        play.setVisible(true);
         add(play);
         play.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         play.setSize(200, 30);
         play.addActionListener(e -> {
-            Main.setState(Main.GameState.GAME);
-            dismiss();
+            Main.setState(Main.GameState.PLAYING);
         });
         buttons.add(play);
 

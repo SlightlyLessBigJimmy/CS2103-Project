@@ -127,6 +127,13 @@ public class Renderer extends JFrame implements InputListener{
         return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
     }
 
+    public void clearGraphics() {
+        this.getGraphics().dispose();
+        Graphics2D g  = (Graphics2D) strategy.getDrawGraphics();
+        strategy.show();
+        g.dispose();
+    }
+
     @Override
     public void onAction(String action, boolean pressed){//we just detect the move on each screen in the frontend and let the backend know
         Player player = Main.gameManager.player;
@@ -143,6 +150,16 @@ public class Renderer extends JFrame implements InputListener{
             }
             case "right" ->{
                 player.turningRight(pressed);
+            }
+            case "esc" ->{
+                switch(Main.getGameState()) {
+                    //apparently this only happens when case playing anyway
+                    case MAINMENU -> {}
+                    case PLAYING -> Main.setState(Main.GameState.PAUSED);
+                    case SETTINGS -> Main.setState(Main.GameState.MAINMENU);
+                    case PAUSED -> Main.setState(Main.GameState.PLAYING);
+                }
+
             }
             default -> {}//we dont care about this input
         }

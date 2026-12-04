@@ -2,12 +2,20 @@ package Main;
 
 import backend.*;
 import frontend.*;
+import frontend.Renderer;
 
+import javax.swing.*;
 import javax.swing.event.EventListenerList;
 import java.util.ArrayList;
 
 public class Main {
     private static GameState gameState;
+    private static MainMenu mainMenu;
+    private static SettingsMenu settingsMenu;
+    private static InGameUI ui;
+    private static PausedMenu pausedMenu;
+    private static Screen currScreen;
+    private static Renderer renderer;
     private static EventListenerList updateListeners = new EventListenerList();
 
     private static boolean fixedTime = false;
@@ -18,14 +26,40 @@ public class Main {
     public static GameManager gameManager;
 
     public enum GameState {
-        GAME,
+        PLAYING,
         MAINMENU,
-        PAUSEMENU,
+        PAUSED,
         SETTINGS
     }
 
+    public static GameState getGameState() {
+        return gameState;
+
+    }
+
     public static void setState(GameState newVal) {
+        currScreen.dismiss();
         gameState = newVal;
+        switch(newVal) {
+            case MAINMENU -> {
+                currScreen = mainMenu;
+                mainMenu.display();
+                renderer.clearGraphics();
+            }
+            case PLAYING -> {
+                currScreen = ui;
+                ui.display();
+            }
+            case PAUSED -> {
+                currScreen = pausedMenu;
+                pausedMenu.display();
+            }
+            case SETTINGS -> {
+                currScreen = settingsMenu;
+                settingsMenu.display();
+            }
+
+        }
     }
     //probably wanna change this later for proper encapsulation
     public static void addToUpdateListeners(GlobalUpdate listener){
@@ -37,13 +71,24 @@ public class Main {
         updateListeners.remove(GlobalUpdate.class, listener);
     }
 
-    public static void main() {
-        Renderer renderer = new Renderer(900,600);
-        renderer.setVisible(true);
+    private static void setUpMenus(JFrame renderer){
+        mainMenu = new MainMenu(renderer);
+        settingsMenu = new SettingsMenu(renderer);
+        pausedMenu = new PausedMenu(renderer);
+        ui = new InGameUI();
+        currScreen = mainMenu;
+        setState(GameState.MAINMENU);
+    }
 
+    public static void main() {
+        renderer = new Renderer(900,600);
+        renderer.setVisible(true);
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
+        setUpMenus(renderer);
+
+
 
         //TODO for the the following few lines do what each in-line comment asks
         renderer.addKeyListener(inputManager); //do this at init of each screen
@@ -51,13 +96,11 @@ public class Main {
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
 
-        MainMenu menu = new MainMenu(renderer);
-        gameState = GameState.MAINMENU;
-        menu.display();
+
 
         while(true) {
             switch (gameState) {
-                case GAME: {
+                case PLAYING: {
                     if (!fixedTime) Timing.updateTime();
                     else Timing.updateTime(fixedFrameRate);
                     GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
@@ -83,7 +126,7 @@ public class Main {
                 case SETTINGS: {
 
                 }
-                case PAUSEMENU:{
+                case PAUSED:{
 
                 }
             }
