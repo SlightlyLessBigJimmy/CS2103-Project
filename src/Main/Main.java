@@ -109,6 +109,7 @@ public class Main {
 
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
+                        listener.hiddenUpdate();
                         if (listener instanceof GameObject go && go.active && go.sprite != null) {
                             sprites.add(go.sprite);
                         }

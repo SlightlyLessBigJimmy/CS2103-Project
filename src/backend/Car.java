@@ -1,6 +1,7 @@
 package backend;
 
-import Main.Main;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Car extends GameObject{
     private final double accelerationFactor;
@@ -9,7 +10,7 @@ public class Car extends GameObject{
     private final double slowingThreshold;
     private final double slowingMultiplier;
     private final double turnFactor;
-    private final double breakingFactor;
+    private final double brakingFactor;
     private double rotationAngle;
 
 
@@ -19,9 +20,17 @@ public class Car extends GameObject{
     protected double health;
     protected double damageResistance = 0.1;
 
-    public RigidBody rigidBody = new RigidBody(this);
+    public final RigidBody rigidBody = new RigidBody(this);
 
-    private Hitbox hitbox;
+    public final Hitbox hitbox = new Hitbox(
+            new ArrayList<Vector3>(List.of(
+                    new Vector3(-0.5,-0.5,0),
+                    new Vector3(-0.5,0.5, 0),
+                    new Vector3(0.5,-0.5,0),
+                    new Vector3(0.5,0.5, 0)
+                    )),
+            this
+    );
 
     public Car() {
         turnFactor = 55;
@@ -30,7 +39,7 @@ public class Car extends GameObject{
         maxDragResistance = 0.1;
         slowingThreshold = 15;
         slowingMultiplier = 0.999;
-        breakingFactor = 5;
+        brakingFactor = 5;
 
         accelerationInput = 0;
         steeringInput = 0;
@@ -57,7 +66,6 @@ public class Car extends GameObject{
        // System.out.println("car update");
         applyEngineForce();
         applySteering();
-        rigidBody.update();
     }
 
     /**
@@ -78,7 +86,7 @@ public class Car extends GameObject{
         Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
 
         if (accelerationInput * forwardSpeed < 0){//breaking
-            engineForce = engineForce.multiply(breakingFactor);
+            engineForce = engineForce.multiply(brakingFactor);
         }
 
         rigidBody.addForce(engineForce);

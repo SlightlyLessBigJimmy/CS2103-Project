@@ -2,14 +2,15 @@ package backend;
 import Main.*;
 import frontend.Sprite;
 
+import java.util.HashMap;
+import java.util.NoSuchElementException;
+
 public class GameObject implements GlobalUpdate{
     public boolean active = true;
-    //a vector that points to the center of the object
     public Transform transform;
     public Sprite sprite;
-    private String spriteId;
-    private Hitbox hitbox;
 
+    private final HashMap<ComponentReference, Component> components = new HashMap<>();
     /**
      * Constructs a new empty GameObject
      */
@@ -42,9 +43,25 @@ public class GameObject implements GlobalUpdate{
         Main.removeFromUpdateListeners(this);
     }
 
-    /**
-     * Get this GameObject's spriteId.
-     * @return the GameObject's spriteId, or null if there is none.
-     */
-    public String getSpriteId() {return this.spriteId;}
+    public Component getComponent(ComponentReference componentType) throws NoSuchElementException {
+        if(!components.containsKey(componentType)) throw new NoSuchElementException(this + " has no such component!");
+        return components.get(componentType);
+    }
+
+    public void addComponent(Component component) {
+        ComponentReference reference = switch (component) {
+            case Hitbox _ -> ComponentReference.HITBOX;
+            case RigidBody _ -> ComponentReference.RIGIDBODY;
+            default -> throw new IllegalArgumentException("Not a component!");
+        };
+        components.put(reference, component);
+    }
+
+    @Override
+    public final void hiddenUpdate() {
+        for(Component component : components.values()) {
+            component.update();
+        }
+    }
 }
+
