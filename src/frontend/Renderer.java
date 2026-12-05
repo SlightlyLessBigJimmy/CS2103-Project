@@ -15,7 +15,7 @@ import javax.swing.*;
 //This class is a JFrame that handles the rendering of each sprite
 public class Renderer extends JFrame implements InputListener{
     private final BufferStrategy strategy;
-    private final double pxPerGameUnit;
+    private final double basePxPerGameUnit;
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
     private Color clearColor = new Color(48, 95, 12);//color of MapSegmentBackground
 
@@ -39,7 +39,7 @@ public class Renderer extends JFrame implements InputListener{
         this.createBufferStrategy(2);// 2 buffers should be plenty
         strategy = this.getBufferStrategy();
 
-        pxPerGameUnit = (double) height / GAME_UNITS_TALL;
+        basePxPerGameUnit = (double) height / GAME_UNITS_TALL;
     }
 
     public void setClearColor(Color color) { this.clearColor = color; }
@@ -57,7 +57,7 @@ public class Renderer extends JFrame implements InputListener{
 
                     //JFrame buffers start at the window's top-left corner (under the title bar) - shift into the content area
                     g.translate(in.left, in.top);
-                    drawFrame(g, renderableSprites, camera, viewW, viewH, pxPerGameUnit, clearColor);
+                    drawFrame(g, renderableSprites, camera, viewW, viewH, basePxPerGameUnit, clearColor);
                 } finally {
                     g.dispose();//releases memory for that frame
                 }
@@ -84,7 +84,7 @@ public class Renderer extends JFrame implements InputListener{
 
         AffineTransform base = g.getTransform();
         for (Sprite sprite : sprites) {
-            drawSprite(g, sprite, camera, viewW, viewH, pxPerGameUnit);
+            drawSprite(g, sprite, camera, viewW, viewH, pxPerGameUnit*camera.position.z);//camera's Z position is the zoom
             g.setTransform(base); //undo this sprite's translate/rotate/scale before the next one
         }
     }

@@ -13,10 +13,11 @@ public class PausedMenu extends Screen{
     public PausedMenu(JFrame frame) {
         frame.add(this);
         setSize(frame.getSize());
-        frame.setComponentZOrder(this, 0);
-        this.setVisible(false);
+        setLayout(null);
+        setVisible(false);
 
         _continue = new JButton("Continue");
+        add(_continue);
         _continue.setVerticalTextPosition(AbstractButton.CENTER);
         _continue.setHorizontalTextPosition(AbstractButton.CENTER);
         _continue.setVisible(false);
@@ -26,20 +27,19 @@ public class PausedMenu extends Screen{
         _continue.addActionListener(e -> {
             Main.setState(Main.GameState.PLAYING);
         });
-        add(_continue);
         buttons.add(_continue);
 
         exit = new JButton("Exit to Main Menu");
+        add(exit);
         exit.setVerticalTextPosition(AbstractButton.CENTER);
         exit.setHorizontalTextPosition(AbstractButton.CENTER);
-        exit.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 75);
+        exit.setLocation(getWidth() / 2 - 100, getHeight() / 2 + 50);
         exit.setSize(200, 30);
         exit.setEnabled(false);
         exit.setVisible(false);
         exit.addActionListener(e -> {
             Main.setState(Main.GameState.MAINMENU);
         });
-        add(exit);
         buttons.add(exit);
     }
 

@@ -12,21 +12,21 @@ public class SettingsMenu extends Screen {
     public SettingsMenu(JFrame frame) {
         frame.add(this);
         setSize(frame.getSize());
-        frame.setComponentZOrder(this, 0);
+        setLayout(null);
 
         exit = new JButton("Exit");
-
+        add(exit);
         exit.setVerticalTextPosition(AbstractButton.CENTER);
         exit.setHorizontalTextPosition(AbstractButton.CENTER);
         exit.setEnabled(false);
         exit.setVisible(false);
-        exit.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
+        exit.setLocation(getWidth() / 2 - 100, getHeight()/2 - 15);
         exit.setSize(200, 30);
         exit.addActionListener(e -> {
             Main.setState(Main.GameState.MAINMENU);
         });
         buttons.add(exit);
-        add(exit);
+
     }
 
     @Override

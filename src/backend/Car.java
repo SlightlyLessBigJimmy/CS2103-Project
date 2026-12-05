@@ -1,47 +1,43 @@
 package backend;
 
-public class Car extends Vehicle{
+import Main.Main;
 
-    //TODO: What actually needs to be in this class, and what can we move to the Vehicle class?
-
-    //this class is mostly for the player movement, but could be used for NPC cars as well if that's how we want to do things
-
-    //region car specifications
+public class Car extends GameObject{
     private final double accelerationFactor;
     private final double driftFactor;
     private final double maxDragResistance;
-    private final double maxReverseSpeed;
     private final double slowingThreshold;
     private final double slowingMultiplier;
-    private final double maxSpeed;
     private final double turnFactor;
+    private final double breakingFactor;
     private double rotationAngle;
+
 
     protected int accelerationInput;
     protected int steeringInput;
 
-    private RigidBody rigidBody = new RigidBody(this);
-    private Hitbox hitbox;
-    //endregion
+    protected double health;
+    protected double damageResistance = 0.1;
 
-    //region Constructors
+    public RigidBody rigidBody = new RigidBody(this);
+
+    private Hitbox hitbox;
 
     public Car() {
-        turnFactor = 35;
-        accelerationFactor = 40;
-        driftFactor = 0.95;
-        maxSpeed = 9000;
-        maxReverseSpeed = this.maxSpeed/2;
-        maxDragResistance = 0.2;
+        turnFactor = 55;
+        accelerationFactor = 25;
+        driftFactor = 0.99;
+        maxDragResistance = 0.1;
         slowingThreshold = 15;
         slowingMultiplier = 0.999;
+        breakingFactor = 5;
 
         accelerationInput = 0;
         steeringInput = 0;
         rotationAngle = 0;
-    }
 
-    //endregion
+        health = 100;
+    }
 
     /**
      * Changes the inputs based on the player's actions.
@@ -68,6 +64,9 @@ public class Car extends Vehicle{
      * Applies linear changes for the car
      */
     private void applyEngineForce(){
+        //used to check if breaking
+        double forwardSpeed = rigidBody.linearVelocity.dot(this.transform.up());
+
         //adjust the drag that slows down the car as it changes
         rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, maxDragResistance, Timing.deltaTime() * maxDragResistance);
 
@@ -76,11 +75,12 @@ public class Car extends Vehicle{
             rigidBody.linearVelocity = rigidBody.linearVelocity.multiply(slowingMultiplier);
         }
 
-        if(speedConstraints()) {
-            return;
+        Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
+
+        if (accelerationInput * forwardSpeed < 0){//breaking
+            engineForce = engineForce.multiply(breakingFactor);
         }
 
-        Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
         rigidBody.addForce(engineForce);
     }
 
@@ -111,14 +111,31 @@ public class Car extends Vehicle{
     }
 
     /**
-     * Determines if the engine should be able to add force.
-     * @return true if the car is traveling too fast.
+     * decreases an amount of health, and explodes the car when health <= 0
+     * @param amount the amount of damage to deal
      */
-    private boolean speedConstraints() {
-        double velocityForwards = this.transform.up().dot(rigidBody.linearVelocity);
-        //limit speed reverse
-        if (velocityForwards < -maxReverseSpeed  && accelerationInput < 0) return true;
-        //limit to max speed while accelerating
-        return rigidBody.linearVelocity.magnitude() > maxSpeed && accelerationInput > 0;
+    public void dealDamage(double amount){
+        health -= amount;
+        if (health <= 0){
+            //TODO: make the car explode and end the game when the player does
+            System.out.println("kaboom!!!");
+        }
+    }
+
+    /**
+     * deals damage to the car based on its velocity and of the velocity of the object it hit.
+     * @param other the rigidbody of the object that it crashed into
+     */
+    public void crash(RigidBody other){
+        Vector3 relativeVelocity = this.rigidBody.linearVelocity.subtract(other.linearVelocity);
+        dealDamage(relativeVelocity.magnitude() * damageResistance);
+    }
+
+    /**
+     * deals damage to the car based on its velocity.
+     * this one is for when you hit an object with no rigidbody, so it obviously won't be moving
+     */
+    public void crash(){
+        dealDamage(rigidBody.linearVelocity.magnitude() * damageResistance);
     }
 }

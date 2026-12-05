@@ -8,7 +8,6 @@ public class GameObject implements GlobalUpdate{
     public Transform transform;
     public Sprite sprite;
     private String spriteId;
-    private RigidBody rb;
     private Hitbox hitbox;
 
     /**
