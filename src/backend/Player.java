@@ -42,5 +42,9 @@ public class Player extends Car implements GlobalUpdate {
         super.update();//calls the update method for car
 
     }
+
+    public Boolean isAccelerating(){
+        return wPressed;
+    }
 }
 

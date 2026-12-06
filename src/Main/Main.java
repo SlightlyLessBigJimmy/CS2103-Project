@@ -13,9 +13,11 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
+    private static SoundManager soundManager;
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
+
 
     //probably wanna change this later for proper encapsulation
     public static void addToUpdateListeners(GlobalUpdate listener){
@@ -34,18 +36,22 @@ public class Main {
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
+        soundManager = new SoundManager(gameManager.player);
+
+
 
         //TODO for the the following few lines do what each in-line comment asks
         renderer.addKeyListener(inputManager); //do this at init of each screen
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
-        inputManager.addListener(renderer);// has to stay here
+        inputManager.addListener(renderer);// has to stay herew
 
         while (isRunning){
             if(!fixedTime) Timing.updateTime(); else Timing.updateTime(fixedFrameRate);
             GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
             inputManager.runActions();
             ArrayList<Sprite> sprites = new ArrayList<>();
+            soundManager.update();
 
             for(GlobalUpdate listener : listeners){
                 listener.update();
@@ -56,6 +62,7 @@ public class Main {
             for(GlobalUpdate listener : listeners){
                 listener.lateUpdate();
             }
+
             renderer.renderNextFrame(sprites, camera.transform);
         }
     }
