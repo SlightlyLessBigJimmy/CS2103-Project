@@ -131,6 +131,7 @@ public class Vector3{
      */
     public Vector3 normalized() {
         double magnitude = magnitude();
+        if(magnitude == 0) return new Vector3(0, 0, 0);
         return new Vector3(this.x / magnitude, this.y / magnitude, this.z / magnitude);
     }
 

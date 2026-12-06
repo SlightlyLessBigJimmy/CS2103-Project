@@ -26,8 +26,8 @@ public class Car extends GameObject{
             new ArrayList<Vector3>(List.of(
                     new Vector3(-0.5,-0.5,0),
                     new Vector3(-0.5,0.5, 0),
-                    new Vector3(0.5,-0.5,0),
-                    new Vector3(0.5,0.5, 0)
+                    new Vector3(0.5,0.5, 0),
+                    new Vector3(0.5,-0.5,0)
                     )),
             this
     );

@@ -8,6 +8,8 @@ public class RigidBody extends Component {
     protected double linearDrag = 0;
     protected double angularDrag = 0;
 
+    protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
+
     private double inverseMass = 1;
     private double inverseInertia = 1;
 
@@ -17,11 +19,21 @@ public class RigidBody extends Component {
     private double rotationTarget = Double.NaN;
 
     public RigidBody(GameObject gameObject){
-        //Initialize the rigidbody to its parent backend.GameObject
+        //Initialize the rigidBody to its parent backend.GameObject
         this.gameObject = gameObject;
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
         this.gameObject.addComponent(this);
+    }
+
+    /**
+     * Dummy rigid body for physics that require rigidbodies on objects that were not given one.
+     */
+    public RigidBody(){
+        this.gameObject = new GameObject();
+        this.setMass(Double.POSITIVE_INFINITY);
+        this.setInertia(Double.POSITIVE_INFINITY);
+        this.bounciness = 1;
     }
 
     /**
@@ -105,6 +117,18 @@ public class RigidBody extends Component {
         return 1.0 / inverseMass;
     }
 
+    public double getInertia() {
+        return inverseInertia == 0 ? Double.POSITIVE_INFINITY : 1/inverseInertia;
+    }
+
+    /**
+     * Get the bounciness (coefficient of restitution) of this object.
+     * @return the bounciness, normally between 0 and 1.
+     */
+    public double getBounciness() {
+        return bounciness;
+    }
+
     /**
      * Add a force to this object.
      * @param force the force to add this frame.
@@ -135,6 +159,13 @@ public class RigidBody extends Component {
      */
     public void addAngularImpulse(double impulse) {
         angularVelocity += impulse * inverseInertia;
+    }
+
+    public void addLocationalImpulse(Vector3 impulse, Vector3 location) {
+        //calculate the linear impulse
+        addImpulse(impulse);
+        Vector3 normal = gameObject.transform.position.line(location);
+        addAngularImpulse(normal.x * impulse.y - normal.y * impulse.x);
     }
 
     /**

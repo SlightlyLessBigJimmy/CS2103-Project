@@ -19,7 +19,8 @@ public class Hitbox extends Component{
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
 
     //used to test vertices
-    private static final boolean displayVertices = false;
+    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
+    private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     ArrayList<GameObject> verticesDisplay = new ArrayList<>();
 
 
@@ -45,6 +46,7 @@ public class Hitbox extends Component{
         }
 
         displayVertices();
+        displayEdges();
     }
 
     private void displayVertices(){
@@ -62,11 +64,32 @@ public class Hitbox extends Component{
         }
     }
 
+    private ArrayList<GameObject> edgeDisplay = new ArrayList<>();
+
+    private void displayEdges(){
+        edgeDisplay = new ArrayList<>();
+
+        if(!displayEdges) return;
+
+        ArrayList<Vector3> edges = edges(this);
+        ArrayList<Vector3> verticesWorldSpace = verticesWorldSpace(this);
+        for(int i = 0; i < verticesWorldSpace.size(); i++) {
+            for(int j = 1; j < 10; j++){
+                try{
+                    GameObject gameObject = new GameObject(new Transform(verticesWorldSpace.get(i).add(edges.get(i).multiply(j/10.0)), new Vector3(1,1,1), 0));
+                    gameObject.sprite = new Sprite("images/bush.png", gameObject);
+                    Main.addToUpdateListeners(gameObject);
+                    verticesDisplay.add(gameObject);
+                } catch (IOException _) {}
+            }
+        }
+    }
+
     /**
      * Add a listener to this hitbox.
      * @param listener the object whose collided function will be called upon a collision.
      */
-    public void addCollisionListener(CollisionListener listener) {
+    public static void addCollisionListener(CollisionListener listener) {
         collisionListeners.add(CollisionListener.class, listener);
     }
 
@@ -74,7 +97,7 @@ public class Hitbox extends Component{
      * Removes a listener from this hitbox.
      * @param listener the object whose collided function will be no longer be called upon a collision.
      */
-    public void removeCollisionListener(CollisionListener listener) {
+    public static void removeCollisionListener(CollisionListener listener) {
         collisionListeners.remove(CollisionListener.class, listener);
     }
 
@@ -122,7 +145,7 @@ public class Hitbox extends Component{
         for(Vector3 intersection : intersectionPointsWorldSpace) {meanIntersectionLocation = meanIntersectionLocation.add(intersection);}
         meanIntersectionLocation = meanIntersectionLocation.divide(intersectionPointsWorldSpace.size());
 
-        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other));
+        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other, other.vertexLocalSpace(meanIntersectionLocation)));
 
         return true;
     }
@@ -270,11 +293,19 @@ public class Hitbox extends Component{
     }
 
     /**
-     * Gets the mass, if the parent GameObject has a RigidBody. Throws a NoSuchElementException if the parent GameObject doesn't have a RigidBody.
-     * @return mass of a potentially existing RigidBody.
+     * Returns the position of the center of the hitbox, assuming it's the GameObject.
+     * @return GameObject's position, under the assumption that it's the center.
      */
-    private double getMass() throws NoSuchElementException {
-        return ((RigidBody) this.parentObject.getComponent(ComponentReference.RIGIDBODY)).getMass();
+    public Vector3 getCenter() {
+        return this.parentObject.transform.position;
+    }
+
+    public RigidBody getRigidBody() throws NoSuchElementException {
+        try{
+            return ((RigidBody) this.parentObject.getComponent(ComponentReference.RIGIDBODY));
+        } catch (NoSuchElementException _) {
+            return new RigidBody();
+        }
     }
 }
 
