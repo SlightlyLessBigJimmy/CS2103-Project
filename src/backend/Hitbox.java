@@ -1,16 +1,27 @@
 package backend;
 
+import Main.Main;
+import frontend.*;
+
 import javax.swing.event.EventListenerList;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.NoSuchElementException;
 
-public class Hitbox implements GlobalUpdate{
+public class Hitbox extends Component{
+    private static final ArrayList<Hitbox> hitboxes = new ArrayList<>();
+
     private final ArrayList<Vector3> vertices; //Positions of vertices on hitboxes relative to their origins.
     private final double distanceFurthestVertex; //Helps with optimization, could also just precompute this later instead of on Hitbox creation
 
     private final GameObject parentObject; //The gameobject which this hitbox is attached to.
-    private final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
+    private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
+
+    //used to test vertices
+    private static final boolean displayVertices = false;
+    ArrayList<GameObject> verticesDisplay = new ArrayList<>();
+
 
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
@@ -19,6 +30,36 @@ public class Hitbox implements GlobalUpdate{
         this.distanceFurthestVertex = vertices.stream().max(
                 (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
         ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
+        parentObject.addComponent(this);
+        hitboxes.add(this);
+    }
+
+    @Override
+    public void update() {
+
+        for(Hitbox hitbox : hitboxes) {
+            if(hitbox == this) continue;
+            try{
+                this.intersects2D(hitbox);
+            } catch (Exception _) {}
+        }
+
+        displayVertices();
+    }
+
+    private void displayVertices(){
+        for(GameObject object : verticesDisplay) object.destroy();
+
+        if(!displayVertices) return;
+
+        for(Vector3 vertex : verticesWorldSpace(this)) {
+            try{
+                GameObject gameObject = new GameObject(new Transform(vertex, new Vector3(1,1,1), 0));
+                gameObject.sprite = new Sprite("images/bush.png", gameObject);
+                Main.addToUpdateListeners(gameObject);
+                verticesDisplay.add(gameObject);
+            } catch (IOException _) {}
+        }
     }
 
     /**
@@ -130,8 +171,8 @@ public class Hitbox implements GlobalUpdate{
         ArrayList<Vector3> vertices = (ArrayList<Vector3>) hitbox.vertices.clone();
         ArrayList<Vector3> newVertices = new ArrayList<>();
         for (Vector3 vert : vertices) {
-            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
+            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             vert = vert.add(hitbox.parentObject.transform.position);
             newVertices.add(vert);
         }
@@ -226,6 +267,14 @@ public class Hitbox implements GlobalUpdate{
 
         if( ! (t <= 1 && s <= 1 && t >= 0 && s >= 0)) throw new NoIntersectionException("Didn't intersect.");
         return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
+    }
+
+    /**
+     * Gets the mass, if the parent GameObject has a RigidBody. Throws a NoSuchElementException if the parent GameObject doesn't have a RigidBody.
+     * @return mass of a potentially existing RigidBody.
+     */
+    private double getMass() throws NoSuchElementException {
+        return ((RigidBody) this.parentObject.getComponent(ComponentReference.RIGIDBODY)).getMass();
     }
 }
 

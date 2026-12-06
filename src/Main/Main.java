@@ -21,6 +21,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
+    private static SoundManager soundManager;
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -83,9 +84,13 @@ public class Main {
     public static void main() {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
+
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
+        soundManager = new SoundManager(gameManager.player);
+
+
         setUpMenus(renderer);
 
 
@@ -107,8 +112,11 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
+                    soundManager.update();
+
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
+                        listener.hiddenUpdate();
                         if (listener instanceof GameObject go && go.active && go.sprite != null) {
                             sprites.add(go.sprite);
                         }

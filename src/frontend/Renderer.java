@@ -152,13 +152,10 @@ public class Renderer extends JFrame implements InputListener{
                 player.turningRight(pressed);
             }
             case "esc" ->{
-                switch(Main.getGameState()) {
-                    //apparently this only happens when case playing anyway
-                    case MAINMENU -> {}
-                    case PLAYING -> Main.setState(Main.GameState.PAUSED);
-                    case SETTINGS -> Main.setState(Main.GameState.MAINMENU);
-                    case PAUSED -> Main.setState(Main.GameState.PLAYING);
-                }
+                    //this only happens while the game is playing
+                    if (pressed) {
+                        Main.setState(Main.GameState.PAUSED);
+                    }
 
             }
             default -> {}//we dont care about this input

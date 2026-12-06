@@ -1,8 +1,7 @@
 package backend;
 
-public class RigidBody implements GlobalUpdate{
+public class RigidBody extends Component {
     private final GameObject gameObject;
-    private Vector3 centerOfMass;
 
     protected double angularVelocity;
     protected Vector3 linearVelocity;
@@ -22,11 +21,11 @@ public class RigidBody implements GlobalUpdate{
         this.gameObject = gameObject;
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
-        this.centerOfMass = new Vector3();
+        this.gameObject.addComponent(this);
     }
 
     /**
-     * Update is called once every frame:      false but brody fixed it
+     * Update is called once every frame.
      */
     @Override
     public void update() {
@@ -140,7 +139,7 @@ public class RigidBody implements GlobalUpdate{
 
     /**
      * Directly set the angle of the object in the next frame.
-     * @param orientation
+     * @param orientation the orientation to set the angle next frame
      */
     public void setAngle(double orientation) {
         rotationTarget = ((orientation % 360) + 360) % 360;
