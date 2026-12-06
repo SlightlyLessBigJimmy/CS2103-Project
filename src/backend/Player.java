@@ -41,5 +41,9 @@ public class Player extends Car {
         updateInputs(accelerationInput, steeringInput);
         super.update();
     }
+
+    public Boolean isAccelerating(){
+        return wPressed;
+    }
 }
 
