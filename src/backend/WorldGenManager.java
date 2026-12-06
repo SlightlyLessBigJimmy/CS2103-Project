@@ -7,13 +7,13 @@ import java.util.NoSuchElementException;
 
 public class WorldGenManager implements GlobalUpdate {
 
-    public ArrayList<MapSegment> mapSegments = new ArrayList<MapSegment>();
+    public ArrayList<RoadSegment> mapSegments = new ArrayList<RoadSegment>();
     public int numOfSegments = 7; //the number of segments to keep loaded at a given time
 
-    private Queue<MapSegment> deletionQueue = new Queue<>();
+    private Queue<RoadSegment> deletionQueue = new Queue<>();
 
     private void generateSegment(boolean forward){
-        MapSegment newSegment = Methods.instantiate(new MapSegment());
+        RoadSegment newSegment = Methods.instantiate(new RoadSegment());
 
         if (mapSegments.isEmpty()){//spawn at the origin if there are no other segments
             newSegment.transform.position = new Vector3(0, 0, 0);
@@ -22,7 +22,7 @@ public class WorldGenManager implements GlobalUpdate {
         }
 
         double overlap = 1;
-        MapSegment previous;
+        RoadSegment previous;
         double direction;
 
         if (forward) {
@@ -41,14 +41,14 @@ public class WorldGenManager implements GlobalUpdate {
         if (forward) {
             mapSegments.addLast(newSegment);
             if (mapSegments.size() > numOfSegments) {
-                MapSegment removed = mapSegments.removeFirst();
-                removed.destroy();
+                RoadSegment removed = mapSegments.removeFirst();
+                removed.unload();
             }
         } else {
             mapSegments.addFirst(newSegment);
             if (mapSegments.size() > numOfSegments) {
-                MapSegment removed = mapSegments.removeLast();
-                removed.destroy();
+                RoadSegment removed = mapSegments.removeLast();
+                removed.unload();
             }
         }
     }
@@ -65,7 +65,7 @@ public class WorldGenManager implements GlobalUpdate {
         int closestSegmentIndex = -1;
         double closestDistance = Double.MAX_VALUE;
         int index = 0;
-        for (MapSegment segment : mapSegments){
+        for (RoadSegment segment : mapSegments){
             double distance = segment.transform.position.distance(playerPosition);
             if (distance < closestDistance){
                 closestSegmentIndex = index;
