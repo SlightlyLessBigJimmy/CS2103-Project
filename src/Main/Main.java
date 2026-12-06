@@ -112,6 +112,8 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
+                    soundManager.update();
+
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
                         listener.hiddenUpdate();
