@@ -1,6 +1,7 @@
 package backend;
 
-import Main.Main;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Car extends GameObject{
     private final double accelerationFactor;
@@ -9,9 +10,7 @@ public class Car extends GameObject{
     private final double slowingThreshold;
     private final double slowingMultiplier;
     private final double turnFactor;
-    private final double breakingFactor;
-    private double rotationAngle;
-
+    private final double brakingFactor;
 
     protected int accelerationInput;
     protected int steeringInput;
@@ -19,22 +18,21 @@ public class Car extends GameObject{
     protected double health;
     protected double damageResistance = 0.1;
 
-    public RigidBody rigidBody = new RigidBody(this);
+    public final RigidBody rigidBody = new RigidBody(this);
 
-    private Hitbox hitbox;
+    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
     public Car() {
-        turnFactor = 55;
+        turnFactor = 120;
         accelerationFactor = 25;
-        driftFactor = 0.99;
-        maxDragResistance = 0.1;
+        driftFactor = 0.001;
+        maxDragResistance = 0.25;
         slowingThreshold = 15;
         slowingMultiplier = 0.999;
-        breakingFactor = 5;
+        brakingFactor = 5;
 
         accelerationInput = 0;
         steeringInput = 0;
-        rotationAngle = 0;
 
         health = 100;
     }
@@ -54,10 +52,8 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
-       // System.out.println("car update");
         applyEngineForce();
         applySteering();
-        rigidBody.update();
     }
 
     /**
@@ -78,7 +74,7 @@ public class Car extends GameObject{
         Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
 
         if (accelerationInput * forwardSpeed < 0){//breaking
-            engineForce = engineForce.multiply(breakingFactor);
+            engineForce = engineForce.multiply(brakingFactor);
         }
 
         rigidBody.addForce(engineForce);
@@ -94,20 +90,17 @@ public class Car extends GameObject{
         Vector3 rightVelocity = this.transform.right().multiply(rigidBody.linearVelocity.dot(this.transform.right()));
 
         // remove the orthogonal velocity based on the drift factor
-        rigidBody.linearVelocity = forwardVelocity.add(rightVelocity.multiply(driftFactor));
+        rigidBody.linearVelocity = forwardVelocity.add(rightVelocity.multiply(Math.pow(driftFactor, Timing.deltaTime())));
 
         //limit turning with low speed
         double minSpeedBeforeAllowTurningFactor = (rigidBody.linearVelocity.magnitude() / 8);
-        minSpeedBeforeAllowTurningFactor = Math.clamp(minSpeedBeforeAllowTurningFactor, 0, 1);
+        minSpeedBeforeAllowTurningFactor = Math.clamp(minSpeedBeforeAllowTurningFactor, 0.01, 1);
 
         // invert steering while reversing
-        int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? 1 : -1;
+        int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? -1 : 1;
 
-        // update the rotation angle based on input
-        rotationAngle -= steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction * Timing.deltaTime();
-
-        // apply steering by rotating the car object
-        rigidBody.setAngle(rotationAngle);
+        // apply steering by rotating the car object with torque
+        rigidBody.addTorque(steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction);
     }
 
     /**

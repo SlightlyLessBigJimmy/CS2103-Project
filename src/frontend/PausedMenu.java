@@ -50,7 +50,6 @@ public class PausedMenu extends Screen{
             b.setEnabled(true);
             b.setVisible(true);
         }
-
     }
 
     @Override

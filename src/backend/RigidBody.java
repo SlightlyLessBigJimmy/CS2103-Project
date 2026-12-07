@@ -1,13 +1,14 @@
 package backend;
 
-public class RigidBody implements GlobalUpdate{
+public class RigidBody extends Component {
     private final GameObject gameObject;
-    private Vector3 centerOfMass;
 
     protected double angularVelocity;
     protected Vector3 linearVelocity;
     protected double linearDrag = 0;
-    protected double angularDrag = 0;
+    protected double angularDrag = 3;
+
+    protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
 
     private double inverseMass = 1;
     private double inverseInertia = 1;
@@ -18,15 +19,25 @@ public class RigidBody implements GlobalUpdate{
     private double rotationTarget = Double.NaN;
 
     public RigidBody(GameObject gameObject){
-        //Initialize the rigidbody to its parent backend.GameObject
+        //Initialize the rigidBody to its parent backend.GameObject
         this.gameObject = gameObject;
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
-        this.centerOfMass = new Vector3();
+        this.gameObject.addComponent(this);
     }
 
     /**
-     * Update is called once every frame:      false but brody fixed it
+     * Dummy rigid body for physics that require rigidbodies on objects that were not given one.
+     */
+    public RigidBody(){
+        this.gameObject = new GameObject();
+        this.setMass(Double.POSITIVE_INFINITY);
+        this.setInertia(Double.POSITIVE_INFINITY);
+        this.bounciness = 1;
+    }
+
+    /**
+     * Update is called once every frame.
      */
     @Override
     public void update() {
@@ -106,6 +117,18 @@ public class RigidBody implements GlobalUpdate{
         return 1.0 / inverseMass;
     }
 
+    public double getInertia() {
+        return inverseInertia == 0 ? Double.POSITIVE_INFINITY : 1/inverseInertia;
+    }
+
+    /**
+     * Get the bounciness (coefficient of restitution) of this object.
+     * @return the bounciness, normally between 0 and 1.
+     */
+    public double getBounciness() {
+        return bounciness;
+    }
+
     /**
      * Add a force to this object.
      * @param force the force to add this frame.
@@ -138,9 +161,16 @@ public class RigidBody implements GlobalUpdate{
         angularVelocity += impulse * inverseInertia;
     }
 
+    public void addLocationalImpulse(Vector3 impulse, Vector3 location) {
+        //calculate the linear impulse
+        addImpulse(impulse);
+        Vector3 normal = gameObject.transform.position.line(location);
+        addAngularImpulse(normal.x * impulse.y - normal.y * impulse.x);
+    }
+
     /**
      * Directly set the angle of the object in the next frame.
-     * @param orientation
+     * @param orientation the orientation to set the angle next frame
      */
     public void setAngle(double orientation) {
         rotationTarget = ((orientation % 360) + 360) % 360;

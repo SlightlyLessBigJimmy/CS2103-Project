@@ -1,6 +1,11 @@
 package backend;
 import Main.Main;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Vector;
+
 public class Methods {//this name is really stupid but idk what to call this
     //this class is just a spot to put all our math functions that might be needed anywhere and don't fit in one class.
 
@@ -17,4 +22,19 @@ public class Methods {//this name is really stupid but idk what to call this
         Main.addToUpdateListeners(object);
         return object;
     }
+
+    /**
+     * creates an array of vertices in a square shape for a hitbox
+     * @return an arraylist of the vertices making up the square
+     */
+    public static ArrayList<Vector3> squareHitbox(){
+        return new ArrayList<>(List.of(
+                new Vector3(-0.5,-0.5,0),
+                new Vector3(-0.5,0.5, 0),
+                new Vector3(0.5,0.5, 0),
+                new Vector3(0.5,-0.5,0)
+        ));
+    }
+
+    public static final Random random = new Random();
 }

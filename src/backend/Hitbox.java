@@ -1,16 +1,29 @@
 package backend;
 
+import Main.Main;
+import frontend.*;
+
 import javax.swing.event.EventListenerList;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
-public class Hitbox implements GlobalUpdate{
+public class Hitbox extends Component{
+    private static final ArrayList<Hitbox> hitboxes = new ArrayList<>();
+
     private final ArrayList<Vector3> vertices; //Positions of vertices on hitboxes relative to their origins.
     private final double distanceFurthestVertex; //Helps with optimization, could also just precompute this later instead of on Hitbox creation
 
     private final GameObject parentObject; //The gameobject which this hitbox is attached to.
-    private final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
+    private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
+
+    //used to test vertices
+    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
+    private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
+    ArrayList<GameObject> verticesDisplay = new ArrayList<>();
+
 
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
@@ -19,13 +32,65 @@ public class Hitbox implements GlobalUpdate{
         this.distanceFurthestVertex = vertices.stream().max(
                 (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
         ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
+        parentObject.addComponent(this);
+        hitboxes.add(this);
+    }
+
+    @Override
+    public void update() {
+
+        for(Hitbox hitbox : hitboxes) {
+            if(hitbox == this) continue;
+            try{
+                this.intersects2D(hitbox);
+            } catch (Exception _) {}
+        }
+
+        displayVertices();
+        displayEdges();
+    }
+
+    private void displayVertices(){
+        for(GameObject object : verticesDisplay) object.destroy();
+
+        if(!displayVertices) return;
+
+        for(Vector3 vertex : verticesWorldSpace(this)) {
+            try{
+                GameObject gameObject = new GameObject(new Transform(vertex, new Vector3(1,1,1), 0));
+                gameObject.sprite = new Sprite("images/bush.png", gameObject);
+                Main.addToUpdateListeners(gameObject);
+                verticesDisplay.add(gameObject);
+            } catch (IOException _) {}
+        }
+    }
+
+    private ArrayList<GameObject> edgeDisplay = new ArrayList<>();
+
+    private void displayEdges(){
+        edgeDisplay = new ArrayList<>();
+
+        if(!displayEdges) return;
+
+        ArrayList<Vector3> edges = edges(this);
+        ArrayList<Vector3> verticesWorldSpace = verticesWorldSpace(this);
+        for(int i = 0; i < verticesWorldSpace.size(); i++) {
+            for(int j = 1; j < 10; j++){
+                try{
+                    GameObject gameObject = new GameObject(new Transform(verticesWorldSpace.get(i).add(edges.get(i).multiply(j/10.0)), new Vector3(1,1,1), 0));
+                    gameObject.sprite = new Sprite("images/bush.png", gameObject);
+                    Main.addToUpdateListeners(gameObject);
+                    verticesDisplay.add(gameObject);
+                } catch (IOException _) {}
+            }
+        }
     }
 
     /**
      * Add a listener to this hitbox.
      * @param listener the object whose collided function will be called upon a collision.
      */
-    public void addCollisionListener(CollisionListener listener) {
+    public static void addCollisionListener(CollisionListener listener) {
         collisionListeners.add(CollisionListener.class, listener);
     }
 
@@ -33,7 +98,7 @@ public class Hitbox implements GlobalUpdate{
      * Removes a listener from this hitbox.
      * @param listener the object whose collided function will be no longer be called upon a collision.
      */
-    public void removeCollisionListener(CollisionListener listener) {
+    public static void removeCollisionListener(CollisionListener listener) {
         collisionListeners.remove(CollisionListener.class, listener);
     }
 
@@ -51,6 +116,7 @@ public class Hitbox implements GlobalUpdate{
      */
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
+        //System.out.println("Here");
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         ArrayList<Vector3> thisEdges = edges(this);
@@ -58,6 +124,16 @@ public class Hitbox implements GlobalUpdate{
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
         ArrayList<Vector3> otherEdges = edges(other);
 
+        ArrayList<Vector3> insideVerts = new ArrayList<>();
+        for(Vector3 vert : thisVerts){
+            Vector3 ray = new  Vector3(.293847, .239847, 0).normalized().multiply(Integer.MAX_VALUE);
+            int intersections = 0;
+            for(int i = 0; i < otherVerts.size(); i++) intersections += rayIntersect(vert, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
+            if(intersections % 2 == 1) insideVerts.add(vert);
+        }
+
+        if(insideVerts.isEmpty()) return false; //Either no collision or this isn't the hitbox to check because its edge is being intersected with.
+        if(insideVerts.size() == thisVerts.size()) throw new NoIntersectionException("Hitbox is fully inside another!"); //All the vertices are inside
         ArrayList<Vector3> intersectionPointsWorldSpace = new ArrayList<>();
 
         for(int i = 0; i < thisVerts.size(); i++) {
@@ -70,18 +146,68 @@ public class Hitbox implements GlobalUpdate{
                 try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));} catch (NoIntersectionException _) {}
             }
         }
-
-        if(intersectionPointsWorldSpace.isEmpty()) {
-            if(hitboxFullyInsideOther(thisVerts, otherVerts, otherEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
-            else if(hitboxFullyInsideOther(otherVerts, thisVerts, thisEdges)) throw new NoIntersectionException("Hitbox is fully inside another!");
-            else return false;
+        //filter back to back duplicates of the first from the weird math
+        Vector3 temp = intersectionPointsWorldSpace.getFirst();
+        for(int i = 1; i < intersectionPointsWorldSpace.size(); i++) {
+            if(intersectionPointsWorldSpace.get(i).x == temp.x &&
+                    intersectionPointsWorldSpace.get(i).y == temp.y
+            ) {
+                intersectionPointsWorldSpace.remove(i);
+                i--;
+            }
         }
 
+
+        //If there's only one intersection, that means it's on a corner or some other edge case. Wait a frame to determine what the edge normal is.
+        if(intersectionPointsWorldSpace.size() == 1) return true;
+
+        /* Old method of using the average intersection location, which makes a lot of edge cases impossible to fix
         Vector3 meanIntersectionLocation = new Vector3();
         for(Vector3 intersection : intersectionPointsWorldSpace) {meanIntersectionLocation = meanIntersectionLocation.add(intersection);}
         meanIntersectionLocation = meanIntersectionLocation.divide(intersectionPointsWorldSpace.size());
 
-        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other));
+        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other, other.vertexLocalSpace(meanIntersectionLocation)));
+        */
+
+        //If we get more than 2 intersections along any edges, use the first two and the collision should sort itself out over n/2 frames.
+        if(intersectionPointsWorldSpace.size() > 2) intersectionPointsWorldSpace = new ArrayList<Vector3>(intersectionPointsWorldSpace.subList(0,2));
+        //Determine which vertex is deepest inside the other shape by making a triangle. The vector from the point which is normal to the line made by two
+        //points of edge intersection has magnitude of depth and the direction to translate out of the shape.
+
+        //Precompute the points as if the first were the origin
+        final Vector3 firstPoint = intersectionPointsWorldSpace.getFirst();
+        ArrayList<Vector3> insideVertsRelative = new ArrayList<>(insideVerts.stream().map(vert -> vert.subtract(firstPoint)).collect(Collectors.toList()));
+        Vector3 secondPoint = intersectionPointsWorldSpace.getLast().subtract(intersectionPointsWorldSpace.getFirst());
+
+        double base = firstPoint.line(intersectionPointsWorldSpace.get(1)).magnitude();
+
+        //Maximize height of the triangle made by the vertex
+        double pointHeight = 0;
+        Vector3 currentVertex = new Vector3(); //The deepest vertex so far
+        for(Vector3 vert : insideVertsRelative) {
+            double newHeight = (vert.x * secondPoint.y - vert.y * secondPoint.x) / (2.0 * base);
+            if(Math.abs(newHeight) > pointHeight) {
+                currentVertex = vert;
+                pointHeight = newHeight;
+            }
+        }
+
+        //System.out.println(firstPoint + " First");
+        //System.out.println(intersectionPointsWorldSpace.get(1));
+        //System.out.println(firstPoint.line(intersectionPointsWorldSpace.get(1)));
+
+        currentVertex = currentVertex.add(firstPoint);
+        Vector3 edgeLine = firstPoint.line(intersectionPointsWorldSpace.get(1));
+        Vector3 perpendicular = edgeLine.rotate2D(90).normalized();
+
+        Vector3 nearestPointOnEdge = whereLinesIntersectUnchecked(currentVertex, perpendicular, firstPoint, firstPoint.line(intersectionPointsWorldSpace.get(1)));
+        Vector3 normal = currentVertex.line(nearestPointOnEdge);
+
+        this.parentObject.transform.position = new Vector3(
+                this.parentObject.transform.position.x + normal.x,
+                this.parentObject.transform.position.y + normal.y,
+                0
+        );
 
         return true;
     }
@@ -117,7 +243,12 @@ public class Hitbox implements GlobalUpdate{
      * @return true if it's impossible for the two hitboxes to be colliding.
      */
     private static boolean filterFar(Hitbox a, Hitbox b) {
-        return a.distanceFurthestVertex + b.distanceFurthestVertex < a.parentObject.transform.position.distance(b.parentObject.transform.position);
+        //TODO: Optimize, cause for an optimization feature this is horrible
+        double aLargeFactor = Math.max(a.parentObject.transform.size.x, a.parentObject.transform.size.y);
+        double bLargeFactor = Math.max(b.parentObject.transform.size.x, b.parentObject.transform.size.y);
+
+        return a.distanceFurthestVertex * aLargeFactor + b.distanceFurthestVertex * bLargeFactor
+                < a.parentObject.transform.position.distance(b.parentObject.transform.position);
     }
 
     /**
@@ -130,8 +261,8 @@ public class Hitbox implements GlobalUpdate{
         ArrayList<Vector3> vertices = (ArrayList<Vector3>) hitbox.vertices.clone();
         ArrayList<Vector3> newVertices = new ArrayList<>();
         for (Vector3 vert : vertices) {
-            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
+            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             vert = vert.add(hitbox.parentObject.transform.position);
             newVertices.add(vert);
         }
@@ -206,7 +337,7 @@ public class Hitbox implements GlobalUpdate{
     }
 
     /**
-     * Determines where two lines intersect. Does not check to see if the lines actually intersect in their ranges.
+     * Determines where two lines intersect.
      *
      * @param point1 First line segment's beginning
      * @param slopes1 First line segment's direction and magnitude
@@ -226,6 +357,43 @@ public class Hitbox implements GlobalUpdate{
 
         if( ! (t <= 1 && s <= 1 && t >= 0 && s >= 0)) throw new NoIntersectionException("Didn't intersect.");
         return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
+    }
+
+    /**
+     * Determines where two lines intersect. Does not check to see if the lines intersect in their ranges. Take t to be delta time if they're parallel.
+     *
+     * @param point1 First line segment's beginning
+     * @param slopes1 First line segment's direction and magnitude
+     * @param point2 Second line segment's beginning
+     * @param slopes2 Second line segment's direction and magnitude
+     *
+     * @return Where the lines intersect,
+     */
+    private static Vector3 whereLinesIntersectUnchecked(
+            Vector3 point1, Vector3 slopes1, Vector3 point2, Vector3 slopes2
+    ){
+        //System.out.println(point1 + " 1");
+        //System.out.println(point2 + " 2");
+
+        //Time the slopes are equal
+        double t = (slopes2.x * (point2.y - point1.y) - slopes2.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
+        return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
+    }
+
+    /**
+     * Returns the position of the center of the hitbox, assuming it's the GameObject.
+     * @return GameObject's position, under the assumption that it's the center.
+     */
+    public Vector3 getCenter() {
+        return this.parentObject.transform.position;
+    }
+
+    public RigidBody getRigidBody() throws NoSuchElementException {
+        try{
+            return ((RigidBody) this.parentObject.getComponent(ComponentReference.RIGIDBODY));
+        } catch (NoSuchElementException _) {
+            return new RigidBody();
+        }
     }
 }
 

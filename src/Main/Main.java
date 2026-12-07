@@ -21,6 +21,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
+    //private static SoundManager soundManager; //TODO: Uncomment when sound actually exists? The entire class is commented out
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -83,20 +84,19 @@ public class Main {
     public static void main() {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
+
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
+        //soundManager = new SoundManager(gameManager.player); //TODO Uncomment this too
+
         setUpMenus(renderer);
-
-
 
         //TODO for the the following few lines do what each in-line comment asks
         renderer.addKeyListener(inputManager); //do this at init of each screen
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
-
-
 
         while(true) {
             switch (gameState) {
@@ -107,8 +107,11 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
+                    //soundManager.update(); //TODO uncomment this toowa
+
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
+                        listener.hiddenUpdate();
                         if (listener instanceof GameObject go && go.active && go.sprite != null) {
                             sprites.add(go.sprite);
                         }

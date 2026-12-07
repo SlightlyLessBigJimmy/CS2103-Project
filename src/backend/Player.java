@@ -1,6 +1,6 @@
 package backend;
 
-public class Player extends Car implements GlobalUpdate {
+public class Player extends Car {
     private boolean wPressed = false;
     private boolean sPressed = false;
     private boolean dPressed = false;
@@ -39,8 +39,11 @@ public class Player extends Car implements GlobalUpdate {
             steeringInput = 0;
         }
         updateInputs(accelerationInput, steeringInput);
-        super.update();//calls the update method for car
+        super.update();
+    }
 
+    public Boolean isAccelerating(){
+        return wPressed;
     }
 }
 
