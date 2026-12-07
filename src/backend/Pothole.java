@@ -4,7 +4,7 @@ import frontend.Sprite;
 
 public class Pothole extends GameObject implements CollisionListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
+    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this, false);
 
     public Pothole(){
         this.sprite = new Sprite("images/pothole.png", this, 10, 0);

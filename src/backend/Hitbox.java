@@ -18,6 +18,7 @@ public class Hitbox extends Component{
 
     private final GameObject parentObject; //The gameobject which this hitbox is attached to.
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
+    private boolean movable = true;
 
     //used to test vertices
     private static final boolean displayVertices = false; //Less expensive but still kinda expensive
@@ -32,6 +33,18 @@ public class Hitbox extends Component{
         this.distanceFurthestVertex = vertices.stream().max(
                 (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
         ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
+        parentObject.addComponent(this);
+        hitboxes.add(this);
+    }
+
+    public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject, boolean movable) {
+        if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
+        this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
+        this.parentObject = parentObject;
+        this.distanceFurthestVertex = vertices.stream().max(
+                (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
+        ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
+        this.movable = movable;
         parentObject.addComponent(this);
         hitboxes.add(this);
     }
@@ -203,11 +216,20 @@ public class Hitbox extends Component{
         Vector3 nearestPointOnEdge = whereLinesIntersectUnchecked(currentVertex, perpendicular, firstPoint, firstPoint.line(intersectionPointsWorldSpace.get(1)));
         Vector3 normal = currentVertex.line(nearestPointOnEdge);
 
-        this.parentObject.transform.position = new Vector3(
-                this.parentObject.transform.position.x + normal.x,
-                this.parentObject.transform.position.y + normal.y,
-                0
-        );
+        if(movable){
+            this.parentObject.transform.position = new Vector3(
+                    this.parentObject.transform.position.x + normal.x,
+                    this.parentObject.transform.position.y + normal.y,
+                    0
+            );
+        } else if (other.movable) {
+            other.parentObject.transform.position = new Vector3(
+                    other.parentObject.transform.position.x - normal.x,
+                    other.parentObject.transform.position.y - normal.y,
+                    0
+            );
+        }
+
 
         return true;
     }
@@ -394,6 +416,10 @@ public class Hitbox extends Component{
         } catch (NoSuchElementException _) {
             return new RigidBody();
         }
+    }
+
+    public void setMovable(boolean movable) {
+        this.movable = movable;
     }
 }
 
