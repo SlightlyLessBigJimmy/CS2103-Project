@@ -6,7 +6,7 @@ public class RigidBody extends Component {
     protected double angularVelocity;
     protected Vector3 linearVelocity;
     protected double linearDrag = 0;
-    protected double angularDrag = 0;
+    protected double angularDrag = 3;
 
     protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
 

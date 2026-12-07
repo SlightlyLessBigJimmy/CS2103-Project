@@ -24,7 +24,7 @@ public class Car extends GameObject{
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
     public Car() {
-        turnFactor = 55;
+        turnFactor = 120;
         accelerationFactor = 25;
         driftFactor = 0.99;
         maxDragResistance = 0.1;
@@ -96,16 +96,13 @@ public class Car extends GameObject{
 
         //limit turning with low speed
         double minSpeedBeforeAllowTurningFactor = (rigidBody.linearVelocity.magnitude() / 8);
-        minSpeedBeforeAllowTurningFactor = Math.clamp(minSpeedBeforeAllowTurningFactor, 0, 1);
+        minSpeedBeforeAllowTurningFactor = Math.clamp(minSpeedBeforeAllowTurningFactor, 0.01, 1);
 
         // invert steering while reversing
-        int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? 1 : -1;
-
-        // update the rotation angle based on input
-        rotationAngle -= steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction * Timing.deltaTime();
+        int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? -1 : 1;
 
         // apply steering by rotating the car object
-        rigidBody.setAngle(rotationAngle);
+        rigidBody.addTorque(steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction);
     }
 
     /**

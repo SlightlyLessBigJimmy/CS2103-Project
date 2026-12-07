@@ -30,8 +30,8 @@ public class Methods {//this name is really stupid but idk what to call this
         return new ArrayList<>(List.of(
                 new Vector3(-0.5,-0.5,0),
                 new Vector3(-0.5,0.5, 0),
-                new Vector3(0.5,-0.5,0),
-                new Vector3(0.5,0.5, 0)
+                new Vector3(0.5,0.5, 0),
+                new Vector3(0.5,-0.5,0)
         ));
     }
 }

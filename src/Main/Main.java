@@ -21,7 +21,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
-    private static SoundManager soundManager;
+    //private static SoundManager soundManager; //TODO: Uncomment when sound actually exists? The entire class is commented out
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -88,7 +88,7 @@ public class Main {
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
-        soundManager = new SoundManager(gameManager.player);
+        //soundManager = new SoundManager(gameManager.player); //TODO Uncomment this too
 
 
         setUpMenus(renderer);
@@ -108,7 +108,7 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
-                    soundManager.update();
+                    //soundManager.update(); //TODO uncomment this toowa
 
                     for (GlobalUpdate listener : listeners) {
                         listener.update();

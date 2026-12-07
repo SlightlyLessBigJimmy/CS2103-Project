@@ -20,7 +20,7 @@ public class Hitbox extends Component{
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
 
     //used to test vertices
-    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     ArrayList<GameObject> verticesDisplay = new ArrayList<>();
 
@@ -116,6 +116,7 @@ public class Hitbox extends Component{
      */
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
+        System.out.println("Here");
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         ArrayList<Vector3> thisEdges = edges(this);
@@ -124,18 +125,15 @@ public class Hitbox extends Component{
         ArrayList<Vector3> otherEdges = edges(other);
 
         ArrayList<Vector3> insideVerts = new ArrayList<>();
-        thisVerts.forEach(
-                vert -> {
-                    Vector3 ray = new  Vector3(.293847, .239847, 0).normalized().multiply(Integer.MAX_VALUE);
-                    int intersections = 0;
-                    for(int i = 0; i < otherVerts.size(); i++) intersections += rayIntersect(vert, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
-                    if(intersections % 2 == 1) insideVerts.add(vert);
-                }
-        );
+        for(Vector3 vert : thisVerts){
+            Vector3 ray = new  Vector3(.293847, .239847, 0).normalized().multiply(Integer.MAX_VALUE);
+            int intersections = 0;
+            for(int i = 0; i < otherVerts.size(); i++) intersections += rayIntersect(vert, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
+            if(intersections % 2 == 1) insideVerts.add(vert);
+        }
 
         if(insideVerts.isEmpty()) return false; //Either no collision or this isn't the hitbox to check because its edge is being intersected with.
         if(insideVerts.size() == thisVerts.size()) throw new NoIntersectionException("Hitbox is fully inside another!"); //All the vertices are inside
-
         ArrayList<Vector3> intersectionPointsWorldSpace = new ArrayList<>();
 
         for(int i = 0; i < thisVerts.size(); i++) {
@@ -158,6 +156,7 @@ public class Hitbox extends Component{
                 i--;
             }
         }
+
 
         //If there's only one intersection, that means it's on a corner or some other edge case. Wait a frame to determine what the edge normal is.
         if(intersectionPointsWorldSpace.size() == 1) return true;
@@ -244,7 +243,12 @@ public class Hitbox extends Component{
      * @return true if it's impossible for the two hitboxes to be colliding.
      */
     private static boolean filterFar(Hitbox a, Hitbox b) {
-        return a.distanceFurthestVertex + b.distanceFurthestVertex < a.parentObject.transform.position.distance(b.parentObject.transform.position);
+        //TODO: Optimize, cause for an optimization feature this is horrible
+        double aLargeFactor = Math.max(a.parentObject.transform.size.x, a.parentObject.transform.size.y);
+        double bLargeFactor = Math.max(b.parentObject.transform.size.x, b.parentObject.transform.size.y);
+
+        return a.distanceFurthestVertex * aLargeFactor + b.distanceFurthestVertex * bLargeFactor
+                < a.parentObject.transform.position.distance(b.parentObject.transform.position);
     }
 
     /**

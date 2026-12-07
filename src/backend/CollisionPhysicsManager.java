@@ -4,6 +4,7 @@ public class CollisionPhysicsManager implements CollisionListener{
 
     public static CollisionPhysicsManager active;
 
+    //Singleton manager
     public CollisionPhysicsManager() {
         if(active == null) {
             Hitbox.addCollisionListener(this);
