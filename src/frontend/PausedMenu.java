@@ -1,6 +1,7 @@
 package frontend;
 
 import Main.Main;
+import backend.Transform;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -10,11 +11,13 @@ public class PausedMenu extends Screen{
     private final JButton _continue;
     private final JButton exit;
 
-    public PausedMenu(JFrame frame) {
+    public PausedMenu(Renderer frame) {
         frame.add(this);
         setSize(frame.getSize());
         setLayout(null);
-        setVisible(false);
+        //setVisible(false);
+        setIgnoreRepaint(false);
+        setDoubleBuffered(true);
 
         _continue = new JButton("Continue");
         add(_continue);
@@ -25,7 +28,7 @@ public class PausedMenu extends Screen{
         _continue.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         _continue.setSize(200, 30);
         _continue.addActionListener(e -> {
-            Main.setState(Main.GameState.PLAYING);
+            frame.setGameState(Renderer.GameState.PLAYING);
         });
         buttons.add(_continue);
 
@@ -38,7 +41,7 @@ public class PausedMenu extends Screen{
         exit.setEnabled(false);
         exit.setVisible(false);
         exit.addActionListener(e -> {
-            Main.setState(Main.GameState.MAINMENU);
+            frame.setGameState(Renderer.GameState.MAINMENU);
         });
         buttons.add(exit);
     }
@@ -59,5 +62,10 @@ public class PausedMenu extends Screen{
             b.setEnabled(false);
             b.setVisible(false);
         }
+    }
+
+    @Override
+    public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
+        //does nothing for now. would be nice if there was an animation.
     }
 }
