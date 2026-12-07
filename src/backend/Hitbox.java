@@ -19,7 +19,7 @@ public class Hitbox extends Component{
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
 
     //used to test vertices
-    private static final boolean displayVertices = false;
+    private static final boolean displayVertices = true;
     ArrayList<GameObject> verticesDisplay = new ArrayList<>();
 
 
@@ -66,7 +66,7 @@ public class Hitbox extends Component{
      * Add a listener to this hitbox.
      * @param listener the object whose collided function will be called upon a collision.
      */
-    public void addCollisionListener(CollisionListener listener) {
+    public static void addCollisionListener(CollisionListener listener) {
         collisionListeners.add(CollisionListener.class, listener);
     }
 
@@ -74,7 +74,7 @@ public class Hitbox extends Component{
      * Removes a listener from this hitbox.
      * @param listener the object whose collided function will be no longer be called upon a collision.
      */
-    public void removeCollisionListener(CollisionListener listener) {
+    public static void removeCollisionListener(CollisionListener listener) {
         collisionListeners.remove(CollisionListener.class, listener);
     }
 

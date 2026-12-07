@@ -88,15 +88,11 @@ public class Main {
         inputManager = new InputManager();
         setUpMenus(renderer);
 
-
-
         //TODO for the the following few lines do what each in-line comment asks
         renderer.addKeyListener(inputManager); //do this at init of each screen
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
-
-
 
         while(true) {
             switch (gameState) {
