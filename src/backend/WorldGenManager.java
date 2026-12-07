@@ -38,6 +38,8 @@ public class WorldGenManager implements GlobalUpdate {
 
         newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
 
+        newSegment.createNPCS();
+
         if (forward) {
             mapSegments.addLast(newSegment);
             if (mapSegments.size() > numOfSegments) {
