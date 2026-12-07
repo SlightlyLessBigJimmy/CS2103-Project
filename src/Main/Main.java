@@ -90,7 +90,6 @@ public class Main {
         inputManager = new InputManager();
         //soundManager = new SoundManager(gameManager.player); //TODO Uncomment this too
 
-
         setUpMenus(renderer);
 
         //TODO for the the following few lines do what each in-line comment asks

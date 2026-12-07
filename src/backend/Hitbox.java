@@ -20,7 +20,7 @@ public class Hitbox extends Component{
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners attached to this hitbox
 
     //used to test vertices
-    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     ArrayList<GameObject> verticesDisplay = new ArrayList<>();
 
@@ -116,7 +116,7 @@ public class Hitbox extends Component{
      */
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
-        System.out.println("Here");
+        //System.out.println("Here");
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         ArrayList<Vector3> thisEdges = edges(this);
@@ -372,8 +372,8 @@ public class Hitbox extends Component{
     private static Vector3 whereLinesIntersectUnchecked(
             Vector3 point1, Vector3 slopes1, Vector3 point2, Vector3 slopes2
     ){
-        System.out.println(point1 + " 1");
-        System.out.println(point2 + " 2");
+        //System.out.println(point1 + " 1");
+        //System.out.println(point2 + " 2");
 
         //Time the slopes are equal
         double t = (slopes2.x * (point2.y - point1.y) - slopes2.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);

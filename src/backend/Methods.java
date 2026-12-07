@@ -3,6 +3,7 @@ import Main.Main;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.Vector;
 
 public class Methods {//this name is really stupid but idk what to call this
@@ -34,4 +35,6 @@ public class Methods {//this name is really stupid but idk what to call this
                 new Vector3(0.5,-0.5,0)
         ));
     }
+
+    public static final Random random = new Random();
 }
