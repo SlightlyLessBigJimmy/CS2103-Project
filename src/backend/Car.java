@@ -13,7 +13,6 @@ public class Car extends GameObject{
     private final double brakingFactor;
     private double rotationAngle;
 
-
     protected int accelerationInput;
     protected int steeringInput;
 
@@ -22,15 +21,7 @@ public class Car extends GameObject{
 
     public final RigidBody rigidBody = new RigidBody(this);
 
-    public final Hitbox hitbox = new Hitbox(
-            new ArrayList<Vector3>(List.of(
-                    new Vector3(-0.5,-0.5,0),
-                    new Vector3(-0.5,0.5, 0),
-                    new Vector3(0.5,0.5, 0),
-                    new Vector3(0.5,-0.5,0)
-                    )),
-            this
-    );
+    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
     public Car() {
         turnFactor = 55;
@@ -63,7 +54,6 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
-       // System.out.println("car update");
         applyEngineForce();
         applySteering();
     }
