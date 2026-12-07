@@ -25,7 +25,6 @@ public class GameManager implements GlobalUpdate {
         //move the player to the starting position
         player.transform.position = worldGenManager.mapSegments.get(worldGenManager.numOfSegments/2).transform.position.copy();
 
-        //Create the player
         bush = new GameObject(new Transform(
                 new Vector3(0,190,0),
                 new Vector3(10,10,1),
@@ -44,11 +43,9 @@ public class GameManager implements GlobalUpdate {
         ));
         bush.addComponent(new RigidBody(bush));
         Main.Main.addToUpdateListeners(bush);
+        //Create a prop
+
 
         CollisionPhysicsManager collisionPhysicsManager = new CollisionPhysicsManager();
-    }
-
-    public void update(){
-        System.out.println(bush.transform.position);
     }
 }
