@@ -23,6 +23,8 @@ public final class PropRegistry {
 
         //ROAD
         road.add(Pothole::new);
+        road.add(BananaPeel::new);
+        road.add(OilSpill::new);
 
     }
 

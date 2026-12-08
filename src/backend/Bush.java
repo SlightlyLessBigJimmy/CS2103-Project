@@ -4,20 +4,29 @@ import frontend.Sprite;
 
 public class Bush extends GameObject implements TriggerListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.5), this, false, true);
+    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.7), this, false, true);
+    boolean debounce = false;
 
-    public Bush(){
+    public Bush() {
         this.sprite = new Sprite("images/bush.png", this, 10, 0);
-        this.transform.size = new Vector3(10,10,1);
+        double scale = Methods.random.nextDouble(5, 9);
+        this.transform.size = new Vector3(scale, scale, 1);
+        this.transform.orientation = Methods.random.nextDouble(0, 360);
         Hitbox.addTriggerListener(this);
     }
 
     @Override
-    public void triggered(TriggerEvent e){
+    public void triggered(TriggerEvent e) {
         GameObject parent = e.source.getParentObject();
-        if (e.other.getParentObject() instanceof Car && parent instanceof Bush){
-            parent.sprite.setImage("images/Bush_Flattened.png");
+        GameObject other = e.other.getParentObject();
+        if (parent == this) {
+            if (other instanceof Car && !debounce) {
+                parent.sprite.setImage("images/JerseySlideSprites_flattened bush.png");
+                RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
+                System.out.println(otherRb.linearVelocity.magnitude() * 0.05);
+                ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * 0.05);
+                debounce = true;
+            }
         }
     }
-
 }

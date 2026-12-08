@@ -28,7 +28,7 @@ public class WorldGenManager implements GlobalUpdate {
             return;
         }
 
-        double overlap = 1;
+        double overlap = 0.05;
         RoadSegment previous;
         double direction;
 
