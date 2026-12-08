@@ -17,7 +17,7 @@ public class Hitbox extends Component{
     private final ArrayList<Vector3> vertices; //Positions of vertices on hitboxes relative to their origins.
     private final double distanceFurthestVertex; //Helps with optimization, could also just precompute this later instead of on Hitbox creation
 
-    private final GameObject parentObject; //The gameobject which this hitbox is attached to.
+    private final GameObject parentObject; //The game object which this hitbox is attached to.
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners
     private static final EventListenerList triggerListeners = new EventListenerList(); //A list of all trigger listeners
     private boolean movable = true;
@@ -40,7 +40,7 @@ public class Hitbox extends Component{
         hitboxes.add(this);
     }
 
-    public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject, boolean movable) {
+    public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject, boolean movable, boolean isTrigger) {
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
         this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
         this.parentObject = parentObject;
@@ -48,6 +48,7 @@ public class Hitbox extends Component{
                 (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
         ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
         this.movable = movable;
+        this.isTrigger = isTrigger;
         parentObject.addComponent(this);
         hitboxes.add(this);
     }
@@ -90,7 +91,7 @@ public class Hitbox extends Component{
      * @param listener the object whose collided function will be called upon a collision.
      */
     public static void addTriggerListener(TriggerListener listener) {
-        collisionListeners.add(TriggerListener.class, listener);
+        triggerListeners.add(TriggerListener.class, listener);
     }
 
     /**
@@ -98,7 +99,7 @@ public class Hitbox extends Component{
      * @param listener the object whose collided function will be no longer be called upon a collision.
      */
     public static void removeTriggerListener(TriggerListener listener) {
-        collisionListeners.remove(TriggerListener.class, listener);
+        triggerListeners.remove(TriggerListener.class, listener);
     }
 
     private void onCollision(CollisionEvent e) {
@@ -113,13 +114,15 @@ public class Hitbox extends Component{
 
     public boolean triggerIntersects2D(Hitbox other){
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
-        if(!insidePoints(thisVerts, other).isEmpty()) return true;
-        ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
-        if(!insidePoints(otherVerts, this).isEmpty()) {
-
+        if(!insidePoints(thisVerts, other).isEmpty()) {
+            onTrigger(new TriggerEvent(this, other));
             return true;
         }
-
+        ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
+        if(!insidePoints(otherVerts, this).isEmpty()) {
+            onTrigger(new TriggerEvent(this, other));
+            return true;
+        }
         return false;
     }
 
@@ -396,9 +399,6 @@ public class Hitbox extends Component{
     private static Vector3 whereLinesIntersectUnchecked(
             Vector3 point1, Vector3 slopes1, Vector3 point2, Vector3 slopes2
     ){
-        //System.out.println(point1 + " 1");
-        //System.out.println(point2 + " 2");
-
         //Time the slopes are equal
         double t = (slopes2.x * (point2.y - point1.y) - slopes2.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
         return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
