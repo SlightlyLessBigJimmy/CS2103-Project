@@ -10,7 +10,9 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Main {
-    private static GameState gameState;
+    //volatile: menu buttons change this on the Swing event thread while the game loop reads it on the main thread.
+    //Without volatile the loop thread is allowed to never see the change (that's why the loop needed the System.out.print hack).
+    private static volatile GameState gameState;
     private static MainMenu mainMenu;
     private static SettingsMenu settingsMenu;
     private static InGameUI ui;
@@ -86,6 +88,14 @@ public class Main {
         setState(GameState.MAINMENU);
     }
 
+    private static void idle() {
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public static void main() {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
@@ -126,17 +136,16 @@ public class Main {
                         listener.lateUpdate();
                     }
                     renderer.renderNextFrame(sprites, camera.transform);
+                    break; //previously fell through into the menu cases every frame
                 }
-                case MAINMENU:{
+                case MAINMENU:
                     //TODO:display background animation loop?
-                    //needs to do something so optimization doesn't kill the while loop
-                    System.out.print("");
-                }
-                case SETTINGS: {
-
-                }
-                case PAUSED:{
-
+                case SETTINGS:
+                case PAUSED: {
+                    //Nothing to simulate in menus, so sleep briefly instead of spinning a CPU core at 100%.
+                    //(gameState is volatile, so the loop still notices when a button changes the state.)
+                    idle();
+                    break;
                 }
             }
         }

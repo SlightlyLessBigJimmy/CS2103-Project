@@ -5,10 +5,8 @@ import frontend.*;
 
 import javax.swing.event.EventListenerList;
 import javax.swing.table.TableRowSorter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 public class Hitbox extends Component{
@@ -26,33 +24,43 @@ public class Hitbox extends Component{
     //used to test vertices
     private static final boolean displayVertices = true; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
-    ArrayList<GameObject> verticesDisplay = new ArrayList<>();
+    private static final String DEBUG_MARKER_IMAGE = "images/bush.png";
+    private static final int EDGE_MARKERS_PER_EDGE = 9;
+    //Debug marker objects are created once and then moved every frame, instead of being destroyed and re-created every frame.
+    private final ArrayList<GameObject> verticesDisplay = new ArrayList<>();
+    private final ArrayList<GameObject> edgeDisplay = new ArrayList<>();
 
     //region constructors
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
-        if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
-        this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
-        this.parentObject = parentObject;
-        this.distanceFurthestVertex = vertices.stream().max(
-                (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
-        ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
-        parentObject.addComponent(this);
-        hitboxes.add(this);
+        this(vertices, parentObject, true, false);
     }
 
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject, boolean movable, boolean isTrigger) {
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
         this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
         this.parentObject = parentObject;
-        this.distanceFurthestVertex = vertices.stream().max(
-                (Comparator.comparing((Vector3 a) -> a.distance(parentObject.transform.position)))
-        ).orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!")).distance(parentObject.transform.position);
+        //Vertices are relative to the hitbox's origin, so measure from the origin (not wherever the parent happens to be right now).
+        this.distanceFurthestVertex = vertices.stream().mapToDouble(Vector3::magnitude).max()
+                .orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!"));
         this.movable = movable;
         this.isTrigger = isTrigger;
         parentObject.addComponent(this);
         hitboxes.add(this);
     }
     //endregion
+
+    /**
+     * Called when the parent GameObject is destroyed. Unregisters this hitbox so it stops being collision-checked
+     * and can be garbage collected, and removes any debug markers it created.
+     */
+    @Override
+    void onDestroy() {
+        hitboxes.remove(this);
+        for (GameObject marker : verticesDisplay) marker.destroy();
+        verticesDisplay.clear();
+        for (GameObject marker : edgeDisplay) marker.destroy();
+        edgeDisplay.clear();
+    }
 
     @Override
     public void update() {
@@ -113,6 +121,7 @@ public class Hitbox extends Component{
     }
 
     public boolean triggerIntersects2D(Hitbox other){
+        if (filterFar(this, other)) return false; //cheap bounding-circle check before the expensive polygon test
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         if(!insidePoints(thisVerts, other).isEmpty()) {
             onTrigger(new TriggerEvent(this, other));
@@ -140,11 +149,11 @@ public class Hitbox extends Component{
 
         //Create the vertices and edges of this hitbox
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
-        ArrayList<Vector3> thisEdges = edges(this);
+        ArrayList<Vector3> thisEdges = edges(thisVerts);
 
         //Create the vertices and edges of the other hitbox
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
-        ArrayList<Vector3> otherEdges = edges(other);
+        ArrayList<Vector3> otherEdges = edges(otherVerts);
 
         //Filter for all of this hitbox's vertices which are inside the other hitbox.
         ArrayList<Vector3> insideVerts = insidePoints(thisVerts, other);
@@ -165,6 +174,9 @@ public class Hitbox extends Component{
                 try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));} catch (NoIntersectionException _) {}
             }
         }
+
+        //No edge crossings found (e.g. touching at a single point). Same outcome as before, without throwing and catching an exception.
+        if(intersectionPointsWorldSpace.isEmpty()) return false;
 
         //filter back to back duplicates of the first from the weird math
         Vector3 temp = intersectionPointsWorldSpace.getFirst();
@@ -251,7 +263,7 @@ public class Hitbox extends Component{
         ArrayList<Vector3> insidePoints = new ArrayList<>();
 
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
-        ArrayList<Vector3> otherEdges = edges(other);
+        ArrayList<Vector3> otherEdges = edges(otherVerts);
         for(Vector3 point : points){
             int intersections = 0;
             for(int i = 0; i < otherVerts.size(); i++) {
@@ -286,10 +298,9 @@ public class Hitbox extends Component{
      * @return A list of the hitbox's vertices in world space.
      */
     private static ArrayList<Vector3> verticesWorldSpace(Hitbox hitbox) {
-        @SuppressWarnings("unchecked") //What's the proper way to clone that doesn't need this suppression to not give a warning?
-        ArrayList<Vector3> vertices = (ArrayList<Vector3>) hitbox.vertices.clone();
-        ArrayList<Vector3> newVertices = new ArrayList<>();
-        for (Vector3 vert : vertices) {
+        //Vector3 math returns new vectors, so the local vertices are never modified and don't need to be cloned first.
+        ArrayList<Vector3> newVertices = new ArrayList<>(hitbox.vertices.size());
+        for (Vector3 vert : hitbox.vertices) {
             vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
             vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             vert = vert.add(hitbox.parentObject.transform.position);
@@ -312,12 +323,11 @@ public class Hitbox extends Component{
 
     /**
      * Create vectors that draw from each vertex to the next one's, as though in a circular linked list.
-     * @param hitbox The hitbox whose vertices to draw edges between
+     * @param vertices The world-space vertices (from verticesWorldSpace) to draw edges between. Passed in so they aren't recomputed.
      * @return Vectors with magnitude and direction such that they draw from the corresponding vertex to the next one in the list.
      */
-    private static ArrayList<Vector3> edges(Hitbox hitbox) {
-        ArrayList<Vector3> vertices = verticesWorldSpace(hitbox);
-        ArrayList<Vector3> edges = new ArrayList<>();
+    private static ArrayList<Vector3> edges(ArrayList<Vector3> vertices) {
+        ArrayList<Vector3> edges = new ArrayList<>(vertices.size());
         for (int i = 0; i < vertices.size() - 1; i++) {
             edges.add(vertices.get(i).line(vertices.get(i + 1)));
         }
@@ -414,7 +424,7 @@ public class Hitbox extends Component{
         direction = direction.normalized().multiply(Integer.MAX_VALUE);
         for(Hitbox hitbox : hitboxes) {
             ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-            ArrayList<Vector3> edges = edges(hitbox);
+            ArrayList<Vector3> edges = edges(verts);
             for(int i = 0; i < verts.size(); i++) {
                 if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
             }
@@ -433,7 +443,7 @@ public class Hitbox extends Component{
     public static boolean rayCastOneHitbox(Vector3 point, Vector3 direction, Hitbox hitbox) {
         direction = direction.normalized().multiply(Integer.MAX_VALUE);
         ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-        ArrayList<Vector3> edges = edges(hitbox);
+        ArrayList<Vector3> edges = edges(verts);
         for(int i = 0; i < verts.size(); i++) {
             if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
         }
@@ -449,7 +459,7 @@ public class Hitbox extends Component{
     public static boolean rayCastOneHitbox(Vector3 point, Hitbox hitbox) {
         Vector3 direction = new Vector3(.120398, .12940, 0).multiply(Integer.MAX_VALUE);
         ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-        ArrayList<Vector3> edges = edges(hitbox);
+        ArrayList<Vector3> edges = edges(verts);
         for(int i = 0; i < verts.size(); i++) {
             if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
         }
@@ -465,12 +475,13 @@ public class Hitbox extends Component{
         return this.parentObject.transform.position;
     }
 
-    public RigidBody getRigidBody() throws NoSuchElementException {
-        try{
-            return ((RigidBody) this.parentObject.getComponent(ComponentReference.RIGIDBODY));
-        } catch (NoSuchElementException _) {
-            return new RigidBody();
-        }
+    /**
+     * @return the parent's RigidBody, or a throwaway dummy RigidBody if the parent doesn't have one.
+     */
+    public RigidBody getRigidBody() {
+        //Look the component up directly instead of using exceptions for control flow (exceptions are slow to create).
+        Component rigidBody = this.parentObject.findComponent(ComponentReference.RIGIDBODY);
+        return rigidBody != null ? (RigidBody) rigidBody : new RigidBody();
     }
 
     public void setMovable(boolean movable) {
@@ -479,38 +490,40 @@ public class Hitbox extends Component{
 
     //region debug displays
     private void displayVertices(){
-        for(GameObject object : verticesDisplay) object.destroy();
-
         if(!displayVertices) return;
-
-        for(Vector3 vertex : verticesWorldSpace(this)) {
-            try{
-                GameObject gameObject = new GameObject(new Transform(vertex, new Vector3(1,1,1), 0));
-                gameObject.sprite = new Sprite("images/bush.png", gameObject);
-                Main.addToUpdateListeners(gameObject);
-                verticesDisplay.add(gameObject);
-            } catch (IOException _) {}
-        }
+        syncDebugMarkers(verticesDisplay, verticesWorldSpace(this));
     }
 
-    private ArrayList<GameObject> edgeDisplay = new ArrayList<>();
-
     private void displayEdges(){
-        edgeDisplay = new ArrayList<>();
-
         if(!displayEdges) return;
 
-        ArrayList<Vector3> edges = edges(this);
         ArrayList<Vector3> verticesWorldSpace = verticesWorldSpace(this);
+        ArrayList<Vector3> edges = edges(verticesWorldSpace);
+        ArrayList<Vector3> positions = new ArrayList<>(verticesWorldSpace.size() * EDGE_MARKERS_PER_EDGE);
         for(int i = 0; i < verticesWorldSpace.size(); i++) {
-            for(int j = 1; j < 10; j++){
-                try{
-                    GameObject gameObject = new GameObject(new Transform(verticesWorldSpace.get(i).add(edges.get(i).multiply(j/10.0)), new Vector3(1,1,1), 0));
-                    gameObject.sprite = new Sprite("images/bush.png", gameObject);
-                    Main.addToUpdateListeners(gameObject);
-                    verticesDisplay.add(gameObject);
-                } catch (IOException _) {}
+            for(int j = 1; j <= EDGE_MARKERS_PER_EDGE; j++){
+                positions.add(verticesWorldSpace.get(i).add(edges.get(i).multiply(j/10.0)));
             }
+        }
+        syncDebugMarkers(edgeDisplay, positions);
+    }
+
+    /**
+     * Moves a pool of debug marker objects to the given positions, creating or destroying markers only when the
+     * number of positions changes. Avoids allocating (and leaking) new GameObjects and Sprites every frame.
+     */
+    private static void syncDebugMarkers(ArrayList<GameObject> markers, ArrayList<Vector3> positions) {
+        while (markers.size() < positions.size()) {
+            GameObject marker = new GameObject(new Transform(new Vector3(), new Vector3(1,1,1), 0));
+            marker.sprite = new Sprite(DEBUG_MARKER_IMAGE, marker, 1, 0);
+            Main.addToUpdateListeners(marker);
+            markers.add(marker);
+        }
+        while (markers.size() > positions.size()) {
+            markers.removeLast().destroy();
+        }
+        for (int i = 0; i < positions.size(); i++) {
+            markers.get(i).transform.position = positions.get(i); //positions are freshly computed vectors, so no aliasing
         }
     }
 //endregion

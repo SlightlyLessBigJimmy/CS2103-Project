@@ -72,14 +72,20 @@ public class Sound {
     //Using 2 bytes for more range in audio which is better quality so its not choppy or grainy
     private void loadWavAsMono16bit(String filePath) throws Exception{
         //What I am about to do is super cryptic and lowlevel using help from AI(for helping me understand docs and for some math) and the docs for SourceDataLine I will attempt to create a smaller buffer to get "seamless" audio changes
-        AudioInputStream engineSoundFile = AudioSystem.getAudioInputStream(new File(filePath)); //grabs the file path
-        sourceRate = engineSoundFile.getFormat().getSampleRate(); //sample rate measures how many times a second a sound wave is measured
-        int channels = engineSoundFile.getFormat().getChannels(); // how many channels are in this file, we will convert to mono
+        int channels;
+        byte[] bytes;
+        //try-with-resources closes both streams (and the open file handle) once the samples are read, even if reading fails
+        try (AudioInputStream engineSoundFile = AudioSystem.getAudioInputStream(new File(filePath))) { //grabs the file path
+            sourceRate = engineSoundFile.getFormat().getSampleRate(); //sample rate measures how many times a second a sound wave is measured
+            channels = engineSoundFile.getFormat().getChannels(); // how many channels are in this file, we will convert to mono
 
-        //This is the uncompressed format we want for the audio that is 16bits per sample. this is just numbers representing the sound
-        AudioFormat pulseCodeModulation = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sourceRate,16,channels,channels*2,sourceRate,false);
-        byte[] bytes = AudioSystem.getAudioInputStream(pulseCodeModulation,engineSoundFile).readAllBytes();
-        //This actually takes the format and the file and converts it into our bytes that we will read
+            //This is the uncompressed format we want for the audio that is 16bits per sample. this is just numbers representing the sound
+            AudioFormat pulseCodeModulation = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sourceRate,16,channels,channels*2,sourceRate,false);
+            //This actually takes the format and the file and converts it into our bytes that we will read
+            try (AudioInputStream pcmStream = AudioSystem.getAudioInputStream(pulseCodeModulation, engineSoundFile)) {
+                bytes = pcmStream.readAllBytes();
+            }
+        }
         short[] everySample = new short[bytes.length/2]; //Every 2 bytes is one sample so we combine the 2bytes into one sample
 
         //This converts the raw byte array into a short containg the samples as one entry
