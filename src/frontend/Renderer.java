@@ -12,7 +12,7 @@ import javax.swing.*;
 //This class is a JFrame that handles the rendering of each sprite
 public class Renderer extends JFrame implements InputListener{
 
-    private GameState gameState;
+    private volatile GameState gameState;
     private MainMenu mainMenu;
     private SettingsMenu settingsMenu;
     private GameScreen gameScreen;
@@ -32,14 +32,15 @@ public class Renderer extends JFrame implements InputListener{
     }
 
     public void setGameState(GameState newVal) {
-        currScreen.dismiss();
         gameState = newVal;
         switch(newVal) {
             case MAINMENU -> {
+                currScreen.dismiss();
                 currScreen = mainMenu;
                 mainMenu.display();
             }
             case PLAYING -> {
+                currScreen.dismiss();
                 currScreen = gameScreen;
                 gameScreen.display();
             }
@@ -48,6 +49,7 @@ public class Renderer extends JFrame implements InputListener{
                 pausedMenu.display();
             }
             case SETTINGS -> {
+                currScreen.dismiss();
                 currScreen = settingsMenu;
                 settingsMenu.display();
             }

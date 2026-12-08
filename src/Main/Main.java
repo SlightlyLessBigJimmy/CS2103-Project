@@ -11,14 +11,6 @@ import java.util.ArrayList;
 
 public class Main {
 
-    //volatile: menu buttons change this on the Swing event thread while the game loop reads it on the main thread.
-    //Without volatile the loop thread is allowed to never see the change (that's why the loop needed the System.out.print hack).
-    private static volatile GameState gameState;
-    private static MainMenu mainMenu;
-    private static SettingsMenu settingsMenu;
-    private static InGameUI ui;
-    private static PausedMenu pausedMenu;
-    private static Screen currScreen;
     private static Renderer renderer;
     private static EventListenerList updateListeners = new EventListenerList();
 
@@ -92,7 +84,7 @@ public class Main {
                     listener.lateUpdate();
                 }
             }
-            System.out.println("dont you dare optimize me");
+            idle();
             renderer.renderNextFrame(sprites, camera.transform);
 
         }
