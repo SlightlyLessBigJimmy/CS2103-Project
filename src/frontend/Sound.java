@@ -7,6 +7,9 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
+//A Sound is one "voice": the decoded samples of a wav file plus where we are in it and how loud/fast it is playing.
+//The SoundManager mixes every playing Sound together and sends the result to the sound card.
+//NOTE: javax.sound can only read WAV/AIFF/AU files, it CANNOT read mp3s
 public class Sound {
 
     private short[] samples; //short is a primitive data type holding 2 bytes or 16 bits of info AI suggested this cange to represent the wav as numbers
@@ -16,13 +19,19 @@ public class Sound {
     private double playbackPosition = 0;//the start
     private double trim = 0;
 
-    private float currentVolume = 0; //default volume
-    private float currentPitch = 0; //default pitch
+    private float currentVolume = 1; //default volume (1 = the file's original loudness)
+    private float currentPitch = 1; //default pitch (1 = original speed, 2 = double speed and an octave higher)
     private float targetVolume = currentVolume;
     private float targetPitch = currentPitch;
 
+    //how fast (per second) the volume/pitch chase their targets. Bigger = snappier, smaller = smoother
+    private float volumeRiseRate = 50f;
+    private float volumeFallRate = 50f;
+    private float pitchRiseRate = 50f;
+    private float pitchFallRate = 50f;
 
-
+    private boolean playing = false;
+    private boolean stopWhenSilent = false; //used by fadeOut() so the sound stops once it reaches 0 volume
 
 
     public Sound(String filePath, boolean loops){
@@ -30,7 +39,7 @@ public class Sound {
         try{
             loadWavAsMono16bit(filePath);
         } catch (Exception e) {
-            System.err.println("Error loading file: " + e.getMessage());
+            System.err.println("Error loading file " + filePath + ": " + e.getMessage());
         }
 
 
@@ -41,9 +50,22 @@ public class Sound {
         try{
             loadWavAsMono16bit(filePath);
         } catch (Exception e) {
-            System.err.println("Error loading file: " + e.getMessage());
+            System.err.println("Error loading file " + filePath + ": " + e.getMessage());
         }
 
+    }
+
+    //Makes a new voice that SHARES the samples of another sound (no reloading the file)
+    //this lets the same sound effect play on top of itself i.e two squishes back to back
+    public Sound(Sound other){
+        this.samples = other.samples;
+        this.sourceRate = other.sourceRate;
+        this.loops = other.loops;
+        this.trim = other.trim;
+        this.volumeRiseRate = other.volumeRiseRate;
+        this.volumeFallRate = other.volumeFallRate;
+        this.pitchRiseRate = other.pitchRiseRate;
+        this.pitchFallRate = other.pitchFallRate;
     }
 
     //This takes the file converts each sample into 2 bytes or 16bits and averages the audio into mono
@@ -97,5 +119,117 @@ public class Sound {
         return samples;
     }
 
+    //---------------------------------------- playback controls ----------------------------------------
 
+    //did the file actually load? (false if the path was wrong or it was an mp3)
+    public boolean isLoaded(){
+        return samples != null && samples.length > 1;
+    }
+
+    public boolean isPlaying(){
+        return playing;
+    }
+
+    //starts the sound from the beginning at its target volume (no fade in)
+    public void play(){
+        if (!isLoaded()) return;
+        playbackPosition = 0;
+        currentVolume = targetVolume;
+        currentPitch = targetPitch;
+        stopWhenSilent = false;
+        playing = true;
+    }
+
+    //cuts the sound off instantly
+    public void stop(){
+        playing = false;
+    }
+
+    //lowers the volume to 0 using the volume fall rate and then stops, avoids the "click" of cutting a sound mid wave
+    public void fadeOut(){
+        targetVolume = 0;
+        stopWhenSilent = true;
+    }
+
+    public void setTargetVolume(float volume){
+        targetVolume = Math.max(0f, volume);
+    }
+
+    public void setTargetPitch(float pitch){
+        targetPitch = Math.max(0.05f, pitch);//a pitch of 0 would freeze the sound in place
+    }
+
+    //sets volume instantly instead of easing towards it
+    public void setVolumeNow(float volume){
+        setTargetVolume(volume);
+        currentVolume = targetVolume;
+    }
+
+    //sets pitch instantly instead of easing towards it
+    public void setPitchNow(float pitch){
+        setTargetPitch(pitch);
+        currentPitch = targetPitch;
+    }
+
+    //how fast (per second) volume and pitch move towards their targets when going up vs down
+    public void setSmoothing(float volumeRise, float volumeFall, float pitchRise, float pitchFall){
+        this.volumeRiseRate = volumeRise;
+        this.volumeFallRate = volumeFall;
+        this.pitchRiseRate = pitchRise;
+        this.pitchFallRate = pitchFall;
+    }
+
+    //---------------------------------------- mixing ----------------------------------------
+
+    //Adds this sound's next 'sampleCount' samples ON TOP of whatever is already in the mix buffer
+    //The mix uses ints instead of shorts so that adding loud sounds together can go past the short limit without wrapping,
+    //the SoundManager clamps it back down at the end
+    void mixInto(int[] mix, int sampleCount, float outputRate){
+        if (!playing || !isLoaded()) return;
+
+        //These lines tell each step/sample how much to increase or decrease by its a very small number that adds overtime
+        float volumeRiseStep = 1f - (float) Math.exp(-volumeRiseRate / outputRate);
+        float volumeFallStep = 1f - (float) Math.exp(-volumeFallRate / outputRate);
+        float pitchRiseStep  = 1f - (float) Math.exp(-pitchRiseRate / outputRate);
+        float pitchFallStep  = 1f - (float) Math.exp(-pitchFallRate / outputRate);
+
+        //if the file was recorded at a different sample rate than the sound card we have to step through it faster/slower
+        double rateRatio = sourceRate / outputRate;
+
+        for (int i = 0; i < sampleCount; i++) {
+            //do we want to go to a different volume because we are slower or keep increasing
+            float volumeStep = targetVolume > currentVolume ? volumeRiseStep : volumeFallStep;
+            currentVolume += (targetVolume - currentVolume) * volumeStep;
+
+            //againm if we are going slower lower pitch else raise it
+            float pitchStep = targetPitch > currentPitch ? pitchRiseStep : pitchFallStep;
+            currentPitch += (targetPitch - currentPitch) * pitchStep;
+
+            int lowerIndex = (int) playbackPosition;//drops sample to start of the sample
+            int upperIndex = lowerIndex + 1;
+            if (upperIndex >= samples.length) {
+                upperIndex = loops ? 0 : lowerIndex; //wraps the sample if lowerIndex is the last but gets next
+            }
+            double fraction = playbackPosition - lowerIndex; //how far between are we from samples
+
+            //now we lerp it
+            double blended = samples[lowerIndex] * (1 - fraction) + samples[upperIndex] * fraction;
+            mix[i] += (int) (blended * currentVolume); //sets volume since i.e 50% halves the waves amplitude
+
+            playbackPosition += currentPitch * rateRatio;//advance through the sound since pitch == speed
+            if (playbackPosition >= samples.length) {
+                if (loops) {
+                    playbackPosition %= samples.length;
+                } else {
+                    playing = false;//one shot sounds are done once they reach the end
+                    return;
+                }
+            }
+
+            if (stopWhenSilent && currentVolume < 0.001f) {
+                playing = false;
+                return;
+            }
+        }
+    }
 }

@@ -22,7 +22,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
-    //private static SoundManager soundManager; //TODO: Uncomment when sound actually exists? The entire class is commented out
+    public static SoundManager soundManager;
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -93,7 +93,7 @@ public class Main {
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
-        //soundManager = new SoundManager(gameManager.player); //TODO Uncomment this too
+        soundManager = new SoundManager(gameManager.player);
 
         setUpMenus(renderer);
 
@@ -102,6 +102,7 @@ public class Main {
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
+        inputManager.addListener(soundManager);// handles the horn key
 
         while(true) {
             switch (gameState) {
@@ -112,7 +113,7 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
-                    //soundManager.update(); //TODO uncomment this too
+                    soundManager.update();
 
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
