@@ -6,6 +6,7 @@ import frontend.Renderer;
 
 import javax.swing.*;
 import javax.swing.event.EventListenerList;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Main {
@@ -70,6 +71,10 @@ public class Main {
 
     public static void removeFromUpdateListeners(GlobalUpdate listener) {
         updateListeners.remove(GlobalUpdate.class, listener);
+    }
+
+    public static GlobalUpdate[] getUpdateListeners(){
+        return updateListeners.getListeners(GlobalUpdate.class);
     }
 
     private static void setUpMenus(JFrame renderer){

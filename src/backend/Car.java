@@ -1,9 +1,5 @@
 package backend;
-
 import Main.Main;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class Car extends GameObject{
     private final double accelerationFactor;

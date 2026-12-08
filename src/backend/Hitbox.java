@@ -21,7 +21,7 @@ public class Hitbox extends Component{
     private boolean movable = true;
 
     //used to test vertices
-    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     ArrayList<GameObject> verticesDisplay = new ArrayList<>();
 
