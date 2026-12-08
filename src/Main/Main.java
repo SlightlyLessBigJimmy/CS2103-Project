@@ -107,7 +107,7 @@ public class Main {
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
-                    //soundManager.update(); //TODO uncomment this toowa
+                    //soundManager.update(); //TODO uncomment this too
 
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
