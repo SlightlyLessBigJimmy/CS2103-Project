@@ -11,7 +11,7 @@ public class RigidBody extends Component {
     protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
 
     private double inverseMass = 1;
-    private double inverseInertia = 1f/5f;
+    private double inverseInertia = 1;
 
     private Vector3 forceAccumulator = new Vector3();
     private double torqueAccumulator = 0;
@@ -31,8 +31,8 @@ public class RigidBody extends Component {
      */
     public RigidBody(){
         this.gameObject = new GameObject();
-        this.setMass(1);
-        this.setInertia(1);
+        this.setMass(Double.POSITIVE_INFINITY);
+        this.setInertia(Double.POSITIVE_INFINITY);
         this.bounciness = 1;
     }
 
@@ -161,12 +161,10 @@ public class RigidBody extends Component {
         angularVelocity += impulse * inverseInertia;
     }
 
-    public void addLocationalImpulse(Vector3 impulse, Vector3 location, Vector3 _normal) {
+    public void addLocationalImpulse(Vector3 impulse, Vector3 location) {
         //calculate the linear impulse
         addImpulse(impulse);
-        double distance = gameObject.transform.position.distance(location);
-        Vector3 normal = _normal.copy();
-        normal = normal.multiply(distance);
+        Vector3 normal = gameObject.transform.position.line(location);
         addAngularImpulse(normal.x * impulse.y - normal.y * impulse.x);
     }
 
@@ -176,9 +174,5 @@ public class RigidBody extends Component {
      */
     public void setAngle(double orientation) {
         rotationTarget = ((orientation % 360) + 360) % 360;
-    }
-
-    public Vector3 getCenter(){
-        return this.gameObject.transform.position;
     }
 }

@@ -2,6 +2,7 @@ package backend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.Rectangle;
 
 public class Car extends GameObject{
     private final double accelerationFactor;
@@ -22,8 +23,9 @@ public class Car extends GameObject{
 
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
+
     public Car() {
-        turnFactor = 800;
+        turnFactor = 120;
         accelerationFactor = 25;
         driftFactor = 0.001;
         maxDragResistance = 0.25;

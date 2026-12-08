@@ -20,7 +20,7 @@ public class GameManager implements GlobalUpdate {
         player.sprite = new Sprite("images/Car_Green.png", player, 0, 0);
 
         //Start world generation
-        worldGenManager = Methods.instantiate(new WorldGenManager());
+        worldGenManager = Methods.instantiate(new WorldGenManager(player));
 
         //move the player to the starting position
         player.transform.position = worldGenManager.mapSegments.get(worldGenManager.numOfSegments/2).transform.position.copy();
