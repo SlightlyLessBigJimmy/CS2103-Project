@@ -14,7 +14,7 @@ public class Pothole extends GameObject implements CollisionListener {
 
     @Override
     public void collided(CollisionEvent e){
-        System.out.println("collided");
+        //System.out.println("collided");
     }
 
 }

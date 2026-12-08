@@ -4,7 +4,7 @@ import frontend.Sprite;
 
 public class Bush extends GameObject implements CollisionListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this, false);
+    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
     public Bush(){
         this.sprite = new Sprite("images/bush.png", this, 10, 0);
@@ -14,7 +14,7 @@ public class Bush extends GameObject implements CollisionListener {
 
     @Override
     public void collided(CollisionEvent e){
-        System.out.println("collided");
+        //System.out.println("collided");
     }
 
 }

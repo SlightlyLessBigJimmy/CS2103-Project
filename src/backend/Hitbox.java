@@ -129,7 +129,6 @@ public class Hitbox extends Component{
      */
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
-        //System.out.println("Here");
 
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
         ArrayList<Vector3> thisEdges = edges(this);
@@ -174,16 +173,8 @@ public class Hitbox extends Component{
         //If there's only one intersection, that means it's on a corner or some other edge case. Wait a frame to determine what the edge normal is.
         if(intersectionPointsWorldSpace.size() == 1) return true;
 
-        /* Old method of using the average intersection location, which makes a lot of edge cases impossible to fix
-        Vector3 meanIntersectionLocation = new Vector3();
-        for(Vector3 intersection : intersectionPointsWorldSpace) {meanIntersectionLocation = meanIntersectionLocation.add(intersection);}
-        meanIntersectionLocation = meanIntersectionLocation.divide(intersectionPointsWorldSpace.size());
-
-        onCollision(new CollisionEvent(this, vertexLocalSpace(meanIntersectionLocation), other, other.vertexLocalSpace(meanIntersectionLocation)));
-        */
-
         //If we get more than 2 intersections along any edges, use the first two and the collision should sort itself out over n/2 frames.
-        if(intersectionPointsWorldSpace.size() > 2) intersectionPointsWorldSpace = new ArrayList<Vector3>(intersectionPointsWorldSpace.subList(0,2));
+        if(intersectionPointsWorldSpace.size() > 2) intersectionPointsWorldSpace = new ArrayList<>(intersectionPointsWorldSpace.subList(0,2));
         //Determine which vertex is deepest inside the other shape by making a triangle. The vector from the point which is normal to the line made by two
         //points of edge intersection has magnitude of depth and the direction to translate out of the shape.
 
@@ -201,13 +192,9 @@ public class Hitbox extends Component{
             double newHeight = (vert.x * secondPoint.y - vert.y * secondPoint.x) / (2.0 * base);
             if(Math.abs(newHeight) > pointHeight) {
                 currentVertex = vert;
-                pointHeight = newHeight;
+                pointHeight = Math.abs(newHeight);
             }
         }
-
-        //System.out.println(firstPoint + " First");
-        //System.out.println(intersectionPointsWorldSpace.get(1));
-        //System.out.println(firstPoint.line(intersectionPointsWorldSpace.get(1)));
 
         currentVertex = currentVertex.add(firstPoint);
         Vector3 edgeLine = firstPoint.line(intersectionPointsWorldSpace.get(1));
@@ -230,6 +217,7 @@ public class Hitbox extends Component{
             );
         }
 
+        onCollision(new CollisionEvent(this, vertexLocalSpace(currentVertex), other, other.vertexLocalSpace(currentVertex), normal.normalized()));
 
         return true;
     }
