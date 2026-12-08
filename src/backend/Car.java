@@ -21,7 +21,7 @@ public class Car extends GameObject{
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
 
     public Car() {
-        turnFactor = 350;
+        turnFactor = 1500;
         accelerationFactor = 25;
         driftFactor = 0.09;
         maxDragResistance = 0.25;

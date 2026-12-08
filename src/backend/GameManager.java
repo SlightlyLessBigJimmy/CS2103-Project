@@ -17,7 +17,7 @@ public class GameManager implements GlobalUpdate {
         //Create the player
         player = Methods.instantiate(new Player());
         player.transform.size = new Vector3(5, 9,1);
-        player.sprite = new Sprite("images/Car_Green.png", player, 0, 0);
+        player.sprite = new Sprite("images/Car_Green.png", player, 100, 0);
 
         //Start world generation
         worldGenManager = Methods.instantiate(new WorldGenManager());

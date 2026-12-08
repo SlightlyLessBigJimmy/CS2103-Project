@@ -178,6 +178,10 @@ public class RigidBody extends Component {
         rotationTarget = ((orientation % 360) + 360) % 360;
     }
 
+    public double getMagnitude(){
+        return linearVelocity.magnitude();
+    }
+
     public Vector3 getCenter(){
         return this.gameObject.transform.position;
     }
