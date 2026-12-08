@@ -144,4 +144,8 @@ public class RigidBody extends Component {
     public void setAngle(double orientation) {
         rotationTarget = ((orientation % 360) + 360) % 360;
     }
+
+    public double getMagnitude(){
+        return linearVelocity.magnitude();
+    }
 }

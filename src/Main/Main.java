@@ -21,7 +21,7 @@ public class Main {
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
-    private static SoundManager soundManager;
+    public static SoundManager soundManager;
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -89,7 +89,10 @@ public class Main {
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
         soundManager = new SoundManager(gameManager.player);
-
+        //testsound
+        Sound engine = new Sound("engine.wav",true,0.1);
+        engine.setImmediateVolume(0);
+        soundManager.addSound(engine);
 
         setUpMenus(renderer);
 
@@ -108,11 +111,11 @@ public class Main {
                 case PLAYING: {
                     if (!fixedTime) Timing.updateTime();
                     else Timing.updateTime(fixedFrameRate);
+
                     GlobalUpdate[] listeners = updateListeners.getListeners(GlobalUpdate.class);
                     inputManager.runActions();
                     ArrayList<Sprite> sprites = new ArrayList<>();
 
-                    soundManager.update();
 
                     for (GlobalUpdate listener : listeners) {
                         listener.update();
@@ -125,8 +128,11 @@ public class Main {
                         listener.lateUpdate();
                     }
                     renderer.renderNextFrame(sprites, camera.transform);
+                    soundManager.update();
+
+                    //System.out.println("One Frame takes: " + (t1-t0)/1000 + " microseconds");
                 }
-                case MAINMENU:{
+                case MAINMENU: {
                     //TODO:display background animation loop?
                     //needs to do something so optimization doesn't kill the while loop
                     System.out.print("");
@@ -134,7 +140,7 @@ public class Main {
                 case SETTINGS: {
 
                 }
-                case PAUSED:{
+                case PAUSED: {
 
                 }
             }

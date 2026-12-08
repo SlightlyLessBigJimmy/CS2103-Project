@@ -9,37 +9,53 @@ import java.nio.ByteOrder;
 
 public class Sound {
 
+    public String name;
     private short[] samples; //short is a primitive data type holding 2 bytes or 16 bits of info AI suggested this cange to represent the wav as numbers
     private float sourceRate;     // sample rate of the original file
+    private float rateRatio = -1;
     private boolean loops; // does the sound loop
 
     private double playbackPosition = 0;//the start
     private double trim = 0;
 
-    private float currentVolume = 0; //default volume
-    private float currentPitch = 0; //default pitch
+    private float currentVolume = 1; //default volume
+    private float currentPitch = 1; //default pitch
     private float targetVolume = currentVolume;
     private float targetPitch = currentPitch;
 
+    private final float VOLUME_RISE_RATE = 20f;
+    private final float VOLUME_FALL_RATE = 8f;
+
+    private final float PITCH_RISE_RATE = 20f;
+    private final float PITCH_FALL_RATE = 8f;
+
+
+
+    private boolean playing;
 
 
 
 
-    public Sound(String filePath, boolean loops){
+
+    public Sound(String fileName, boolean loops){
         this.loops = loops;
+        this.playing = true;
+        this.name = fileName;
         try{
-            loadWavAsMono16bit(filePath);
+            loadWavAsMono16bit("sounds/"+fileName);
         } catch (Exception e) {
             System.err.println("Error loading file: " + e.getMessage());
         }
 
 
     }
-    public Sound(String filePath, boolean loops, double trim){
+    public Sound(String fileName, boolean loops, double trim){
         this.loops = loops;
         this.trim = trim;
+        this.playing = true;
+        this.name = fileName;
         try{
-            loadWavAsMono16bit(filePath);
+            loadWavAsMono16bit("sounds/"+fileName);
         } catch (Exception e) {
             System.err.println("Error loading file: " + e.getMessage());
         }
@@ -80,7 +96,6 @@ public class Sound {
 
             }
         }
-
     }
 
     private short[] convertToMono( short[] everySample, int channels){
@@ -97,5 +112,77 @@ public class Sound {
         return samples;
     }
 
+    public void setTargetPitch(float targetPitch) {
+        this.targetPitch = targetPitch;
+    }
 
+    public void setTargetVolume(float targetVolume) {
+        this.targetVolume = targetVolume;
+    }
+
+    public void setImmediatePitch(float pitch) {
+        this.currentPitch = pitch;
+    }
+
+    public void setImmediateVolume(float volume) {
+        this.currentVolume = volume;
+    }
+
+    public double nextSample(float sampleRate){
+        //based off pitch and playbak position get the next portion to play of the sound
+        if(playing){
+
+            //this is only if we want to change the
+            if(targetVolume != currentVolume){ // lets move the volume the right direction
+                 float volumeRiseStep = 1f - (float) Math.exp(-VOLUME_RISE_RATE / sourceRate);
+                 float volumeFallStep = 1f - (float) Math.exp(-VOLUME_FALL_RATE / sourceRate);
+                 float volumeStep = targetVolume > currentVolume ? volumeRiseStep : volumeFallStep;
+                 currentVolume += (targetVolume - currentVolume) * volumeStep;
+            }
+
+            if(targetPitch != currentPitch){ // lets move the pitch the right direction
+                float pitchRiseStep = 1f - (float) Math.exp(-PITCH_RISE_RATE / sourceRate);
+                float pitchFallStep = 1f - (float) Math.exp(-PITCH_FALL_RATE / sourceRate);
+                float pitchStep = targetPitch > currentPitch ? pitchRiseStep : pitchFallStep;
+                currentPitch += (targetPitch - currentPitch) * pitchStep;
+            }
+            //Todo progress to volume or pitch target if wanted
+
+            int sampleStart = (int) playbackPosition;
+            int sampleEnd = (sampleStart + 1);
+            if (loops){
+                sampleEnd = sampleEnd  % samples.length;// if it loops we want to wrap the sound around
+            }else{
+
+                if(sampleEnd >= samples.length){
+                    sampleEnd = sampleStart;
+                }
+            }
+
+            double fraction = playbackPosition - sampleStart; //how far between are we from samples
+            //the blend between each sample based off on how far they are between
+            double blended = samples[sampleStart] * (1 - fraction) + samples[sampleEnd] * fraction;
+
+            if(rateRatio == -1){//if was never properly init
+                rateRatio = sourceRate/sampleRate;
+            }
+            playbackPosition += currentPitch * rateRatio;//move to next sound pos
+            if (playbackPosition >= samples.length) {
+                if (loops) {
+                    playbackPosition -= samples.length;   // wrap, keeping the leftover fraction
+                } else {
+                    playing = false;                       // done
+                    playbackPosition = 0;                  // ready to play again
+                }
+            }
+            return blended * currentVolume;
+        }else{
+            return 0;
+        }
+    }
+
+
+    public boolean isPlaying() {
+        return playing;
+    }
 }

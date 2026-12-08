@@ -137,10 +137,13 @@ public class Renderer extends JFrame implements InputListener{
     @Override
     public void onAction(String action, boolean pressed){//we just detect the move on each screen in the frontend and let the backend know
         Player player = Main.gameManager.player;
+        SoundManager soundManager = Main.soundManager;
         if (player == null) return;
         switch (action){
             case "drive" ->{
                 player.accelerate(pressed);
+               // soundManager.getSound("engine").setTargetPitch();
+               // soundManager.getSound("engine").setTargetVolume();
             }
             case "brake" ->{
                 player.brake(pressed);
