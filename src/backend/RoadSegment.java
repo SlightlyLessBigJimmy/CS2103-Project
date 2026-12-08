@@ -1,5 +1,6 @@
 package backend;
 
+import Main.Main;
 import frontend.Sprite;
 
 import java.util.ArrayList;
@@ -8,15 +9,8 @@ import java.util.Random;
 public class RoadSegment extends GameObject{
     int potentialNpcsPerRoad = 4;
     public ArrayList<GameObject> props = new ArrayList<>();//objects that should be spawned with each road segment, and destroyed with them too.
+    private WorldGenManager manager;
     public ArrayList<NPC> npcs = new ArrayList<>(); //NPC's should be spawned with each road segment like props, but not be destroyed with them too.
-
-    //TODO: this is like a really stupid way of determining where to put what props...
-    // but since the road is one sprite idk what else to do, please give ideas
-    private double[] laneAxis = {-21.6,-12,-2.5,7.8};//the x values of the center of each lane
-    private double[] roadBounds = {-30.57,22.95};//the x values of the start and end of the concrete part of the road
-    private double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
-
-
     private void addProp(GameObject prop){
         props.add(prop);
     }
@@ -28,10 +22,11 @@ public class RoadSegment extends GameObject{
      * @param numRoadProps road props can spawn anywhere on the road (not locked to lanes)
      */
     private void generateRandomProps(int numLaneProps, int numGrassProps, int numRoadProps){
+
         for (int i = 0; i < numLaneProps; i++){
             GameObject prop = PropRegistry.getRandom(PropRegistry.Category.LANE);
             prop.transform.position = new Vector3(
-                    laneAxis[Methods.random.nextInt(0,laneAxis.length)],
+                    manager.laneAxis[Methods.random.nextInt(0,manager.laneAxis.length)],
                     Methods.random.nextDouble(transform.position.y - transform.size.y/2, transform.position.y + transform.size.y/2),
                     0
             );
@@ -42,10 +37,10 @@ public class RoadSegment extends GameObject{
 
             double x;
             if (Methods.random.nextBoolean()){
-                x = Methods.random.nextDouble(roadBounds[1], roadBounds[1]+maxDistanceFromRoad);
+                x = Methods.random.nextDouble(manager.roadBounds[1], manager.roadBounds[1]+manager.maxDistanceFromRoad);
             }
             else {
-                x = Methods.random.nextDouble(roadBounds[0]-maxDistanceFromRoad, roadBounds[0]);
+                x = Methods.random.nextDouble(manager.roadBounds[0]-manager.maxDistanceFromRoad, manager.roadBounds[0]);
             }
 
 
@@ -59,7 +54,7 @@ public class RoadSegment extends GameObject{
         for (int i = 0; i < numRoadProps; i++){
             GameObject prop = PropRegistry.getRandom(PropRegistry.Category.ROAD);
             prop.transform.position = new Vector3(
-                    Methods.random.nextDouble(roadBounds[0], roadBounds[1]),
+                    Methods.random.nextDouble(manager.roadBounds[0], manager.roadBounds[1]),
                     Methods.random.nextDouble(transform.position.y - transform.size.y/2, transform.position.y + transform.size.y/2),
                     0
             );
@@ -68,8 +63,10 @@ public class RoadSegment extends GameObject{
 
     }
 
-    public void init(){
-        generateRandomProps(0,Methods.random.nextInt(1,3),1);
+    public void init(WorldGenManager manager){
+        this.manager = manager;
+        generateRandomProps(0,Methods.random.nextInt(0,3),Methods.random.nextInt(-3,2));
+
     }
 
     public RoadSegment(){
