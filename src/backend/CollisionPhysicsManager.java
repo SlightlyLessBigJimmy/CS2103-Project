@@ -17,28 +17,29 @@ public class CollisionPhysicsManager implements CollisionListener{
     public void collided(CollisionEvent e) {
         RigidBody sourceRB = e.source.getRigidBody();
         RigidBody otherRB = e.other.getRigidBody();
+        double cor = coefficientOfRestitution(sourceRB.getBounciness(), otherRB.getBounciness());
 
-        if(sourceRB == null) {
-            sourceRB = new RigidBody();
-            e.sourceHitPosition = new Vector3();
-        }
-        if(otherRB == null) {
-            otherRB = new RigidBody();
-            e.otherHitPosition = new Vector3();
-        }
+        Vector3 normal = e.collisionNormal.normalized();
 
+        // Relative velocity of source with respect to other, along the collision normal
+        //source rigidbody's point velocity
+        Vector3 sourceVelocity = pointSpeed(sourceRB, e.sourceHitPosition);
+        Vector3 otherVelocity = pointSpeed(otherRB, e.otherHitPosition);
+        Vector3 relativeVelocity = sourceVelocity.subtract(otherVelocity);
+        double velocityAlongNormal = relativeVelocity.dot(normal);
 
+        if (velocityAlongNormal > 0) return; // already separating
 
-        Vector3 sourceMomentum = pointMomentum(sourceRB, e.sourceHitPosition);
-        Vector3 otherMomentum = pointMomentum(otherRB, e.otherHitPosition);
+        double inverseMassSum = 1.0 / sourceRB.getMass() + 1.0 / otherRB.getMass();
+        double impulseMagnitude = -(1 + cor) * velocityAlongNormal / inverseMassSum;
 
-        sourceRB.addLocationalImpulse(sourceMomentum.multiply(-1), e.sourceHitPosition, e.collisionNormal.multiply(-1));
-        otherRB.addLocationalImpulse(otherMomentum.multiply(-1), e.otherHitPosition, e.collisionNormal.multiply(-1));
-
+        Vector3 impulse = normal.multiply(impulseMagnitude);
+        sourceRB.addLocationalImpulse(impulse, e.sourceHitPosition, normal);
+        otherRB.addLocationalImpulse(impulse.multiply(-1), e.otherHitPosition, normal);
     }
 
     private double coefficientOfRestitution(double bouncinessA, double bouncinessB) {
-        return bouncinessA * bouncinessB;
+        return Math.max(bouncinessA, bouncinessB);
     }
 
     /**
@@ -47,7 +48,7 @@ public class CollisionPhysicsManager implements CollisionListener{
      * @param point the point on the rigid body
      * @return The point's velocity vector.
      */
-    private Vector3 pointMomentum(RigidBody rb, Vector3 point) {
+    private Vector3 pointSpeed(RigidBody rb, Vector3 point) {
 
         double velocityFromAngular = rb.angularVelocity * point.distance(new Vector3());
 
@@ -55,6 +56,6 @@ public class CollisionPhysicsManager implements CollisionListener{
 
         Vector3 linearVelocityDueToAngular = angularVelocityDirection.multiply(velocityFromAngular);
 
-        return rb.linearVelocity.add(linearVelocityDueToAngular).multiply(rb.getMass());
+        return rb.linearVelocity.add(linearVelocityDueToAngular);
     }
 }
