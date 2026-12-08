@@ -116,6 +116,7 @@ public class RoadSegment extends GameObject{
         for (GameObject prop : props){
             prop.destroy();
         }
+        props.clear(); //drop references to the destroyed props
         this.destroy();
     }
 

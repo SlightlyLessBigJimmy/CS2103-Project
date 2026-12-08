@@ -96,7 +96,7 @@ public class WorldGenManager implements GlobalUpdate {
     }
 
     private static class Queue<T>{
-        private ArrayList<T> list;
+        private final ArrayList<T> list = new ArrayList<>(); //was never initialized, so any use threw a NullPointerException
 
         public void add(T item){
             list.addLast(item);
@@ -104,9 +104,9 @@ public class WorldGenManager implements GlobalUpdate {
 
         public T remove(){
             if(list.isEmpty()) throw new NoSuchElementException("backend.Queue is empty! " + this);
-            T first = list.getFirst();
-            for(int i = 1; i < list.size(); i++) list.set(i-1, list.get(i));
-            return first;
+            //the old version shifted elements down but never removed the last slot, so the queue never shrank
+            //and kept a duplicate reference to the last element
+            return list.removeFirst();
         }
 
         public T peek() {

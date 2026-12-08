@@ -1,8 +1,5 @@
 package backend;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.awt.Rectangle;
+import Main.Main;
 
 public class Car extends GameObject{
     private final double accelerationFactor;
@@ -25,13 +22,13 @@ public class Car extends GameObject{
 
 
     public Car() {
-        turnFactor = 120;
+        turnFactor = 350;
         accelerationFactor = 25;
-        driftFactor = 0.001;
+        driftFactor = 0.09;
         maxDragResistance = 0.25;
-        slowingThreshold = 15;
-        slowingMultiplier = 0.999;
-        brakingFactor = 5;
+        slowingThreshold = 30;
+        slowingMultiplier = 1;
+        brakingFactor = 3;
 
         accelerationInput = 0;
         steeringInput = 0;
@@ -56,6 +53,7 @@ public class Car extends GameObject{
     public void update(){
         applyEngineForce();
         applySteering();
+        applyEnviornment();
     }
 
     /**
@@ -64,9 +62,6 @@ public class Car extends GameObject{
     private void applyEngineForce(){
         //used to check if breaking
         double forwardSpeed = rigidBody.linearVelocity.dot(this.transform.up());
-
-        //adjust the drag that slows down the car as it changes
-        rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, maxDragResistance, Timing.deltaTime() * maxDragResistance);
 
         //prevents the car from sliding for a long time with no input
         if (accelerationInput == 0 && rigidBody.linearVelocity.magnitude() <= slowingThreshold){
@@ -103,6 +98,31 @@ public class Car extends GameObject{
 
         // apply steering by rotating the car object with torque
         rigidBody.addTorque(steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction);
+    }
+
+
+    /**
+     * applies changes in movement based on the enviornment
+     * (like slow down when driving off-road)
+     */
+    private void applyEnviornment(){
+        double[] roadBounds = Main.gameManager.worldGenManager.roadBounds;
+        double targetDrag;//the max drag
+        double rate;//how fast to approach the max
+
+        if (transform.position.x > roadBounds[0] && transform.position.x < roadBounds[1]){
+            //on-road
+            targetDrag = maxDragResistance;
+            rate = 3;
+        }
+        else {
+            // off-road
+            targetDrag = maxDragResistance*6;
+            rate = 100;
+        }
+
+        double t = 1 - Math.exp(-rate * Timing.deltaTime());
+        rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, targetDrag, t);
     }
 
     /**
