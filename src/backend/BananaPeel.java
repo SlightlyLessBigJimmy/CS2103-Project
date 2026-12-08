@@ -9,7 +9,7 @@ public class BananaPeel extends GameObject implements TriggerListener {
     public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.5), this, false, true);
 
     public BananaPeel(){
-        this.sprite = new Sprite("images/bananapeel.jpg", this, 10, 0);
+        this.sprite = new Sprite("images/JerseySlideSprites_Bananana .png", this, 10, 0);
         double scale = Methods.random.nextDouble(5,9);
         this.transform.size = new Vector3(scale,scale,1);
         this.transform.orientation = Methods.random.nextDouble(0,360);

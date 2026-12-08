@@ -24,7 +24,9 @@ public class Bush extends GameObject implements TriggerListener {
                 parent.sprite.setImage("images/JerseySlideSprites_flattened bush.png");
                 RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
                 System.out.println(otherRb.linearVelocity.magnitude() * 0.05);
-                ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * 0.05);
+                this.transform.orientation = other.transform.orientation;
+                ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * 0.5);
+
                 debounce = true;
             }
         }
