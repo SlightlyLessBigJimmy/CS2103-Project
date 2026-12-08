@@ -1,8 +1,5 @@
 package frontend;
-
-import Main.Main;
 import backend.Transform;
-
 import javax.swing.*;
 import java.util.ArrayList;
 
@@ -20,7 +17,6 @@ public class PausedMenu extends Screen{
         setDoubleBuffered(true);
 
         _continue = new JButton("Continue");
-        add(_continue);
         _continue.setVerticalTextPosition(AbstractButton.CENTER);
         _continue.setHorizontalTextPosition(AbstractButton.CENTER);
         _continue.setVisible(false);
@@ -31,6 +27,7 @@ public class PausedMenu extends Screen{
             frame.setGameState(Renderer.GameState.PLAYING);
         });
         buttons.add(_continue);
+        add(_continue);
 
         exit = new JButton("Exit to Main Menu");
         add(exit);
@@ -57,7 +54,6 @@ public class PausedMenu extends Screen{
 
     @Override
     public void dismiss() {
-        setVisible(false);
         for (JButton b : buttons) {
             b.setEnabled(false);
             b.setVisible(false);

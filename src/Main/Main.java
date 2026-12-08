@@ -51,6 +51,7 @@ public class Main {
         inputManager = new InputManager();
         soundManager = new SoundManager(gameManager.player);
 
+
         //TODO for the the following few lines do what each in-line comment asks
         renderer.addKeyListener(inputManager); //do this at init of each screen
         renderer.setFocusable(true);//do this at init of each screen
@@ -85,6 +86,8 @@ public class Main {
             idle();
             renderer.renderNextFrame(sprites, camera.transform);
 
+                }
+
+            }
         }
-    }
-}
+
