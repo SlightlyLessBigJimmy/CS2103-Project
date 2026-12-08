@@ -415,7 +415,8 @@ public class Hitbox extends Component{
     }
 
     /**
-     * Checks for any hitboxes that intersect in a specific direction.
+     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
+     * third parameter (default: true)
      * @param point the starting point of the ray
      * @param direction the direction to check for hitboxes.
      * @return if a ray did intersect something in its path.
@@ -423,6 +424,27 @@ public class Hitbox extends Component{
     public static boolean rayCast(Vector3 point, Vector3 direction) {
         direction = direction.normalized().multiply(Integer.MAX_VALUE);
         for(Hitbox hitbox : hitboxes) {
+            ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
+            ArrayList<Vector3> edges = edges(verts);
+            for(int i = 0; i < verts.size(); i++) {
+                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
+     * third parameter (default: true)
+     * @param point the starting point of the ray
+     * @param direction the direction to check for hitboxes.
+     * @return if a ray did intersect something in its path.
+     */
+    public static boolean rayCast(Vector3 point, Vector3 direction, boolean useTriggers) {
+        direction = direction.normalized().multiply(Integer.MAX_VALUE);
+        for(Hitbox hitbox : hitboxes) {
+            if((!useTriggers) && (hitbox.isTrigger)) continue;
             ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
             ArrayList<Vector3> edges = edges(verts);
             for(int i = 0; i < verts.size(); i++) {
