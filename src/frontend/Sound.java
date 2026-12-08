@@ -7,6 +7,9 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
+//A Sound is one "voice": the decoded samples of a wav file plus where we are in it and how loud/fast it is playing.
+//The SoundManager mixes every playing Sound together and sends the result to the sound card.
+//NOTE: javax.sound can only read WAV/AIFF/AU files, it CANNOT read mp3s
 public class Sound {
 
     public String name;
@@ -18,8 +21,8 @@ public class Sound {
     private double playbackPosition = 0;//the start
     private double trim = 0;
 
-    private float currentVolume = 1; //default volume
-    private float currentPitch = 1; //default pitch
+    private float currentVolume = 1; //default volume (1 = the file's original loudness)
+    private float currentPitch = 1; //default pitch (1 = original speed, 2 = double speed and an octave higher)
     private float targetVolume = currentVolume;
     private float targetPitch = currentPitch;
 
@@ -29,9 +32,9 @@ public class Sound {
     private final float PITCH_RISE_RATE = 20f;
     private final float PITCH_FALL_RATE = 8f;
 
+    private boolean playing = false;
+    private boolean stopWhenSilent = false; //used by fadeOut() so the sound stops once it reaches 0 volume
 
-
-    private boolean playing;
 
 
 
@@ -44,7 +47,7 @@ public class Sound {
         try{
             loadWavAsMono16bit("sounds/"+fileName);
         } catch (Exception e) {
-            System.err.println("Error loading file: " + e.getMessage());
+            System.err.println("Error loading file " + fileName + ": " + e.getMessage());
         }
 
 
@@ -57,23 +60,42 @@ public class Sound {
         try{
             loadWavAsMono16bit("sounds/"+fileName);
         } catch (Exception e) {
-            System.err.println("Error loading file: " + e.getMessage());
+            System.err.println("Error loading file " + fileName + ": " + e.getMessage());
         }
 
+    }
+
+    //Makes a new voice that SHARES the samples of another sound (no reloading the file)
+    //this lets the same sound effect play on top of itself i.e two squishes back to back
+    public Sound(Sound other){
+        this.samples = other.samples;
+        this.sourceRate = other.sourceRate;
+        this.loops = other.loops;
+        this.trim = other.trim;
+        this.volumeRiseRate = other.volumeRiseRate;
+        this.volumeFallRate = other.volumeFallRate;
+        this.pitchRiseRate = other.pitchRiseRate;
+        this.pitchFallRate = other.pitchFallRate;
     }
 
     //This takes the file converts each sample into 2 bytes or 16bits and averages the audio into mono
     //Using 2 bytes for more range in audio which is better quality so its not choppy or grainy
     private void loadWavAsMono16bit(String filePath) throws Exception{
         //What I am about to do is super cryptic and lowlevel using help from AI(for helping me understand docs and for some math) and the docs for SourceDataLine I will attempt to create a smaller buffer to get "seamless" audio changes
-        AudioInputStream engineSoundFile = AudioSystem.getAudioInputStream(new File(filePath)); //grabs the file path
-        sourceRate = engineSoundFile.getFormat().getSampleRate(); //sample rate measures how many times a second a sound wave is measured
-        int channels = engineSoundFile.getFormat().getChannels(); // how many channels are in this file, we will convert to mono
+        int channels;
+        byte[] bytes;
+        //try-with-resources closes both streams (and the open file handle) once the samples are read, even if reading fails
+        try (AudioInputStream engineSoundFile = AudioSystem.getAudioInputStream(new File(filePath))) { //grabs the file path
+            sourceRate = engineSoundFile.getFormat().getSampleRate(); //sample rate measures how many times a second a sound wave is measured
+            channels = engineSoundFile.getFormat().getChannels(); // how many channels are in this file, we will convert to mono
 
-        //This is the uncompressed format we want for the audio that is 16bits per sample. this is just numbers representing the sound
-        AudioFormat pulseCodeModulation = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sourceRate,16,channels,channels*2,sourceRate,false);
-        byte[] bytes = AudioSystem.getAudioInputStream(pulseCodeModulation,engineSoundFile).readAllBytes();
-        //This actually takes the format and the file and converts it into our bytes that we will read
+            //This is the uncompressed format we want for the audio that is 16bits per sample. this is just numbers representing the sound
+            AudioFormat pulseCodeModulation = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, sourceRate,16,channels,channels*2,sourceRate,false);
+            //This actually takes the format and the file and converts it into our bytes that we will read
+            try (AudioInputStream pcmStream = AudioSystem.getAudioInputStream(pulseCodeModulation, engineSoundFile)) {
+                bytes = pcmStream.readAllBytes();
+            }
+        }
         short[] everySample = new short[bytes.length/2]; //Every 2 bytes is one sample so we combine the 2bytes into one sample
 
         //This converts the raw byte array into a short containg the samples as one entry
@@ -96,6 +118,7 @@ public class Sound {
 
             }
         }
+
     }
 
     private short[] convertToMono( short[] everySample, int channels){
@@ -128,10 +151,43 @@ public class Sound {
         this.currentVolume = volume;
     }
 
+
+    //---------------------------------------- playback controls ----------------------------------------
+
+    //did the file actually load? (false if the path was wrong or it was an mp3)
+    public boolean isLoaded(){
+        return samples != null && samples.length > 1;
+    }
+
+    public boolean isPlaying(){
+        return playing;
+    }
+
+    //starts the sound from the beginning at its target volume (no fade in)
+    public void play(){
+        if (!isLoaded()) return;
+        playbackPosition = 0;
+        currentVolume = targetVolume;
+        currentPitch = targetPitch;
+        stopWhenSilent = false;
+        playing = true;
+    }
+
+    //cuts the sound off instantly
+    public void stop(){
+        playing = false;
+    }
+
+    //lowers the volume to 0 using the volume fall rate and then stops, avoids the "click" of cutting a sound mid wave
+    public void fadeOut(){
+        targetVolume = 0;
+        stopWhenSilent = true;
+    }
+
+
     public double nextSample(float sampleRate){
         //based off pitch and playbak position get the next portion to play of the sound
         if(playing){
-
             //this is only if we want to change the
             if(targetVolume != currentVolume){ // lets move the volume the right direction
                  float volumeRiseStep = 1f - (float) Math.exp(-VOLUME_RISE_RATE / sourceRate);
@@ -179,10 +235,5 @@ public class Sound {
         }else{
             return 0;
         }
-    }
-
-
-    public boolean isPlaying() {
-        return playing;
     }
 }

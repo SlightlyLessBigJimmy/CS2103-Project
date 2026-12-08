@@ -24,6 +24,7 @@ public class InputManager extends KeyAdapter{
         bind(KeyEvent.VK_A, "left");
         bind(KeyEvent.VK_D, "right");
         bind(KeyEvent.VK_ESCAPE, "esc");
+        bind(KeyEvent.VK_H, "honk");
     }
 
     //This adds binds to the list of bindings

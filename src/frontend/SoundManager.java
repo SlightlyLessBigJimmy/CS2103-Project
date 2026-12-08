@@ -1,6 +1,7 @@
 package frontend;
 
 import backend.Player;
+import backend.Vector3;
 
 import javax.sound.sampled.*;
 import java.io.File;
@@ -8,8 +9,15 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.EnumMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
-public class SoundManager {
+
+public class SoundManager implements InputListener  {
 
     private final Player PLAYER;
 
@@ -25,13 +33,39 @@ public class SoundManager {
 
     private ArrayList<Sound> sounds;
 
+    //All the one shot sounds the game can play
+    public enum SoundEffect {
+        CRASH,  //BoomSound - a car crashed and exploded
+        SQUISH, //WetSquish - ran over an animal / something that doesnt make you crash
+        HONK    //VehicleHonk - a car horn
+    }
+    //javax.sound can NOT read mp3 so these must be .wav files
+    private static final String CRASH_FILE  = "sounds/BoomSound.wav";
+    private static final String SQUISH_FILE = "sounds/WetSquish.wav";
+    private static final String HONK_FILE   = "sounds/VehicleHonk.wav";
+    //The engine tries these in order and uses the first one that loads
+    private static final String[] ENGINE_FILES = {"sounds/VehicleDriveSound.wav", "sounds/engine.wav"};
+    private static final double ENGINE_TRIM = 0.05; //seconds cut off each end of the engine loop so there is no gap when it loops
 
+    private static final float CRASH_VOLUME = 1.0f;
+    private static final float SQUISH_VOLUME = 0.9f;
+    private static final float HONK_VOLUME = 0.8f;
+    private static final float HONK_FADE_RATE = 25f;   //per second, how quickly the horn cuts out when you let go of the key
+    private static final double HEARING_DISTANCE = 80; //game units, past this distance playAt() sounds are silent
+    private static final int MAX_EFFECT_VOICES = 16;   //stops 100 squishes in one frame from blowing out your ears
+
+    private Sound engine;                                                  // the looping engine sound
+    private final Map<SoundEffect, Sound> effectTemplates = new EnumMap<>(SoundEffect.class); //loaded once, copied to play
+    private final List<Sound> activeEffects = new ArrayList<>();           // one shot sounds currently playing
+    private final Queue<Sound> pendingEffects = new ConcurrentLinkedQueue<>(); //sounds asked to play since the last update
+    private Sound playerHorn;
     public SoundManager(Player player) {
         //This function will start the engine audio loop and the brake audio loop
         this.PLAYER = player;
         this.start();
         this.sounds = new ArrayList<Sound>();
         this.masterVolume = 0.5f;
+        loadSounds();
     }
 
     public void addSound(Sound sound){
@@ -56,6 +90,35 @@ public class SoundManager {
         }
         return null;
     }
+
+    private void loadSounds(){
+        for (String file : ENGINE_FILES) {
+            Sound candidate = new Sound(file, true, ENGINE_TRIM);
+            if (candidate.isLoaded()) {
+                engine = candidate;
+                break;
+            }
+        }
+        if (engine != null) {
+            engine.play();
+        } else {
+            System.err.println("SoundManager: no engine sound could be loaded");
+        }
+
+        loadEffect(SoundEffect.CRASH, CRASH_FILE);
+        loadEffect(SoundEffect.SQUISH, SQUISH_FILE);
+        loadEffect(SoundEffect.HONK, HONK_FILE);
+    }
+
+    private void loadEffect(SoundEffect effect, String file){
+        Sound sound = new Sound(file, false);
+        if (sound.isLoaded()) {
+            effectTemplates.put(effect, sound);
+        } else {
+            System.err.println("SoundManager: " + effect + " is disabled (could not load " + file + ")");
+        }
+    }
+
 
     private void start(){
         try {
@@ -87,6 +150,89 @@ public class SoundManager {
         }
     }
 
+    //plays a sound effect at its normal volume
+    public void play(SoundEffect effect){
+        play(effect, 1f);
+    }
+    //plays a sound effect, volume is 0 to 1 and multiplies the effects normal volume
+    //returns the voice so the caller can stop/fade it early (or null if it couldnt play)
+    public Sound play(SoundEffect effect, float volume){
+        Sound template = effectTemplates.get(effect);
+        if (template == null || volume <= 0) return null;
+
+        Sound voice = new Sound(template);
+        voice.setVolumeNow(baseVolume(effect) * volume);
+        voice.play();
+        pendingEffects.add(voice);//picked up next update() so this is safe to call from any thread
+        return voice;
+    }
+
+    //plays a sound effect that happened somewhere in the world, the further from the player the quieter
+    //i.e another car honking or a bush being run over by an NPC
+    public void playAt(SoundEffect effect, Vector3 worldPosition){
+        if (PLAYER == null || worldPosition == null) {
+            play(effect);
+            return;
+        }
+        double distance = PLAYER.transform.position.distance(worldPosition);
+        float volume = (float) (1 - distance / HEARING_DISTANCE);
+        if (volume <= 0) return;//too far away to hear
+        play(effect, volume * volume);//squaring makes it fall off more naturally than a straight line
+    }
+
+    //starts the players horn, it keeps going until stopHorn() or the clip ends
+    public void startHorn(){
+        if (playerHorn != null && playerHorn.isPlaying()) return;//already honking
+        playerHorn = play(SoundEffect.HONK, 1f);
+        if (playerHorn != null) {
+            playerHorn.setSmoothing(50f, HONK_FADE_RATE, 50f, 50f);
+        }
+    }
+
+    //fades the players horn out quickly
+    public void stopHorn(){
+        if (playerHorn != null) {
+            playerHorn.fadeOut();
+            playerHorn = null;
+        }
+    }
+
+    //stops every sound effect (but not the engine), useful when going back to the main menu
+    public void stopAllEffects(){
+        pendingEffects.clear();
+        for (Sound sound : activeEffects) sound.stop();
+        activeEffects.clear();
+        playerHorn = null;
+    }
+
+    public void setMasterVolume(float volume){
+        masterVolume = Math.clamp(volume, 0f, 1f);
+    }
+
+    public float getMasterVolume(){
+        return masterVolume;
+    }
+
+    //the player pressed or released a key
+    @Override
+    public void onAction(String action, boolean pressed){
+        if (action.equals("honk")) {
+            if (pressed) startHorn();
+            else stopHorn();
+        }
+    }
+
+    private void collectPendingEffects(){
+        Sound sound = pendingEffects.poll();
+        while (sound != null) {
+            if (activeEffects.size() >= MAX_EFFECT_VOICES) {
+                activeEffects.removeFirst().stop();//drop the oldest sound to make room
+            }
+            activeEffects.add(sound);
+            sound = pendingEffects.poll();
+        }
+    }
+
 
     //updates audio to match what is happening in game i.e accelerating or braking
     public void update(){
@@ -96,6 +242,7 @@ public class SoundManager {
        // long t0 = System.nanoTime();
         engineSoundVolumeChange(PLAYER);
         engineSoundPitchChange(PLAYER);
+        collectPendingEffects();
         fillSoundCardBuffer();
         //long t1 = System.nanoTime();
 
@@ -220,6 +367,14 @@ public class SoundManager {
             }
         }
         engine.setTargetVolume(volume);
+    }
+
+    private float baseVolume(SoundEffect effect){
+        return switch (effect) {
+            case CRASH -> CRASH_VOLUME;
+            case SQUISH -> SQUISH_VOLUME;
+            case HONK -> HONK_VOLUME;
+        };
     }
 
 }

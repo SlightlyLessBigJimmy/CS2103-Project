@@ -6,13 +6,16 @@ import backend.Transform;
 import backend.Vector3;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 
 public class Sprite {
     private final GameObject parentObj; // points to the sprites GameObject
-    private Image sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
+    private BufferedImage sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
     private int zIndex = 1; //higher draws on top
     private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
 
@@ -32,14 +35,7 @@ public class Sprite {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
         this.rotationOffset = rotationOffset;
-        try{
-            this.sprite = ImageIO.read(new File(imgFileName));
-            if (this.sprite == null) System.err.println("Sprite: unsupported image format: " + imgFileName);
-        }
-        catch (IOException e){
-            this.sprite = null;
-            System.err.println("Sprite: could not load '" + imgFileName + "' (working dir: " + System.getProperty("user.dir") + ")");
-        }
+        setImage(imgFileName);
     }
 
 
@@ -61,6 +57,53 @@ public class Sprite {
      */
     public Image getImage() {
         return sprite;
+    }
+
+
+    /**
+     * sets the image of the sprite from a filepath
+     * @param imgFileName the path to the PNG image
+     */
+    public void setImage(String imgFileName){
+        this.sprite = (BufferedImage)loadImage(imgFileName);
+    }
+
+    //Every image is decoded from disk once and then shared by every sprite that uses it.
+    //Before this, each sprite (every road segment, bush, pothole...) decoded its own copy, and setImage() re-read the file every call.
+    //Images are never modified after loading, so sharing them is safe. Failed loads are cached as null so they aren't retried every call.
+    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
+
+    private static synchronized Image loadImage(String imgFileName){
+        if (IMAGE_CACHE.containsKey(imgFileName)) return IMAGE_CACHE.get(imgFileName);
+
+        Image image = null;
+        try{
+            BufferedImage loaded = ImageIO.read(new File(imgFileName));
+            if (loaded == null) System.err.println("Sprite: unsupported image format: " + imgFileName);
+            else image = toCompatibleImage(loaded);
+        }
+        catch (IOException e){
+            System.err.println("Sprite: could not load '" + imgFileName + "' (working dir: " + System.getProperty("user.dir") + ")");
+        }
+        IMAGE_CACHE.put(imgFileName, image);
+        return image;
+    }
+
+    //ImageIO often returns image formats (e.g. 16-bit PNGs) that Java2D can only draw through slow software paths.
+    //Converting once to the screen's native format makes every drawImage call afterwards much cheaper.
+    private static Image toCompatibleImage(BufferedImage src){
+        if (GraphicsEnvironment.isHeadless()) return src;
+        GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+        if (src.getColorModel().equals(gc.getColorModel(src.getTransparency()))) return src;
+
+        BufferedImage converted = gc.createCompatibleImage(src.getWidth(), src.getHeight(), src.getTransparency());
+        Graphics2D g = converted.createGraphics();
+        try {
+            g.drawImage(src, 0, 0, null);
+        } finally {
+            g.dispose();
+        }
+        return converted;
     }
 
     /**

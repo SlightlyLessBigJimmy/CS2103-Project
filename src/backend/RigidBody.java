@@ -6,10 +6,12 @@ public class RigidBody extends Component {
     protected double angularVelocity;
     protected Vector3 linearVelocity;
     protected double linearDrag = 0;
-    protected double angularDrag = 0;
+    protected double angularDrag = 3;
+
+    protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
 
     private double inverseMass = 1;
-    private double inverseInertia = 1;
+    private double inverseInertia = 1f/5f;
 
     private Vector3 forceAccumulator = new Vector3();
     private double torqueAccumulator = 0;
@@ -17,11 +19,21 @@ public class RigidBody extends Component {
     private double rotationTarget = Double.NaN;
 
     public RigidBody(GameObject gameObject){
-        //Initialize the rigidbody to its parent backend.GameObject
+        //Initialize the rigidBody to its parent backend.GameObject
         this.gameObject = gameObject;
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
         this.gameObject.addComponent(this);
+    }
+
+    /**
+     * Dummy rigid body for physics that require rigidbodies on objects that were not given one.
+     */
+    public RigidBody(){
+        this.gameObject = new GameObject();
+        this.setMass(1);
+        this.setInertia(1);
+        this.bounciness = 1;
     }
 
     /**
@@ -105,6 +117,18 @@ public class RigidBody extends Component {
         return 1.0 / inverseMass;
     }
 
+    public double getInertia() {
+        return inverseInertia == 0 ? Double.POSITIVE_INFINITY : 1/inverseInertia;
+    }
+
+    /**
+     * Get the bounciness (coefficient of restitution) of this object.
+     * @return the bounciness, normally between 0 and 1.
+     */
+    public double getBounciness() {
+        return bounciness;
+    }
+
     /**
      * Add a force to this object.
      * @param force the force to add this frame.
@@ -137,6 +161,15 @@ public class RigidBody extends Component {
         angularVelocity += impulse * inverseInertia;
     }
 
+    public void addLocationalImpulse(Vector3 impulse, Vector3 location, Vector3 _normal) {
+        //calculate the linear impulse
+        addImpulse(impulse);
+        double distance = gameObject.transform.position.distance(location);
+        Vector3 normal = _normal.copy();
+        normal = normal.multiply(distance);
+        addAngularImpulse(normal.x * impulse.y - normal.y * impulse.x);
+    }
+
     /**
      * Directly set the angle of the object in the next frame.
      * @param orientation the orientation to set the angle next frame
@@ -147,5 +180,9 @@ public class RigidBody extends Component {
 
     public double getMagnitude(){
         return linearVelocity.magnitude();
+    }
+
+    public Vector3 getCenter(){
+        return this.gameObject.transform.position;
     }
 }

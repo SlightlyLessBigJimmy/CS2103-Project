@@ -31,8 +31,10 @@ public class Transform {
      * @param other the transform to duplicate the parameters of
      */
     public Transform(Transform other){
-        this.position = other.position;
-        this.size = other.position;
+        //copy the vectors so the duplicate doesn't share (and silently modify) the other transform's vectors
+        //(this previously aliased other.position, and also copied position into size by mistake)
+        this.position = other.position.copy();
+        this.size = other.size.copy();
         this.orientation = other.orientation;
     }
 

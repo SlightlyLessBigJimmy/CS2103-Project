@@ -1,5 +1,7 @@
 package backend;
 
+import java.util.ArrayList;
+
 public class Vector3{
     public double x;
     public double y;
@@ -9,7 +11,7 @@ public class Vector3{
      * Create a new vector at the origin
      */
     public Vector3(){
-        new Vector3(0,0,0);
+        this(0,0,0); //previously allocated a separate, discarded Vector3 instead of initializing this one
     }
 
     /**
@@ -131,6 +133,7 @@ public class Vector3{
      */
     public Vector3 normalized() {
         double magnitude = magnitude();
+        if(magnitude == 0) return new Vector3(0, 0, 0);
         return new Vector3(this.x / magnitude, this.y / magnitude, this.z / magnitude);
     }
 

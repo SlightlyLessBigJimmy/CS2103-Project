@@ -37,14 +37,31 @@ public class GameObject implements GlobalUpdate{
     }
 
     /**
-     * Cuts this GameObject from being accessible so it can be garbage collected
+     * Cuts this GameObject from being accessible so it can be garbage collected.
+     * Also releases everything that holds a static reference to it (its components' registrations and any
+     * collision/trigger listener registrations), otherwise those static lists would keep it alive forever.
      */
     protected void destroy(){
+        active = false;
         Main.removeFromUpdateListeners(this);
+        for (Component component : components.values()) {
+            component.onDestroy();
+        }
+        if (this instanceof CollisionListener listener) Hitbox.removeCollisionListener(listener);
+        if (this instanceof TriggerListener listener) Hitbox.removeTriggerListener(listener);
     }
 
     public Component getComponent(ComponentReference componentType) throws NoSuchElementException {
-        if(!components.containsKey(componentType)) throw new NoSuchElementException(this + " has no such component!");
+        Component component = components.get(componentType);
+        if(component == null) throw new NoSuchElementException(this + " has no such component!");
+        return component;
+    }
+
+    /**
+     * Looks up a component without throwing.
+     * @return the component, or null if this GameObject doesn't have one of that type.
+     */
+    Component findComponent(ComponentReference componentType) {
         return components.get(componentType);
     }
 
