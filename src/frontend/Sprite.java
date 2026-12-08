@@ -32,14 +32,7 @@ public class Sprite {
         this.parentObj = parentObj;
         this.zIndex = zIndex;
         this.rotationOffset = rotationOffset;
-        try{
-            this.sprite = ImageIO.read(new File(imgFileName));
-            if (this.sprite == null) System.err.println("Sprite: unsupported image format: " + imgFileName);
-        }
-        catch (IOException e){
-            this.sprite = null;
-            System.err.println("Sprite: could not load '" + imgFileName + "' (working dir: " + System.getProperty("user.dir") + ")");
-        }
+        setImage(imgFileName);
     }
 
 
@@ -61,6 +54,22 @@ public class Sprite {
      */
     public Image getImage() {
         return sprite;
+    }
+
+
+    /**
+     * sets the image of the sprite from a filepath
+     * @param imgFileName the path to the PNG image
+     */
+    public void setImage(String imgFileName){
+        try{
+            this.sprite = ImageIO.read(new File(imgFileName));
+            if (this.sprite == null) System.err.println("Sprite: unsupported image format: " + imgFileName);
+        }
+        catch (IOException e){
+            this.sprite = null;
+            System.err.println("Sprite: could not load '" + imgFileName + "' (working dir: " + System.getProperty("user.dir") + ")");
+        }
     }
 
     /**

@@ -1,6 +1,5 @@
 package backend;
 
-import Main.Main;
 import frontend.Sprite;
 
 import java.util.ArrayList;
