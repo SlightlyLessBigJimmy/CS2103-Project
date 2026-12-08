@@ -484,6 +484,10 @@ public class Hitbox extends Component{
         return rigidBody != null ? (RigidBody) rigidBody : new RigidBody();
     }
 
+    public GameObject getParentObject(){
+        return this.parentObject;
+    }
+
     public void setMovable(boolean movable) {
         this.movable = movable;
     }

@@ -2,19 +2,26 @@ package backend;
 
 import frontend.Sprite;
 
-public class Pothole extends GameObject implements CollisionListener {
+import java.awt.image.renderable.RenderedImageFactory;
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this, false, true);
+public class Pothole extends GameObject implements TriggerListener {
+
+    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.5), this, false, true);
 
     public Pothole(){
         this.sprite = new Sprite("images/pothole.png", this, 10, 0);
         this.transform.size = new Vector3(10,10,1);
-        Hitbox.addCollisionListener(this);
+        Hitbox.addTriggerListener(this);
     }
 
     @Override
-    public void collided(CollisionEvent e){
-        //System.out.println("collided");
+    public void triggered(TriggerEvent e){
+        GameObject parent = e.source.getParentObject();
+        GameObject other = e.other.getParentObject();
+        if (other instanceof Car && parent instanceof Pothole){
+            RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
+            otherRb.addAngularImpulse(Methods.random.nextDouble(-3, 3) * otherRb.linearVelocity.magnitude());
+        }
     }
 
 }
