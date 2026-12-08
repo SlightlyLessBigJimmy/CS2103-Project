@@ -17,7 +17,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 
-public class SoundManager implements InputListener  {
+public class SoundManager implements InputListener {
 
     private final Player PLAYER;
 
@@ -39,10 +39,11 @@ public class SoundManager implements InputListener  {
         SQUISH, //WetSquish - ran over an animal / something that doesnt make you crash
         HONK    //VehicleHonk - a car horn
     }
+
     //javax.sound can NOT read mp3 so these must be .wav files
-    private static final String CRASH_FILE  = "sounds/BoomSound.wav";
+    private static final String CRASH_FILE = "sounds/BoomSound.wav";
     private static final String SQUISH_FILE = "sounds/WetSquish.wav";
-    private static final String HONK_FILE   = "sounds/VehicleHonk.wav";
+    private static final String HONK_FILE = "sounds/VehicleHonk.wav";
     //The engine tries these in order and uses the first one that loads
     private static final String[] ENGINE_FILES = {"sounds/VehicleDriveSound.wav", "sounds/engine.wav"};
     private static final double ENGINE_TRIM = 0.05; //seconds cut off each end of the engine loop so there is no gap when it loops
@@ -59,20 +60,22 @@ public class SoundManager implements InputListener  {
     private final List<Sound> activeEffects = new ArrayList<>();           // one shot sounds currently playing
     private final Queue<Sound> pendingEffects = new ConcurrentLinkedQueue<>(); //sounds asked to play since the last update
     private Sound playerHorn;
+
     public SoundManager(Player player) {
         //This function will start the engine audio loop and the brake audio loop
         this.PLAYER = player;
-        this.start();
         this.sounds = new ArrayList<Sound>();
         this.masterVolume = 0.5f;
         loadSounds();
+        this.start();
+
     }
 
-    public void addSound(Sound sound){
+    public void addSound(Sound sound) {
         sounds.add(sound);
     }
 
-    private void checkSounds(){
+    private void checkSounds() {
         sounds.removeIf(sound -> !sound.isPlaying());//remove sound if it is not playing
     }
 
@@ -81,25 +84,27 @@ public class SoundManager implements InputListener  {
      * @param name the filename of the sound
      * @return the sound or null if not there
      */
-    public Sound getSound(String name){
-        name = name+".wav";
-        for(Sound sound: sounds){
-            if(Objects.equals(sound.name, name)){
+    public Sound getSound(String name) {
+        name = "sounds/" + name + ".wav";
+        for (Sound sound : sounds) {
+            if (Objects.equals(sound.name, name)) {
                 return sound;
             }
         }
         return null;
     }
 
-    private void loadSounds(){
+    private void loadSounds() {
         for (String file : ENGINE_FILES) {
             Sound candidate = new Sound(file, true, ENGINE_TRIM);
             if (candidate.isLoaded()) {
                 engine = candidate;
                 break;
             }
+
         }
         if (engine != null) {
+            addSound(engine);
             engine.play();
         } else {
             System.err.println("SoundManager: no engine sound could be loaded");
@@ -110,7 +115,7 @@ public class SoundManager implements InputListener  {
         loadEffect(SoundEffect.HONK, HONK_FILE);
     }
 
-    private void loadEffect(SoundEffect effect, String file){
+    private void loadEffect(SoundEffect effect, String file) {
         Sound sound = new Sound(file, false);
         if (sound.isLoaded()) {
             effectTemplates.put(effect, sound);
@@ -120,48 +125,34 @@ public class SoundManager implements InputListener  {
     }
 
 
-    private void start(){
+    private void start() {
         try {
             //Now that we have a mono 16 bit short array we can open up the line to play audio through
-            AudioFormat out = new AudioFormat(sampleRate,16,1,true,false);
+            AudioFormat out = new AudioFormat(sampleRate, 16, 1, true, false);
             soundCardLine = AudioSystem.getSourceDataLine(out);
             soundCardLine.open(out, BUFFER_SIZE_BYTES);
             soundCardLine.start();
             outputBytes = new byte[soundCardLine.getBufferSize()];
 
-            //Old way of doing things backup if things fail
-//            engine.open(engineSoundFile);//opens the audio to play on the clop
-//
-//            float rate = engine.getFormat().getFrameRate();
-//            int trim = (int) (rate * 0.05); // cut the first and end of the clip to avoid gaps in audio
-//            int start = trim;
-//            int end = engine.getFrameLength() -1 - trim;
-//
-//            gain = (FloatControl) engine.getControl(FloatControl.Type.MASTER_GAIN);
-//            gain.setValue(20f * (float) Math.log10(engineVolIdle));//25% volume to start should be controlled by players settings though
-//
-//            engine.setLoopPoints(start,end);
-//            engine.setFramePosition(start);
-//            engine.loop(Clip.LOOP_CONTINUOUSLY);
-
         } catch (Exception e) {
-            System.err.println("Sound Disabled: "  + e.getMessage());
+            System.err.println("Sound Disabled: " + e.getMessage());
             soundCardLine = null;
         }
     }
 
     //plays a sound effect at its normal volume
-    public void play(SoundEffect effect){
+    public void play(SoundEffect effect) {
         play(effect, 1f);
     }
+
     //plays a sound effect, volume is 0 to 1 and multiplies the effects normal volume
     //returns the voice so the caller can stop/fade it early (or null if it couldnt play)
-    public Sound play(SoundEffect effect, float volume){
+    public Sound play(SoundEffect effect, float volume) {
         Sound template = effectTemplates.get(effect);
         if (template == null || volume <= 0) return null;
 
         Sound voice = new Sound(template);
-        voice.setVolumeNow(baseVolume(effect) * volume);
+        voice.setImmediateVolume(baseVolume(effect) * volume);
         voice.play();
         pendingEffects.add(voice);//picked up next update() so this is safe to call from any thread
         return voice;
@@ -169,7 +160,7 @@ public class SoundManager implements InputListener  {
 
     //plays a sound effect that happened somewhere in the world, the further from the player the quieter
     //i.e another car honking or a bush being run over by an NPC
-    public void playAt(SoundEffect effect, Vector3 worldPosition){
+    public void playAt(SoundEffect effect, Vector3 worldPosition) {
         if (PLAYER == null || worldPosition == null) {
             play(effect);
             return;
@@ -181,16 +172,16 @@ public class SoundManager implements InputListener  {
     }
 
     //starts the players horn, it keeps going until stopHorn() or the clip ends
-    public void startHorn(){
+    public void startHorn() {
         if (playerHorn != null && playerHorn.isPlaying()) return;//already honking
         playerHorn = play(SoundEffect.HONK, 1f);
         if (playerHorn != null) {
-            playerHorn.setSmoothing(50f, HONK_FADE_RATE, 50f, 50f);
+            // playerHorn.setSmoothing(50f, HONK_FADE_RATE, 50f, 50f);
         }
     }
 
     //fades the players horn out quickly
-    public void stopHorn(){
+    public void stopHorn() {
         if (playerHorn != null) {
             playerHorn.fadeOut();
             playerHorn = null;
@@ -198,31 +189,31 @@ public class SoundManager implements InputListener  {
     }
 
     //stops every sound effect (but not the engine), useful when going back to the main menu
-    public void stopAllEffects(){
+    public void stopAllEffects() {
         pendingEffects.clear();
         for (Sound sound : activeEffects) sound.stop();
         activeEffects.clear();
         playerHorn = null;
     }
 
-    public void setMasterVolume(float volume){
+    public void setMasterVolume(float volume) {
         masterVolume = Math.clamp(volume, 0f, 1f);
     }
 
-    public float getMasterVolume(){
+    public float getMasterVolume() {
         return masterVolume;
     }
 
     //the player pressed or released a key
     @Override
-    public void onAction(String action, boolean pressed){
+    public void onAction(String action, boolean pressed) {
         if (action.equals("honk")) {
             if (pressed) startHorn();
             else stopHorn();
         }
     }
 
-    private void collectPendingEffects(){
+    private void collectPendingEffects() {
         Sound sound = pendingEffects.poll();
         while (sound != null) {
             if (activeEffects.size() >= MAX_EFFECT_VOICES) {
@@ -235,11 +226,11 @@ public class SoundManager implements InputListener  {
 
 
     //updates audio to match what is happening in game i.e accelerating or braking
-    public void update(){
-        if(soundCardLine == null) return;
+    public void update() {
+        if (soundCardLine == null) return;
 
         //updateSoundTargets();
-       // long t0 = System.nanoTime();
+        // long t0 = System.nanoTime();
         engineSoundVolumeChange(PLAYER);
         engineSoundPitchChange(PLAYER);
         collectPendingEffects();
@@ -250,133 +241,105 @@ public class SoundManager implements InputListener  {
 
         //checkSounds();
 
-        //old way of doing things
-//        float throttleTarget = PLAYER.isAccelerating()? 1f : 0f;
-//        float throttleSpeedMag = throttleTarget > throttle ? 6f: 3f;
-//
-//        throttle += (throttleTarget-throttle) * (1f - (float) Math.exp(-throttleSpeedMag * Timing.deltaTime()));
-//        float targetVolume = (float)(engineVolIdle + throttle) * 0.75f;
-//
-//        float volSpeedMag = targetVolume > engineVol ? 8: 4f;
-//       // engineVol += ( targetVolume - engineVol) * (1f - (float) Math.exp(-volSpeedMag * Timing.deltaTime()));
-//        engineVol = targetVolume;
-//        gain.setValue(20f * (float) Math.log10(engineVol));
-//        //float db = engineVol <= 0.0001f ? gain.getMinimum() : 15f * (float) Math.log10(engineVol);
-//       // gain.setValue(Math.clamp(db, gain.getMinimum(),gain.getMaximum()));
     }
 
-//    private void updateSoundTargets(){
-//        targetVolume = PLAYER.isAccelerating() ? REVVING_VOLUME : IDLE_VOLUME;
-//        targetPitch  = PLAYER.isAccelerating() ? REVVING_PITCH  : IDLE_PITCH;
-//    }
-
     //this fills the sound card buffer with the audio we want to play.
-    private void fillSoundCardBuffer(){
+    private void fillSoundCardBuffer() {
 
         int bytesFree = soundCardLine.available();// how much left can we write to the buffer
 
         bytesFree -= bytesFree % BYTES_PER_SAMPLE; //We only want to write full samples since a sample is 2 bytes we dont want only half a sample
 
-        if(bytesFree <= 0) return;//The buffer is too full lets wait till next frame
+        if (bytesFree <= 0) return;//The buffer is too full lets wait till next frame
 
-        //These lines tell each step/sample how much to increase or decrease by its a very small number that adds overtime
-//        float volumeRiseStep = 1f - (float) Math.exp(-VOLUME_RISE_RATE / sampleRate);
-//        float volumeFallStep = 1f - (float) Math.exp(-VOLUME_FALL_RATE / sampleRate);
-//        float pitchRiseStep  = 1f - (float) Math.exp(-PITCH_RISE_RATE / sampleRate);
-//        float pitchFallStep  = 1f - (float) Math.exp(-PITCH_FALL_RATE / sampleRate);
-
-        for( int byteIndex = 0; byteIndex < bytesFree; byteIndex += BYTES_PER_SAMPLE) { //for every sample
-
-
-//            //do we want to go to a different volume because we are slower or keep increasing
-//            float volumeStep = targetVolume > currentVolume ? volumeRiseStep : volumeFallStep;
-//            currentVolume += (targetVolume - currentVolume) * volumeStep;
-//
-//            //againm if we are going slower lower pitch else raise it
-//            float pitchStep = targetPitch > currentPitch ? pitchRiseStep : pitchFallStep;
-//            currentPitch += (targetPitch - currentPitch) * pitchStep;
+        for (int byteIndex = 0; byteIndex < bytesFree; byteIndex += BYTES_PER_SAMPLE) { //for every sample
 
             double mixedAmplitudes = 0;
-            for (int i = 0; i < sounds.size(); i++){
-                mixedAmplitudes += sounds.get(i).nextSample(sampleRate);
+            for (int i = 0; i < activeEffects.size(); i++) {//add the active effects
+                mixedAmplitudes += activeEffects.get(i).nextSample(sampleRate);
+            }
+            for (Sound sound : sounds) {//add the sounds if playing
+                if (sound.isPlaying()){
+                    mixedAmplitudes += sound.nextSample(sampleRate);
+                }
             }
 
             mixedAmplitudes *= masterVolume;//sets master volume
             short outputSample = (short) (Math.clamp(mixedAmplitudes, -32768, 32767)); //sets master volume since i.e 50% halves the waves amplitude
-                                    //clamps it so we dont ever overflow that will make the sound super off
+            //clamps it so we dont ever overflow that will make the sound super off
 
             outputBytes[byteIndex] = (byte) outputSample;//spilts the sample into 2 bytes since one sample is two bites
             outputBytes[byteIndex + 1] = (byte) (outputSample >> 8);//only want the latter half of the 2 bytes so if the bit >8 take those
 
         }
 
-            //We write to the buffer sound card line with the bytes we want the offset and the length
-            soundCardLine.write(outputBytes, 0, bytesFree);
+        //We write to the buffer sound card line with the bytes we want the offset and the length
+        soundCardLine.write(outputBytes, 0, bytesFree);
     }
 
-    public void engineSoundPitchChange(Player player){
-        Sound engine = getSound("engine");
-        if (engine==null) return;
+    public void engineSoundPitchChange(Player player) {
+        if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
         double maxSpeed = 250;//pre-calculated
-        double speedRatio = Math.min(speed/maxSpeed, 1.0);
+        double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         double inGear = 0;
         float startingPitch = 0;
 
-            if (speedRatio <= 0.25) {//how far in gear are we?
-                inGear =  (speedRatio) /0.25;
-                startingPitch = 1.0f;
-            } else if (speedRatio <= 0.5) {
-                inGear = (speedRatio - 0.25) /0.25;
-                startingPitch = 1.20f;
-            } else if (speedRatio <= 0.75) {
-                inGear =(speedRatio - 0.5) /0.25;
-                startingPitch = 1.35f;
-            } else {
-                inGear =(speedRatio - 0.75) /0.25;
-                startingPitch = 1.50f;
-            }
+        if (speedRatio <= 0.25) {//how far in gear are we?
+            inGear = (speedRatio) / 0.25;
+            startingPitch = 1.0f;
+        } else if (speedRatio <= 0.5) {
+            inGear = (speedRatio - 0.25) / 0.25;
+            startingPitch = 1.20f;
+        } else if (speedRatio <= 0.75) {
+            inGear = (speedRatio - 0.5) / 0.25;
+            startingPitch = 1.35f;
+        } else {
+            inGear = (speedRatio - 0.75) / 0.25;
+            startingPitch = 1.50f;
+        }
 
-        float pitch = (float)(startingPitch +(2.0f -startingPitch) * inGear);
+        float pitch = (float) (startingPitch + (2.0f - startingPitch) * inGear);
 
         engine.setTargetPitch(pitch);
     }
-    public void engineSoundVolumeChange(Player player){
-        Sound engine = getSound("engine");
-        if (engine==null) return;
+
+    public void engineSoundVolumeChange(Player player) {
+        if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
         double maxSpeed = 250;//pre-calculated
-        double speedRatio = Math.min(speed/maxSpeed, 1.0);
+        double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         float volume = 0;
 
         //I created these functions for the speed curve in desmos
 
-        if(speedRatio > 0 ){
-            if (speedRatio <= 0.25 ){
-                volume = (float) (((double) 1 /12) * Math.exp(4*speedRatio));
+        if (speedRatio > 0) {
+            if (speedRatio <= 0.25) {
+                volume = (float) (((double) 1 / 12) * Math.exp(4 * speedRatio));
             } else if (speedRatio <= 0.5) {
-                volume = (float) (((double) 1 /12) * Math.exp(3*speedRatio));
+                volume = (float) (((double) 1 / 12) * Math.exp(3 * speedRatio));
             } else if (speedRatio <= 0.75) {
-                volume = (float) (((double) 1 /8) * Math.exp(2*speedRatio));
-            }else{
-                volume = (float) (((double) 1 /4) * Math.exp(speedRatio));
+                volume = (float) (((double) 1 / 8) * Math.exp(2 * speedRatio));
+            } else {
+                volume = (float) (((double) 1 / 4) * Math.exp(speedRatio));
             }
         }
         engine.setTargetVolume(volume);
     }
 
-    private float baseVolume(SoundEffect effect){
+    private float baseVolume(SoundEffect effect) {
         return switch (effect) {
             case CRASH -> CRASH_VOLUME;
             case SQUISH -> SQUISH_VOLUME;
             case HONK -> HONK_VOLUME;
         };
     }
-
 }
+
+
 
 

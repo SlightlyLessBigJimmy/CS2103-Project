@@ -50,10 +50,6 @@ public class Main {
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
         soundManager = new SoundManager(gameManager.player);
-        //testsound
-        Sound engine = new Sound("engine.wav",true,0.1);
-        engine.setImmediateVolume(0);
-        soundManager.addSound(engine);
 
 
         //TODO for the the following few lines do what each in-line comment asks
@@ -91,10 +87,7 @@ public class Main {
             renderer.renderNextFrame(sprites, camera.transform);
 
                 }
-                case PAUSED:{
 
-                }
             }
         }
-    }
-}
+

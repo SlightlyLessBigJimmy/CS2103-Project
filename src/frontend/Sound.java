@@ -45,7 +45,7 @@ public class Sound {
         this.playing = true;
         this.name = fileName;
         try{
-            loadWavAsMono16bit("sounds/"+fileName);
+            loadWavAsMono16bit(fileName);
         } catch (Exception e) {
             System.err.println("Error loading file " + fileName + ": " + e.getMessage());
         }
@@ -58,7 +58,7 @@ public class Sound {
         this.playing = true;
         this.name = fileName;
         try{
-            loadWavAsMono16bit("sounds/"+fileName);
+            loadWavAsMono16bit(fileName);
         } catch (Exception e) {
             System.err.println("Error loading file " + fileName + ": " + e.getMessage());
         }
@@ -72,10 +72,10 @@ public class Sound {
         this.sourceRate = other.sourceRate;
         this.loops = other.loops;
         this.trim = other.trim;
-        this.volumeRiseRate = other.volumeRiseRate;
-        this.volumeFallRate = other.volumeFallRate;
-        this.pitchRiseRate = other.pitchRiseRate;
-        this.pitchFallRate = other.pitchFallRate;
+//        this.volumeRiseRate = other.volumeRiseRate;
+//        this.volumeFallRate = other.volumeFallRate;
+//        this.pitchRiseRate = other.pitchRiseRate;
+//        this.pitchFallRate = other.pitchFallRate;
     }
 
     //This takes the file converts each sample into 2 bytes or 16bits and averages the audio into mono
