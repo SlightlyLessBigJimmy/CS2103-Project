@@ -15,7 +15,7 @@ import javax.imageio.ImageIO;
 
 public class Sprite {
     private final GameObject parentObj; // points to the sprites GameObject
-    private Image sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
+    private BufferedImage sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
     private int zIndex = 1; //higher draws on top
     private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
 
@@ -65,7 +65,7 @@ public class Sprite {
      * @param imgFileName the path to the PNG image
      */
     public void setImage(String imgFileName){
-        this.sprite = loadImage(imgFileName);
+        this.sprite = (BufferedImage)loadImage(imgFileName);
     }
 
     //Every image is decoded from disk once and then shared by every sprite that uses it.
