@@ -6,17 +6,26 @@ import frontend.Renderer;
 
 import javax.swing.*;
 import javax.swing.event.EventListenerList;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Main {
 
+    //volatile: menu buttons change this on the Swing event thread while the game loop reads it on the main thread.
+    //Without volatile the loop thread is allowed to never see the change (that's why the loop needed the System.out.print hack).
+    private static volatile GameState gameState;
+    private static MainMenu mainMenu;
+    private static SettingsMenu settingsMenu;
+    private static InGameUI ui;
+    private static PausedMenu pausedMenu;
+    private static Screen currScreen;
     private static Renderer renderer;
     private static EventListenerList updateListeners = new EventListenerList();
 
     private static boolean fixedTime = false;
     private static int fixedFrameRate = 60;
 
-    //private static SoundManager soundManager; //TODO: Uncomment when sound actually exists? The entire class is commented out
+    public static SoundManager soundManager;
     public static GameObject camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
@@ -33,6 +42,14 @@ public class Main {
 
 
 
+    private static void idle() {
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public static void main() {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
@@ -40,7 +57,7 @@ public class Main {
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
-        //soundManager = new SoundManager(gameManager.player);
+        soundManager = new SoundManager(gameManager.player);
 
 
 
@@ -49,6 +66,7 @@ public class Main {
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
         inputManager.addListener(renderer);// has to stay here
+        inputManager.addListener(soundManager);// handles the horn key
 
         ArrayList<Sprite> sprites = new ArrayList<>();
 
@@ -61,7 +79,7 @@ public class Main {
 
                 sprites = new ArrayList<>();
 
-                //soundManager.update();
+                soundManager.update();
 
                 for (GlobalUpdate listener : listeners) {
                     listener.update();
