@@ -228,7 +228,7 @@ public class Hitbox extends Component{
     }
 
     private void translate(Vector3 translation) {
-        this.parentObject.transform.position.add(translation);
+        this.parentObject.transform.position = this.parentObject.transform.position.add(translation);
     }
 
     private void doCollision(Hitbox a, Hitbox b, Vector3 point, Vector3 normal) {
