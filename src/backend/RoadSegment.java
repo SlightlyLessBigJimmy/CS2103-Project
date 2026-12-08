@@ -61,7 +61,7 @@ public class RoadSegment extends GameObject{
 
     public void init(WorldGenManager manager){
         this.manager = manager;
-        generateRandomProps(0,Methods.random.nextInt(0,3),Methods.random.nextInt(-3,2));
+        generateRandomProps(0,Methods.random.nextInt(0,7),Methods.random.nextInt(0,2));
 
     }
 

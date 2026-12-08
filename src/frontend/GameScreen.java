@@ -39,7 +39,6 @@ public class GameScreen extends Screen {
 
     @Override
     public void dismiss() {
-        setVisible(false);
     }
 
     @Override
