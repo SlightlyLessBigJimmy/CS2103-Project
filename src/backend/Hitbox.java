@@ -22,7 +22,7 @@ public class Hitbox extends Component{
     private boolean isTrigger = false;
 
     //used to test vertices
-    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     private static final String DEBUG_MARKER_IMAGE = "images/bush.png";
     private static final int EDGE_MARKERS_PER_EDGE = 9;

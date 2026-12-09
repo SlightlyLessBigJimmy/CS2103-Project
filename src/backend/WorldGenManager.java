@@ -48,7 +48,7 @@ public class WorldGenManager implements GlobalUpdate {
 
         newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
 
-        //newSegment.init();
+        newSegment.init(this);
         newSegment.createNPCS();
         allCars.addAll(newSegment.npcs);
         newSegment.setAllCars(allCars);
