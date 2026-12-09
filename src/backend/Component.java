@@ -1,5 +1,9 @@
 package backend;
 
+/**
+ * A component is an addition to a GameObject with a single purpose, which receives updates every frame after its parent game object as long as it is active.
+ * The component must destroy itself when its parent does to prevent memory leaking.
+ */
 public abstract class Component implements GlobalUpdate{
     boolean active = true;
 

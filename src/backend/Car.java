@@ -1,6 +1,9 @@
 package backend;
 import Main.Main;
 
+/**
+ * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
+ */
 public class Car extends GameObject{
     private final double accelerationFactor;
     private final double driftFactor;
@@ -24,9 +27,12 @@ public class Car extends GameObject{
 
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.6), this);
 
+    /**
+     * Creates a new car with default stats.
+     */
     public Car() {
-        turnFactor = 1500;
-        accelerationFactor = 25;
+        turnFactor = 10500;
+        accelerationFactor = 12500;
         driftFactor = 0.09;
         maxDragResistance = 0.25;
         baseAngularDragResistance = 3;
@@ -40,6 +46,7 @@ public class Car extends GameObject{
         temporaryDriftFactor = 1;
         temporaryDriftTimer = 0;
         health = 100;
+        this.rigidBody.setMass(500);
     }
 
     /**
@@ -60,7 +67,7 @@ public class Car extends GameObject{
         System.out.println(health);
         applyEngineForce();
         applySteering();
-        applyEnviornment();
+        applyEnvironment();
     }
 
     /**
@@ -109,10 +116,10 @@ public class Car extends GameObject{
 
 
     /**
-     * applies changes in movement based on the enviornment
+     * applies changes in movement based on the environment
      * (like slow down when driving off-road)
      */
-    private void applyEnviornment(){
+    private void applyEnvironment(){
         double[] roadBounds = Main.gameManager.worldGenManager.roadBounds;
         double targetDrag;//the max drag
         double rate;//how fast to approach the max
@@ -134,7 +141,6 @@ public class Car extends GameObject{
         rigidBody.linearDrag = Methods.lerp(rigidBody.linearDrag, targetDrag, t);
 
         if (temporaryDriftTimer > 0){
-            System.out.println(temporaryDriftTimer);
             temporaryDriftTimer -= Timing.deltaTime();
         }
         else{
@@ -171,6 +177,12 @@ public class Car extends GameObject{
         dealDamage(rigidBody.linearVelocity.magnitude() * damageResistance);
     }
 
+    /**
+     * Sets a game-unit factor to allow cars to drift for a certain duration.
+     *
+     * @param factor The strength of the drifting.
+     * @param duration How long the strong drift should be allowed for.
+     */
     public void setTemporaryDriftFactor(double factor, double duration){
         temporaryDriftFactor = factor;
         temporaryDriftTimer = duration;

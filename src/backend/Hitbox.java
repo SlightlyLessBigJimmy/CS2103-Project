@@ -206,7 +206,7 @@ public class Hitbox extends Component{
         double base = firstPoint.line(intersectionPointsWorldSpace.get(1)).magnitude();
 
         Vector3 currentVertex = insideVertsRelative.stream().max(Comparator.comparingDouble(
-                vert -> vert.x * secondPoint.y - vert.y * secondPoint.x / (2.0 * base)
+                vert -> Math.abs(vert.x * secondPoint.y - vert.y * secondPoint.x) / (2.0 * base)
         )).orElseThrow(); //will probably never throw, just to make java happy.
 
         currentVertex = currentVertex.add(firstPoint);
@@ -228,6 +228,7 @@ public class Hitbox extends Component{
     }
 
     private void translate(Vector3 translation) {
+        if(translation.magnitude() > 1) System.out.println(translation);
         this.parentObject.transform.position = this.parentObject.transform.position.add(translation);
     }
 
@@ -268,8 +269,8 @@ public class Hitbox extends Component{
             int intersections = 0;
             for(int i = 0; i < otherVerts.size(); i++) {
                 intersections += rayIntersect(point, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
-                if(intersections % 2 == 1) insidePoints.add(point);
             }
+            if(intersections % 2 == 1) insidePoints.add(point);
         }
         return insidePoints;
     }
