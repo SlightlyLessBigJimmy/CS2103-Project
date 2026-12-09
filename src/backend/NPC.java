@@ -14,7 +14,7 @@ public class NPC extends Car implements GlobalUpdate{
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
         this.sprite = new Sprite("images/JerseySlideSprites_Red.png", this, 0, 0);
-        maxSpeed = 50;
+        maxSpeed = (Math.random()*30)+30;
     }
 
 
