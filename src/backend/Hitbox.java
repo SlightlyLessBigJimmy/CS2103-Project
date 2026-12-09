@@ -457,6 +457,26 @@ public class Hitbox extends Component{
     }
 
     /**
+     * Checks for any hitboxes that intersect in a specific direction.
+     * @param point the starting point of the ray
+     * @param direction the direction to check for hitboxes.
+     * @param distance the length of the ray
+     * @return if a ray did intersect something in its path.
+     */
+    public static boolean rayCast(Vector3 point, Vector3 direction, double distance) {
+        direction = direction.normalized().multiply(distance);
+        for(Hitbox hitbox : hitboxes) {
+            ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
+            ArrayList<Vector3> edges = edges(verts);
+            for(int i = 0; i < verts.size(); i++) {
+                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Ray casts to search for one specific hitbox.
      * @param point the starting point of the ray
      * @param direction the direction to check for the hitbox.

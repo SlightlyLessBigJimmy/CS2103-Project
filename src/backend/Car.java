@@ -25,7 +25,7 @@ public class Car extends GameObject{
 
     public final RigidBody rigidBody = new RigidBody(this);
 
-    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.6), this);
+    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.9), this);
 
     /**
      * Creates a new car with default stats.
@@ -187,4 +187,5 @@ public class Car extends GameObject{
         temporaryDriftFactor = factor;
         temporaryDriftTimer = duration;
     }
+
 }

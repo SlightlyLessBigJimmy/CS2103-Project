@@ -30,10 +30,12 @@ public class GameManager implements GlobalUpdate {
         car.sprite = new Sprite("images/JerseySlideSprites_Red.png", car, 100, 0);
 
         //Start world generation
-        worldGenManager = Methods.instantiate(new WorldGenManager());
+        worldGenManager = Methods.instantiate(new WorldGenManager(player));
 
         //move the player to the starting position
         player.transform.position = worldGenManager.mapSegments.get(worldGenManager.numOfSegments/2).transform.position.copy();
         car.transform.position = player.transform.position.add(new Vector3(0, 20, 0));
+
+        new CollisionPhysicsManager();
     }
 }
