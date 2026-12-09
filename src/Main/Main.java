@@ -6,7 +6,7 @@ import frontend.Renderer;
 
 import javax.swing.*;
 import javax.swing.event.EventListenerList;
-import java.lang.reflect.Array;
+import java.awt.*;
 import java.util.ArrayList;
 
 public class Main {

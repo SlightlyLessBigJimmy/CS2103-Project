@@ -16,6 +16,7 @@ public class MainMenu extends Screen {
     private final JButton quit_game;
     private final ArrayList<JButton> buttons = new ArrayList<>();
     private static Image logo;
+    private final Color bgColor = new Color(255, 251, 118);
 
     static {
         try {
@@ -25,6 +26,9 @@ public class MainMenu extends Screen {
         }
     }
 
+    /**
+     * Makes this menu and its components visible
+     */
     @Override
     public void display() {
         setVisible(true);
@@ -34,26 +38,48 @@ public class MainMenu extends Screen {
         }
     }
 
+    /**
+     * Hides this menu
+     */
     @Override
     public void dismiss() {
-        setVisible(false);
         for (JButton b : buttons) {
             b.setEnabled(false);
             b.setVisible(false);
         }
     }
 
+    /**
+     * displays the next animation frame for this menu
+     * (currently empty because this menu doesn't have any animation)
+     * @param renderableSprites a list of all the sprites to be rendered this frame
+     * @param camera a vector that represents the relates the positions of the sprites to their
+     * positions on the screen
+     */
     @Override
     public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
-
+        repaint();
     }
 
+    /**
+     * Overrides the default rendering operation to include drawing the logo on a yellow background.
+     * @param g the <code>Graphics</code> object to protect
+     */
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
+        g.setColor(bgColor);
+        g.fillRect(0,0,getWidth(),getHeight());
         g.drawImage(logo, (this.getWidth() - logo.getWidth(null))/2 - 30, 30, logo.getWidth(null), logo.getHeight(null), null);
+
     }
 
+    /**
+     * an instance of the main menu, containing a "play" button, a "settings" button, and a "quit" button.
+     * The functions of those buttons are self-explanatory.
+     * Only one main menu should ever exist.
+     * @param frame the custom JFrame that is the game's window
+     */
     public MainMenu(Renderer frame) {
         frame.add(this);
         setSize(frame.getSize());
