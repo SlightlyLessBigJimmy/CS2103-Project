@@ -5,6 +5,7 @@ public class Car extends GameObject{
     private final double accelerationFactor;
     private final double driftFactor;
     private final double maxDragResistance;
+    private final double baseAngularDragResistance;
     private final double slowingThreshold;
     private final double slowingMultiplier;
     private final double turnFactor;
@@ -21,13 +22,14 @@ public class Car extends GameObject{
 
     public final RigidBody rigidBody = new RigidBody(this);
 
-    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this);
+    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.6), this);
 
     public Car() {
         turnFactor = 1500;
         accelerationFactor = 25;
         driftFactor = 0.09;
         maxDragResistance = 0.25;
+        baseAngularDragResistance = 3;
         slowingThreshold = 30;
         slowingMultiplier = 1;
         brakingFactor = 3;
@@ -55,6 +57,7 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
+        System.out.println(health);
         applyEngineForce();
         applySteering();
         applyEnviornment();
@@ -117,11 +120,13 @@ public class Car extends GameObject{
         if (transform.position.x > roadBounds[0] && transform.position.x < roadBounds[1]){
             //on-road
             targetDrag = maxDragResistance;
+            rigidBody.angularDrag = baseAngularDragResistance;
             rate = 3;
         }
         else {
             // off-road
-            targetDrag = maxDragResistance*4;
+            rigidBody.angularDrag = baseAngularDragResistance*4;
+            targetDrag = maxDragResistance*2;
             rate = 100;
         }
 
