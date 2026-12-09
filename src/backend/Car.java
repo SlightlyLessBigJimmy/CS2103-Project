@@ -187,4 +187,5 @@ public class Car extends GameObject{
         temporaryDriftFactor = factor;
         temporaryDriftTimer = duration;
     }
+
 }

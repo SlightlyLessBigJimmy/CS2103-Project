@@ -3,6 +3,7 @@ package backend;
 import Main.Main;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.NoSuchElementException;
 
 public class WorldGenManager implements GlobalUpdate {
@@ -16,6 +17,8 @@ public class WorldGenManager implements GlobalUpdate {
     public double[] roadBounds = {-30.57,22.95};//the x values of the start and end of the concrete part of the road
     public double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
 
+    private Player player;
+    public ArrayList<Car> allCars = new ArrayList<>();
 
     private Queue<RoadSegment> deletionQueue = new Queue<>();
 
@@ -46,7 +49,9 @@ public class WorldGenManager implements GlobalUpdate {
         newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
 
         newSegment.init(this);
-
+        newSegment.createNPCS();
+        allCars.addAll(newSegment.npcs);
+        newSegment.setAllCars(allCars);
         if (forward) {
             mapSegments.addLast(newSegment);
             if (mapSegments.size() > numOfSegments) {
@@ -62,11 +67,12 @@ public class WorldGenManager implements GlobalUpdate {
         }
     }
 
-    public WorldGenManager(){
+    public WorldGenManager(Player player){
         //generate initial road segments
         for (int i = 0; i <= numOfSegments-1; i++){
             generateSegment(true);
         }
+        allCars.add(player);
     }
 
     public void update(){
