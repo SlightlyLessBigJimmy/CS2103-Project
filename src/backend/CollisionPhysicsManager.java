@@ -1,11 +1,16 @@
 package backend;
 
-public class CollisionPhysicsManager implements CollisionListener{
+/**
+ * A singleton class which handles the collision physics of two colliding non-trigger type hitboxes.
+ */
+public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate {
 
     public static CollisionPhysicsManager active;
 
-    //Singleton manager
-    public CollisionPhysicsManager() {
+    /**
+     * Creates a singleton collision physics manager, if there isn't one already, to calculate and apply collision physics.
+     */
+    private CollisionPhysicsManager() {
         if(active == null) {
             Hitbox.addCollisionListener(this);
             System.out.println("I exist now!");
@@ -13,33 +18,45 @@ public class CollisionPhysicsManager implements CollisionListener{
         }
     }
 
+    /**
+     * Start is called once on initialization of the game.
+     *
+     * Creates the manager, if there isn't one already somehow.
+     */
+    @Override
+    public void start(){
+        new CollisionPhysicsManager();
+    }
+
+    /**
+     * Does the math in order to bounce two colliding objects with non-trigger hitboxes.
+     * @param e collision data
+     */
     @Override
     public void collided(CollisionEvent e) {
         RigidBody sourceRB = e.source.getRigidBody();
         RigidBody otherRB = e.other.getRigidBody();
-        double cor = coefficientOfRestitution(sourceRB.getBounciness(), otherRB.getBounciness());
+        double cor = Math.max(sourceRB.getBounciness(), otherRB.getBounciness());
 
         Vector3 normal = e.collisionNormal.normalized();
 
-        // Relative velocity of source with respect to other, along the collision normal
+        //Relative velocity of source with respect to other, along the collision's normal vector
         //source rigidbody's point velocity
         Vector3 sourceVelocity = pointSpeed(sourceRB, e.sourceHitPosition);
         Vector3 otherVelocity = pointSpeed(otherRB, e.otherHitPosition);
         Vector3 relativeVelocity = sourceVelocity.subtract(otherVelocity);
+
         double velocityAlongNormal = relativeVelocity.dot(normal);
 
-        if (velocityAlongNormal > 0) return; // already separating
+        if (velocityAlongNormal > 0) return; //return early because they're not approaching each other
 
         double inverseMassSum = 1.0 / sourceRB.getMass() + 1.0 / otherRB.getMass();
         double impulseMagnitude = -(1 + cor) * velocityAlongNormal / inverseMassSum;
 
         Vector3 impulse = normal.multiply(impulseMagnitude);
+
         sourceRB.addLocationalImpulse(impulse, e.sourceHitPosition, normal);
         otherRB.addLocationalImpulse(impulse.multiply(-1), e.otherHitPosition, normal);
-    }
-
-    private double coefficientOfRestitution(double bouncinessA, double bouncinessB) {
-        return Math.max(bouncinessA, bouncinessB);
     }
 
     /**

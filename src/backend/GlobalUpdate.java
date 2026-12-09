@@ -2,6 +2,9 @@ package backend;
 
 import java.util.EventListener;
 
+/**
+ * An interface which allows each of its implementing classes to add itself as a listener for each new frame in the main game loop.
+ */
 public interface GlobalUpdate extends EventListener {
     /**
      * Update is called once per frame. Can be implemented optionally.

@@ -3,8 +3,8 @@ package backend;
 import java.util.EventObject;
 
 public class TriggerEvent extends EventObject {
-    Hitbox source; //The source
-    Hitbox other; //The other hitbox
+    final Hitbox source; //The source
+    final Hitbox other; //The other hitbox
 
     /**
      * Data that is sent when a trigger detects a collision.
