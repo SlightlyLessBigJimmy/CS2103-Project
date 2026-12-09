@@ -24,7 +24,7 @@ public class Hitbox extends Component{
     //used to test vertices
     private static final boolean displayVertices = true; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
-    private static final String DEBUG_MARKER_IMAGE = "images/bush.png";
+    private static final String DEBUG_MARKER_IMAGE = "images/HitboxVertex.png";
     private static final int EDGE_MARKERS_PER_EDGE = 9;
     //Debug marker objects are created once and then moved every frame, instead of being destroyed and re-created every frame.
     private final ArrayList<GameObject> verticesDisplay = new ArrayList<>();
@@ -561,8 +561,8 @@ public class Hitbox extends Component{
      */
     private static void syncDebugMarkers(ArrayList<GameObject> markers, ArrayList<Vector3> positions) {
         while (markers.size() < positions.size()) {
-            GameObject marker = new GameObject(new Transform(new Vector3(), new Vector3(1,1,1), 0));
-            marker.sprite = new Sprite(DEBUG_MARKER_IMAGE, marker, 1, 0);
+            GameObject marker = new GameObject(new Transform(new Vector3(), new Vector3(0.4,0.4,0.4), 0));
+            marker.sprite = new Sprite(DEBUG_MARKER_IMAGE, marker, 9999, 0);
             Main.addToUpdateListeners(marker);
             markers.add(marker);
         }

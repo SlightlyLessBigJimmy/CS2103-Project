@@ -4,7 +4,7 @@ import frontend.Sprite;
 
 public class OilSpill extends GameObject implements TriggerListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.7), this, false, true);
+    public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.7, 6), this, false, true);
 
     public OilSpill(){
         this.sprite = new Sprite("images/OilSpill.png", this, 10, 0);

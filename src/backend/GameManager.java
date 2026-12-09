@@ -35,5 +35,7 @@ public class GameManager implements GlobalUpdate {
         //move the player to the starting position
         player.transform.position = worldGenManager.mapSegments.get(worldGenManager.numOfSegments/2).transform.position.copy();
         car.transform.position = player.transform.position.add(new Vector3(0, 20, 0));
+
+        new CollisionPhysicsManager();
     }
 }
