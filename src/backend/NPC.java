@@ -9,10 +9,12 @@ public class NPC extends Car implements GlobalUpdate{
     //Rectangle detection = new Rectangle((int)(this.transform.position.x), (int)(this.transform.position.y), (int)(this.transform.size.x), -10);
     private Line2D detection = new Line2D.Double(this.transform.position.x + this.transform.size.x/2, this.transform.position.y, this.transform.position.x + this.transform.size.x/2, this.transform.position.y - 10);
     public ArrayList<Car> allCars;
+    private final double maxSpeed;
 
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
         this.sprite = new Sprite("images/JerseySlideSprites_Red.png", this, 0, 0);
+        maxSpeed = 50;
     }
 
 
@@ -21,10 +23,10 @@ public class NPC extends Car implements GlobalUpdate{
 
     public void update() {
         int accelerationInput;
-        //  if(!detectObstacles())
+         if(this.rigidBody.linearVelocity.magnitude() <= maxSpeed)
             accelerationInput = 1; //TODO: Add Detection once rayCasting gets added, right now they just move forward
-      //  else
-         //   accelerationInput = 0;
+        else
+            accelerationInput = 0;
         updateInputs(accelerationInput, steeringInput);
         super.update();
     }
