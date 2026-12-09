@@ -22,7 +22,7 @@ public class Hitbox extends Component{
     private boolean isTrigger = false;
 
     //used to test vertices
-    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     private static final String DEBUG_MARKER_IMAGE = "images/bush.png";
     private static final int EDGE_MARKERS_PER_EDGE = 9;
@@ -206,7 +206,7 @@ public class Hitbox extends Component{
         double base = firstPoint.line(intersectionPointsWorldSpace.get(1)).magnitude();
 
         Vector3 currentVertex = insideVertsRelative.stream().max(Comparator.comparingDouble(
-                vert -> vert.x * secondPoint.y - vert.y * secondPoint.x / (2.0 * base)
+                vert -> Math.abs(vert.x * secondPoint.y - vert.y * secondPoint.x) / (2.0 * base)
         )).orElseThrow(); //will probably never throw, just to make java happy.
 
         currentVertex = currentVertex.add(firstPoint);
@@ -228,6 +228,7 @@ public class Hitbox extends Component{
     }
 
     private void translate(Vector3 translation) {
+        if(translation.magnitude() > 1) System.out.println(translation);
         this.parentObject.transform.position = this.parentObject.transform.position.add(translation);
     }
 
@@ -268,8 +269,8 @@ public class Hitbox extends Component{
             int intersections = 0;
             for(int i = 0; i < otherVerts.size(); i++) {
                 intersections += rayIntersect(point, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
-                if(intersections % 2 == 1) insidePoints.add(point);
             }
+            if(intersections % 2 == 1) insidePoints.add(point);
         }
         return insidePoints;
     }
@@ -415,7 +416,8 @@ public class Hitbox extends Component{
     }
 
     /**
-     * Checks for any hitboxes that intersect in a specific direction.
+     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
+     * third parameter (default: true)
      * @param point the starting point of the ray
      * @param direction the direction to check for hitboxes.
      * @return if a ray did intersect something in its path.
@@ -423,6 +425,27 @@ public class Hitbox extends Component{
     public static boolean rayCast(Vector3 point, Vector3 direction) {
         direction = direction.normalized().multiply(Integer.MAX_VALUE);
         for(Hitbox hitbox : hitboxes) {
+            ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
+            ArrayList<Vector3> edges = edges(verts);
+            for(int i = 0; i < verts.size(); i++) {
+                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
+     * third parameter (default: true)
+     * @param point the starting point of the ray
+     * @param direction the direction to check for hitboxes.
+     * @return if a ray did intersect something in its path.
+     */
+    public static boolean rayCast(Vector3 point, Vector3 direction, boolean useTriggers) {
+        direction = direction.normalized().multiply(Integer.MAX_VALUE);
+        for(Hitbox hitbox : hitboxes) {
+            if((!useTriggers) && (hitbox.isTrigger)) continue;
             ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
             ArrayList<Vector3> edges = edges(verts);
             for(int i = 0; i < verts.size(); i++) {
@@ -502,6 +525,10 @@ public class Hitbox extends Component{
         //Look the component up directly instead of using exceptions for control flow (exceptions are slow to create).
         Component rigidBody = this.parentObject.findComponent(ComponentReference.RIGIDBODY);
         return rigidBody != null ? (RigidBody) rigidBody : new RigidBody();
+    }
+
+    public GameObject getParentObject(){
+        return this.parentObject;
     }
 
     public void setMovable(boolean movable) {

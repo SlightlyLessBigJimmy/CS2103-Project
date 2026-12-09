@@ -8,10 +8,10 @@ public class RigidBody extends Component {
     protected double linearDrag = 0;
     protected double angularDrag = 3;
 
-    protected double bounciness = 0.5; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
+    protected double bounciness = 0.2; //bounciness for collisions, should be between 0 and 1 unless you want weirdness
 
     private double inverseMass = 1;
-    private double inverseInertia = 1;
+    private double inverseInertia = 1f/35f;
 
     private Vector3 forceAccumulator = new Vector3();
     private double torqueAccumulator = 0;
@@ -31,8 +31,10 @@ public class RigidBody extends Component {
      */
     public RigidBody(){
         this.gameObject = new GameObject();
-        this.setMass(Double.POSITIVE_INFINITY);
-        this.setInertia(Double.POSITIVE_INFINITY);
+        this.linearVelocity = new Vector3();
+        this.angularVelocity = 0;
+        this.setMass(1);
+        this.setInertia(1);
         this.bounciness = 1;
     }
 
@@ -161,11 +163,11 @@ public class RigidBody extends Component {
         angularVelocity += impulse * inverseInertia;
     }
 
-    public void addLocationalImpulse(Vector3 impulse, Vector3 location) {
-        //calculate the linear impulse
+    public void addLocationalImpulse(Vector3 impulse, Vector3 location, Vector3 _normal) {
+        //All impulse gets added to linear because that's how physics works
         addImpulse(impulse);
-        Vector3 normal = gameObject.transform.position.line(location);
-        addAngularImpulse(normal.x * impulse.y - normal.y * impulse.x);
+        //Torque cross product
+        addAngularImpulse(location.x * impulse.y - location.y * impulse.x);
     }
 
     /**
@@ -174,5 +176,13 @@ public class RigidBody extends Component {
      */
     public void setAngle(double orientation) {
         rotationTarget = ((orientation % 360) + 360) % 360;
+    }
+
+    public double getMagnitude(){
+        return linearVelocity.magnitude();
+    }
+
+    public Vector3 getCenter(){
+        return this.gameObject.transform.position;
     }
 }

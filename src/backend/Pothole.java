@@ -2,19 +2,33 @@ package backend;
 
 import frontend.Sprite;
 
-public class Pothole extends GameObject implements CollisionListener {
+import java.awt.image.renderable.RenderedImageFactory;
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(), this, false, true);
+public class Pothole extends GameObject implements TriggerListener {
 
+    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.7), this, false, true);
+    boolean debounce = false;
     public Pothole(){
-        this.sprite = new Sprite("images/pothole.png", this, 10, 0);
-        this.transform.size = new Vector3(10,10,1);
-        Hitbox.addCollisionListener(this);
+        this.sprite = new Sprite("images/JerseySlideSprites_Pothole.png", this, 10, 0);
+        double scale = Methods.random.nextDouble(5,9);
+        this.transform.size = new Vector3(scale,scale,1);
+        Hitbox.addTriggerListener(this);
     }
 
     @Override
-    public void collided(CollisionEvent e){
-        //System.out.println("collided");
+    public void triggered(TriggerEvent e){
+        GameObject parent = e.source.getParentObject();
+        GameObject other = e.other.getParentObject();
+        if (parent == this) {
+            if (other instanceof Car) {
+                RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
+                otherRb.addAngularImpulse(Methods.random.nextDouble(-5, 5) * otherRb.linearVelocity.magnitude());
+                if (!debounce){
+                    ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * 1);
+                    debounce = true;
+                }
+            }
+        }
     }
 
 }
