@@ -8,11 +8,15 @@ public class PausedMenu extends Screen{
     private final JButton _continue;
     private final JButton exit;
 
+    /**
+     * an instance of the paused menu, containing a button to return to the game and a button to exit to the
+     * main menu. Only one paused menu should ever be created.
+     * @param frame the custom JFrame that serves as the game's window.
+     */
     public PausedMenu(Renderer frame) {
         frame.add(this);
         setSize(frame.getSize());
         setLayout(null);
-        //setVisible(false);
         setIgnoreRepaint(false);
         setDoubleBuffered(true);
 
@@ -43,6 +47,9 @@ public class PausedMenu extends Screen{
         buttons.add(exit);
     }
 
+    /**
+     * Makes this menu and its components visible
+     */
     @Override
     public void display() {
         setVisible(true);
@@ -52,6 +59,9 @@ public class PausedMenu extends Screen{
         }
     }
 
+    /**
+     * Hides this menu
+     */
     @Override
     public void dismiss() {
         for (JButton b : buttons) {
@@ -60,6 +70,13 @@ public class PausedMenu extends Screen{
         }
     }
 
+    /**
+     * displays the next animation frame for this menu
+     * (currently empty because this menu doesn't have any animation)
+     * @param renderableSprites a list of all the sprites to be rendered this frame
+     * @param camera a vector that represents the relates the positions of the sprites to their
+     * positions on the screen
+     */
     @Override
     public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
         //does nothing for now. would be nice if there was an animation.

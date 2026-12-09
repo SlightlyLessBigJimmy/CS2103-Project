@@ -9,6 +9,7 @@ public class Camera extends GameObject{
     private final double maxZoom = 0.7;
     private final double minZoom = 0.3;
     private final double maxSpeedForZoom = 150;
+    private final double maxOffsetX = 10;
     private final double baseOffsetY = 10;
     private final double maxLeadDistance = 40;
 
@@ -34,6 +35,7 @@ public class Camera extends GameObject{
         double lead = normalizedSpeed * maxLeadDistance;
 
         this.transform.position.y = target.transform.position.y + baseOffsetY + lead;
+        this.transform.position.x = Math.clamp(CustomMath.lerp(0, target.transform.position.x, 0.1), -maxOffsetX, maxOffsetX);
         this.transform.position.z = zoom;
     }
 }
