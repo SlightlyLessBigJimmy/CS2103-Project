@@ -1,20 +1,32 @@
 package backend;
-
 import Main.Main;
 import frontend.Sprite;
-import java.awt.Rectangle;
-import java.util.ArrayList;
-import java.awt.geom.Line2D;
-import java.util.Objects;
 
 public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
+    private final static boolean hardMode = Math.random()<0.1;
     private final double despawnDistance;
 
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
+        String carImage = switch ((int) (Math.random() * 6)) {
+            case 0 -> "images/JerseySlideSprites_Blue.png";
+            case 1 -> "images/JerseySlideSprites_Cyan.png";
+            case 2 -> "images/JerseySlideSprites_Green.png";
+            case 3 -> "images/JerseySlideSprites_White.png";
+            case 4 -> "images/JerseySlideSprites_Yellow.png";
+            default -> "images/JerseySlideSprites_Red.png";
+        };
+        this.sprite = new Sprite(carImage, this, 15, 0);
+        if((int)(Math.random()*5)==4) {
+            maxSpeed = 10000; //Reckless Driver
+        }
+        else
+            maxSpeed = (Math.random()*30)+30;
+        if((int)(Math.random()*500)==499||hardMode){
+            this.transform.orientation = 180; //funny
+        }
         this.sprite = new Sprite("images/JerseySlideSprites_Red.png", this, 0, 0);
-        maxSpeed = (Math.random()*30)+30;
         despawnDistance = 500;
     }
 

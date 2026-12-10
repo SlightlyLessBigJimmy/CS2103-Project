@@ -7,8 +7,8 @@ import frontend.Sprite;
  */
 public class BananaPeel extends GameObject implements TriggerListener {
 
-    private double spinMultiplier = 100;
-    private double linearMultiplier = 100;
+    private double spinMultiplier = 10000;
+    private double linearMultiplier = 1000;
     public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.2, 3), this, false, true);
 
     /**

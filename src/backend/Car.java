@@ -17,7 +17,7 @@ public class Car extends GameObject{
     protected int accelerationInput;
     protected int steeringInput;
 
-    protected double health;
+    public double health;
     protected double damageResistance = 0.1;
 
     private double temporaryDriftFactor;

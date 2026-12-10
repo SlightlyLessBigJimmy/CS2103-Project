@@ -1,11 +1,15 @@
 package frontend;
 
+import Main.Main;
 import backend.Transform;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 
@@ -17,6 +21,12 @@ public class GameScreen extends Screen {
     private BufferedImage backBuffer;
     //apparently it's best practice to have a dedicated object for synchronization purposes
     private final Object swapLock = new Object();
+
+    private JProgressBar healthBar;
+    private BufferedImage speedDial;
+    private BufferedImage finger;
+    private int fingerX,fingerY;
+    private double fingerAngle; // radians
 
     public GameScreen(JFrame frame) {
         frame.add(this);
@@ -30,6 +40,7 @@ public class GameScreen extends Screen {
         frontBuffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_4BYTE_ABGR);
 
         basePxPerGameUnit = (double) this.getHeight() / GAME_UNITS_TALL;
+        initUserInterface();
     }
 
     @Override
@@ -46,6 +57,7 @@ public class GameScreen extends Screen {
         synchronized (swapLock) {
             if (frontBuffer != null) {
                 g.drawImage(frontBuffer, 0,0,null);
+                updateUserInterface();
             }
         }
 
@@ -67,6 +79,7 @@ public class GameScreen extends Screen {
             //JFrame buffers start at the window's top-left corner (under the title bar) - shift into the content area
             g.translate(in.left, in.top);
             drawFrame(g, renderableSprites, camera, viewW, viewH, basePxPerGameUnit, clearColor);
+            drawUserInterface(g);
             g.dispose();
 
             synchronized (swapLock) {
@@ -76,6 +89,7 @@ public class GameScreen extends Screen {
             }
 
             repaint();
+
         } catch (RuntimeException e) {
             System.out.println("Rendering error!!!" + e.getMessage());
         }
@@ -95,6 +109,7 @@ public class GameScreen extends Screen {
 
         //lowest zIndex drawn first (background), highest last (on top)
         sprites.sort(Comparator.comparingInt(Sprite::getZindex));
+
 
         AffineTransform base = g.getTransform();
         for (Sprite sprite : sprites) {
@@ -138,5 +153,57 @@ public class GameScreen extends Screen {
     public static double projectY(Transform camera, Transform obj, int viewH, double pxPerGameUnit){
         double camY = (camera == null) ? 0 : camera.position.y;
         return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
+    }
+
+    private void initUserInterface(){
+        healthBar = new JProgressBar(SwingConstants.HORIZONTAL,0,100);
+        healthBar.setValue(healthBar.getMaximum());
+        healthBar.setString("Health: " + healthBar.getValue());
+        healthBar.setBounds(10,10,100,20);
+        healthBar.setStringPainted(true);
+        healthBar.setFont(new Font(Font.SANS_SERIF,Font.BOLD,12));
+        healthBar.setBackground(new Color(255, 251, 118));
+        add(healthBar);
+
+        try{
+            speedDial = ImageIO.read(new File( "images/SpeedDial.png"));
+            finger = ImageIO.read(new File("images/Finger.png"));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
+
+    }
+
+    private void updateUserInterface(){
+
+        //update finger math
+        fingerX = getWidth()-speedDial.getWidth()-10  + (speedDial.getWidth()/2)  + 60;
+        fingerY = getHeight()-speedDial.getHeight()-10  + (speedDial.getHeight()/2) + 60;
+        double speed = Main.gameManager.player.rigidBody.getMagnitude();
+        //we will find the ratio 0-1 and that is where our finger will point
+        double ratio = speed/100;
+        ratio = Math.clamp(ratio,0,1);
+        fingerAngle = Math.toRadians(-80 + 110 * ratio+15);
+        //                    -negative start degress + end degrees * ratio(how far in speed) + any offset
+
+        //updateHealth
+        healthBar.setValue((int)Main.gameManager.player.health);
+
+
+    }
+    private void drawUserInterface(Graphics2D g){
+        healthBar.setVisible(true);
+        healthBar.setString("Health: " + healthBar.getValue() );
+        g.setColor(new Color(255, 251, 118,50));
+        g.fillOval(getWidth()-speedDial.getWidth()-10,getHeight()-speedDial.getHeight()-20,speedDial.getWidth()*2,speedDial.getHeight()*2);
+        g.drawImage(speedDial,null,(getWidth()-speedDial.getWidth()),getHeight()-speedDial.getHeight()-10);
+
+        g.translate(fingerX,fingerY);
+        g.rotate(fingerAngle);
+        g.scale(0.2,0.2);
+        g.drawImage(finger,-400,-420,null);
+
     }
 }

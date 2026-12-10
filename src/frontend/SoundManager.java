@@ -158,6 +158,18 @@ public class SoundManager implements InputListener {
         return voice;
     }
 
+    public Sound play(SoundEffect effect, float volume, float pitch) {
+        Sound template = effectTemplates.get(effect);
+        if (template == null || volume <= 0) return null;
+
+        Sound voice = new Sound(template);
+        voice.setImmediateVolume(baseVolume(effect) * volume);
+        voice.setImmediatePitch(pitch);
+        voice.play();
+        pendingEffects.add(voice);//picked up next update() so this is safe to call from any thread
+        return voice;
+    }
+
     //plays a sound effect that happened somewhere in the world, the further from the player the quieter
     //i.e another car honking or a bush being run over by an NPC
     public void playAt(SoundEffect effect, Vector3 worldPosition) {
@@ -281,7 +293,7 @@ public class SoundManager implements InputListener {
         if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
-        double maxSpeed = 250;//pre-calculated
+        double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         double inGear = 0;
@@ -310,7 +322,7 @@ public class SoundManager implements InputListener {
         if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
-        double maxSpeed = 250;//pre-calculated
+        double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         float volume = 0;

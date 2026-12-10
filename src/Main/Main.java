@@ -6,7 +6,7 @@ import frontend.Renderer;
 
 import javax.swing.*;
 import javax.swing.event.EventListenerList;
-import java.lang.reflect.Array;
+import java.awt.*;
 import java.util.ArrayList;
 
 public class Main {
@@ -40,22 +40,30 @@ public class Main {
         }
     }
 
+    public static void startGame() {
+        updateListeners = new EventListenerList();
+        gameManager = Methods.instantiate(new GameManager());
+        camera = Methods.instantiate(new Camera(gameManager.player));
+        inputManager = new InputManager();
+        soundManager = new SoundManager(gameManager.player);
+        inputManager.addListener(renderer);// has to stay here
+        inputManager.addListener(soundManager);// handles the horn key
+        renderer.addKeyListener(inputManager);
+    }
+
     public static void main() {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
 
         gameManager = Methods.instantiate(new GameManager());
         camera = Methods.instantiate(new Camera(gameManager.player));
-        inputManager = new InputManager();
-        soundManager = new SoundManager(gameManager.player);
 
+        startGame();
 
         //TODO for the the following few lines do what each in-line comment asks
-        renderer.addKeyListener(inputManager); //do this at init of each screen
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
-        inputManager.addListener(renderer);// has to stay here
-        inputManager.addListener(soundManager);// handles the horn key
+
 
         ArrayList<Sprite> sprites = new ArrayList<>();
 

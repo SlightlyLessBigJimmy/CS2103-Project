@@ -52,7 +52,6 @@ public class WorldGenManager implements GlobalUpdate {
         newSegment.init(this);
         newSegment.createNPCS();
         allCars.addAll(newSegment.npcs);
-        newSegment.setAllCars(allCars);
         if (forward) {
             mapSegments.addLast(newSegment);
             if (mapSegments.size() > numOfSegments) {
@@ -169,7 +168,7 @@ public class WorldGenManager implements GlobalUpdate {
 
         public void init(WorldGenManager manager){
             this.manager = manager;
-            generateRandomProps(0,Methods.random.nextInt(0,7),Methods.random.nextInt(1,3));
+            //generateRandomProps(0,Methods.random.nextInt(0,7),Methods.random.nextInt(-3,2));
 
         }
 
@@ -218,13 +217,6 @@ public class WorldGenManager implements GlobalUpdate {
             }
             props.clear(); //drop references to the destroyed props
             this.destroy();
-        }
-
-        public void setAllCars(ArrayList<Car> allCars) {
-            this.allCars = allCars;
-            for (NPC npc : npcs) {
-                npc.allCars = allCars;
-            }
         }
     }
 

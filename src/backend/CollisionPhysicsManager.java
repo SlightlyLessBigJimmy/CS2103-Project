@@ -1,5 +1,9 @@
 package backend;
 
+import Main.Main;
+import frontend.Sound;
+import frontend.SoundManager;
+
 /**
  * A singleton class which handles the collision physics of two colliding non-trigger type hitboxes.
  */
@@ -13,7 +17,6 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
     public CollisionPhysicsManager() {
         if(active == null) {
             Hitbox.addCollisionListener(this);
-            System.out.println("I exist now!");
             active = this;
         }
     }
@@ -27,6 +30,17 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
         RigidBody sourceRB = e.source.getRigidBody();
         RigidBody otherRB = e.other.getRigidBody();
         double cor = Math.max(sourceRB.getBounciness(), otherRB.getBounciness());
+
+
+//        if(e.source.getParentObject() instanceof Player player){
+//            player.dealDamage(25);
+//            Main.soundManager.play(SoundManager.SoundEffect.CRASH,0.2f);
+//        }
+//
+//        if(e.other.getParentObject() instanceof Player player){
+//            player.dealDamage(25);
+//            Main.soundManager.play(SoundManager.SoundEffect.CRASH,0.2f);
+//        }
 
         Vector3 normal = e.collisionNormal.normalized();
 
@@ -47,6 +61,7 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
 
         sourceRB.addLocationalImpulse(impulse, e.sourceHitPosition, normal);
         otherRB.addLocationalImpulse(impulse.multiply(-1), e.otherHitPosition, normal);
+
     }
 
     /**
