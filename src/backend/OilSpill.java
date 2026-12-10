@@ -8,7 +8,8 @@ import frontend.Sprite;
 public class OilSpill extends GameObject implements TriggerListener {
 
     public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.7, 6), this, false, true);
-    boolean debounce;
+    boolean debounce = false;
+    double debounceTimer = 0;
 
     public OilSpill(){
         this.sprite = new Sprite("images/OilSpill.png", this, 10, 0);
@@ -21,6 +22,16 @@ public class OilSpill extends GameObject implements TriggerListener {
     }
 
     @Override
+    public void update(){
+        if (debounceTimer > 0){
+            debounceTimer -= Timing.deltaTime();
+        }
+        else{
+            debounce = false;
+        }
+    }
+
+    @Override
     public void triggered(TriggerEvent e){
         GameObject parent = e.source.getParentObject();
         GameObject other = e.other.getParentObject();
@@ -28,13 +39,17 @@ public class OilSpill extends GameObject implements TriggerListener {
 
         if (parent == this) {
             if (other instanceof Car) {
+
                 ((Car) other).setTemporaryDriftFactor(9, 4);
 
-                if(!debounce){
-                    debounce= true;
-                    Main.soundManager.play(SoundManager.SoundEffect.SQUISH);
-                    debounce= false;
+                if (other instanceof Player){
+                    if(!debounce){
+                        debounce = true;
+                        debounceTimer = 2;
+                        Main.soundManager.play(SoundManager.SoundEffect.SQUISH);
+                    }
                 }
+
             }
         }
     }

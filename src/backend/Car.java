@@ -1,6 +1,7 @@
 package backend;
 import Main.Main;
 import frontend.AnimatedSprite;
+import frontend.SoundManager;
 
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
@@ -65,7 +66,7 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
-        System.out.println(health);
+        //System.out.println("Health: " + health);
         applyEngineForce();
         applySteering();
         applyEnvironment();
@@ -166,7 +167,12 @@ public class Car extends GameObject{
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            System.out.println("kaboom!!!");
+
+                Main.soundManager.play(SoundManager.SoundEffect.CRASH, (float) (Math.random() * 0.5));
+
+            if(this instanceof Player){
+                ((Player) this).isAlive = false;
+            }
         }
     }
 
