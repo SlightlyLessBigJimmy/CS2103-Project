@@ -161,7 +161,7 @@ public class Car extends GameObject{
             //sets new animatedSprite to create an explosion
             try{
                 GameObject host =  new GameObject(new Transform(this.transform));
-                host.sprite= new AnimatedSprite("images/explosion.gif", host,this.sprite.getZindex()+1,0.0);
+                host.sprite= new AnimatedSprite("images/explosion.gif", host,this.sprite.getZindex()+1,0.0,true);
                 host.transform.size = new Vector3(5,5,0);
                 Main.addToUpdateListeners(host);
             } catch (Exception e) {
@@ -191,6 +191,10 @@ public class Car extends GameObject{
      */
     public void crash(){
         dealDamage(rigidBody.linearVelocity.magnitude() * damageResistance);
+    }
+
+    public double getHealth(){
+        return health;
     }
 
     /**

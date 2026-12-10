@@ -293,7 +293,7 @@ public class SoundManager implements InputListener {
         if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
-        double maxSpeed = 250;//pre-calculated
+        double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         double inGear = 0;
@@ -322,7 +322,7 @@ public class SoundManager implements InputListener {
         if (engine == null) return;
 
         double speed = player.rigidBody.getMagnitude();
-        double maxSpeed = 250;//pre-calculated
+        double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
         float volume = 0;

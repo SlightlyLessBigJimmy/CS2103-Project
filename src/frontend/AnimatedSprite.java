@@ -24,7 +24,8 @@ public class AnimatedSprite extends Sprite{
     private int frameDuration = 3; // how long each frame stays on the game frame for before getting next one
     private int zIndex = 3; //higher draws on top
     private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
-
+    private boolean loops = false;
+    private boolean finished = false;
 
 
     /**
@@ -50,7 +51,28 @@ public class AnimatedSprite extends Sprite{
         this.frameDuration = frameDuration;
         loadFramesFromGif(imgFileName);
     }
+    public AnimatedSprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset, boolean loops) throws IOException {
+        super(imgFileName,parentObj,zIndex,rotationOffset);
+        this.parentObj = parentObj;
+        this.zIndex = zIndex;
+        this.rotationOffset = rotationOffset;
+        this.loops = loops;
+        loadFramesFromGif(imgFileName);
+    }
 
+    public AnimatedSprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset, int frameDuration, boolean loops) throws IOException {
+        super(imgFileName,parentObj,zIndex,rotationOffset);
+        this.parentObj = parentObj;
+        this.zIndex = zIndex;
+        this.rotationOffset = rotationOffset;
+        this.frameDuration = frameDuration;
+        this.loops = loops;
+        loadFramesFromGif(imgFileName);
+    }
+
+    public void destroy(){
+        Main.Main.removeFromUpdateListeners(this.parentObj);
+    }
 
     private void loadFramesFromGif(String filePath){
         try{
@@ -95,13 +117,16 @@ public class AnimatedSprite extends Sprite{
         if(framesSince % frameDuration == 0){
             currFrame++;
         }
-            if (currFrame < maxFrames){
-                return spriteFrames[currFrame];
-            }else{
-                Main.Main.removeFromUpdateListeners(this.parentObj);
-                return null;
+            if (currFrame >= maxFrames){
+                if(loops){
+                    currFrame = 0;
+                    framesSince = 0;
+                }else {
+                    destroy();
+                    return null;
+                }
             }
-
+        return spriteFrames[currFrame];
     }
 
 
