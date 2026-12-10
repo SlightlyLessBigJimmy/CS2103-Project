@@ -8,9 +8,9 @@ public class Pothole extends GameObject implements TriggerListener {
     boolean debounce = false;
     double debounceTimer = 0;
 
-    private double spinMultiplier = 15;
-    private double linearMultiplier = 0;
-    private double damageMultiplier = 0.5;
+    private final double spinMultiplier = 0;
+    private final double linearMultiplier = 100;
+    private final double damageMultiplier = 0.5;
 
     public Pothole(){
         this.sprite = new Sprite("images/JerseySlideSprites_Pothole.png", this, 10, 0);

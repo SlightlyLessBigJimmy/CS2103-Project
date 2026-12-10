@@ -64,7 +64,6 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
-        System.out.println(health);
         applyEngineForce();
         applySteering();
         applyEnvironment();

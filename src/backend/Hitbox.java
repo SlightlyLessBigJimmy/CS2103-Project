@@ -6,6 +6,7 @@ import frontend.*;
 import javax.swing.event.EventListenerList;
 import javax.swing.table.TableRowSorter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 
@@ -22,7 +23,7 @@ public class Hitbox extends Component{
     private boolean isTrigger = false;
 
     //used to test vertices
-    private static final boolean displayVertices = true; //Less expensive but still kinda expensive
+    private static final boolean displayVertices = false; //Less expensive but still kinda expensive
     private static final boolean displayEdges = false; //REALLY EXPENSIVE BECAUSE IT JUST DRAWS A LOT OF PNGS, DON'T USE IF IT CAN BE AVOIDED
     private static final String DEBUG_MARKER_IMAGE = "images/HitboxVertex.png";
     private static final int EDGE_MARKERS_PER_EDGE = 9;
@@ -414,99 +415,48 @@ public class Hitbox extends Component{
         double t = (slopes2.x * (point2.y - point1.y) - slopes2.y * (point2.x - point1.x)) / (slopes2.x * slopes1.y - slopes1.x * slopes2.y);
         return new Vector3(point1.x + slopes1.x * t, point1.y + slopes1.y * t, 0);
     }
-
     /**
-     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
-     * third parameter (default: true)
-     * @param point the starting point of the ray
+     * Checks for any hitboxes that intersect in a specific direction at a specific distance.
+     * @param origin the starting point of the ray
      * @param direction the direction to check for hitboxes.
-     * @return if a ray did intersect something in its path.
+     * @param maxDistance the maximum distance for the raycast to check.
+     * @param blacklist a list of hitboxes and/or objects that should be ignored by the raycast.
+     * @return a RaycastResult storing information about the cast.
      */
-    public static boolean rayCast(Vector3 point, Vector3 direction) {
-        direction = direction.normalized().multiply(Integer.MAX_VALUE);
+    public static RaycastResult rayCast(Vector3 origin, Vector3 direction, double maxDistance, ArrayList<Object> blacklist){
+        direction = direction.normalized().multiply(maxDistance);
+        ArrayList<Hitbox> hits = new ArrayList<>();
         for(Hitbox hitbox : hitboxes) {
+            if(blacklist.contains(hitbox) || blacklist.contains(hitbox.parentObject.getClass())){
+                continue;
+            }
+
             ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
             ArrayList<Vector3> edges = edges(verts);
+
             for(int i = 0; i < verts.size(); i++) {
-                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
+                if(rayIntersect(origin, direction, verts.get(i), edges.get(i))){
+                    hits.add(hitbox);
+                }
             }
         }
 
-        return false;
-    }
-
-    /**
-     * Checks for any hitboxes that intersect in a specific direction. Also checks for triggers as an optional
-     * third parameter (default: true)
-     * @param point the starting point of the ray
-     * @param direction the direction to check for hitboxes.
-     * @return if a ray did intersect something in its path.
-     */
-    public static boolean rayCast(Vector3 point, Vector3 direction, boolean useTriggers) {
-        direction = direction.normalized().multiply(Integer.MAX_VALUE);
-        for(Hitbox hitbox : hitboxes) {
-            if((!useTriggers) && (hitbox.isTrigger)) continue;
-            ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-            ArrayList<Vector3> edges = edges(verts);
-            for(int i = 0; i < verts.size(); i++) {
-                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
+        double closestDist = Integer.MAX_VALUE;
+        Hitbox closestHit = null;
+        for (Hitbox hit : hits){
+            double distance = hit.getParentObject().transform.position.distance(origin);
+            if(distance < closestDist){
+                closestHit = hit;
+                closestDist = distance;
             }
         }
 
-        return false;
-    }
-
-    /**
-     * Checks for any hitboxes that intersect in a specific direction.
-     * @param point the starting point of the ray
-     * @param direction the direction to check for hitboxes.
-     * @param distance the length of the ray
-     * @return if a ray did intersect something in its path.
-     */
-    public static boolean rayCast(Vector3 point, Vector3 direction, double distance) {
-        direction = direction.normalized().multiply(distance);
-        for(Hitbox hitbox : hitboxes) {
-            ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-            ArrayList<Vector3> edges = edges(verts);
-            for(int i = 0; i < verts.size(); i++) {
-                if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
-            }
+        if (closestHit != null){
+            RaycastResult result = new RaycastResult();
+            result.hit = closestHit;
+            return result;
         }
-
-        return false;
-    }
-
-    /**
-     * Ray casts to search for one specific hitbox.
-     * @param point the starting point of the ray
-     * @param direction the direction to check for the hitbox.
-     * @param hitbox the hitbox to search for.
-     * @return if a ray did intersect the area.
-     */
-    public static boolean rayCastOneHitbox(Vector3 point, Vector3 direction, Hitbox hitbox) {
-        direction = direction.normalized().multiply(Integer.MAX_VALUE);
-        ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-        ArrayList<Vector3> edges = edges(verts);
-        for(int i = 0; i < verts.size(); i++) {
-            if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
-        }
-        return false;
-    }
-
-    /**
-     * Ray casts to search for one specific hitbox in a random direction.
-     * @param point the starting point of the ray
-     * @param hitbox the hitbox to search for.
-     * @return if a ray did intersect the area.
-     */
-    public static boolean rayCastOneHitbox(Vector3 point, Hitbox hitbox) {
-        Vector3 direction = new Vector3(.120398, .12940, 0).multiply(Integer.MAX_VALUE);
-        ArrayList<Vector3> verts = verticesWorldSpace(hitbox);
-        ArrayList<Vector3> edges = edges(verts);
-        for(int i = 0; i < verts.size(); i++) {
-            if(rayIntersect(point, direction, verts.get(i), edges.get(i))) return true;
-        }
-        return false;
+        return null;
     }
 
 

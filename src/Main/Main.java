@@ -32,8 +32,6 @@ public class Main {
         updateListeners.remove(GlobalUpdate.class, listener);
     }
 
-
-
     private static void idle() {
         try {
             Thread.sleep(10);
