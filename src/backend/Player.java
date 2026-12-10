@@ -1,6 +1,7 @@
 package backend;
 
 public class Player extends Car {
+    public boolean isAlive = true;
     private boolean wPressed = false;
     private boolean sPressed = false;
     private boolean dPressed = false;
@@ -21,25 +22,27 @@ public class Player extends Car {
 
     @Override
     public void update() {
-        int steeringInput;
-        int accelerationInput;
-        if(wPressed){
-            accelerationInput = 1;
+        if(isAlive){
+            int steeringInput;
+            int accelerationInput;
+            if(wPressed){
+                accelerationInput = 1;
+            }
+            else if(sPressed)
+                accelerationInput = -1;
+            else{
+                accelerationInput = 0;
+            }
+            if(aPressed)
+                steeringInput = -1;
+            else if(dPressed)
+                steeringInput = 1;
+            else{
+                steeringInput = 0;
+            }
+            updateInputs(accelerationInput, steeringInput);
+            super.update();
         }
-        else if(sPressed)
-            accelerationInput = -1;
-        else{
-            accelerationInput = 0;
-        }
-        if(aPressed)
-            steeringInput = -1;
-        else if(dPressed)
-            steeringInput = 1;
-        else{
-            steeringInput = 0;
-        }
-        updateInputs(accelerationInput, steeringInput);
-        super.update();
     }
 
     public Boolean isAccelerating(){

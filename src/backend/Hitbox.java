@@ -228,7 +228,7 @@ public class Hitbox extends Component{
     }
 
     private void translate(Vector3 translation) {
-        if(translation.magnitude() > 1) System.out.println(translation);
+       // if(translation.magnitude() > 1) System.out.println(translation);
         this.parentObject.transform.position = this.parentObject.transform.position.add(translation);
     }
 
