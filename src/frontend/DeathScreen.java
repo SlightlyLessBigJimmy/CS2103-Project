@@ -102,7 +102,6 @@ public class DeathScreen extends Screen {
         setLayout(null);
         setIgnoreRepaint(true);
         setDoubleBuffered(true);
-
         retry = new JButton("Play Again?");
         retry.setVisible(false);
         retry.setEnabled(false);

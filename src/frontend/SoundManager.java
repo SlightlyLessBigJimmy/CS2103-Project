@@ -95,6 +95,7 @@ public class SoundManager implements InputListener {
     }
 
     private void loadSounds() {
+        Sound bgMusic = new Sound("sounds/JerseySlideMusic.wav", true);
         for (String file : ENGINE_FILES) {
             Sound candidate = new Sound(file, true, ENGINE_TRIM);
             if (candidate.isLoaded()) {
@@ -109,7 +110,8 @@ public class SoundManager implements InputListener {
         } else {
             System.err.println("SoundManager: no engine sound could be loaded");
         }
-
+        addSound(bgMusic);
+        bgMusic.play();
         loadEffect(SoundEffect.CRASH, CRASH_FILE);
         loadEffect(SoundEffect.SQUISH, SQUISH_FILE);
         loadEffect(SoundEffect.HONK, HONK_FILE);

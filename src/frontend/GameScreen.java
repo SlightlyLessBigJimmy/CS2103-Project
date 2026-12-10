@@ -180,7 +180,7 @@ public class GameScreen extends Screen {
 
         //update finger math
         fingerX = getWidth()-speedDial.getWidth()-10  + (speedDial.getWidth()/2)  + 60;
-        fingerY = getHeight()-speedDial.getHeight()-10  + (speedDial.getHeight()/2) + 60;
+        fingerY = getHeight()-speedDial.getHeight()-10  + (speedDial.getHeight()/2) + 30;
         double speed = Main.gameManager.player.rigidBody.getMagnitude();
         //we will find the ratio 0-1 and that is where our finger will point
         double ratio = speed/100;
@@ -197,8 +197,8 @@ public class GameScreen extends Screen {
         healthBar.setVisible(true);
         healthBar.setString("Health: " + healthBar.getValue() );
         g.setColor(new Color(255, 251, 118,50));
-        g.fillOval(getWidth()-speedDial.getWidth()-10,getHeight()-speedDial.getHeight()-20,speedDial.getWidth()*2,speedDial.getHeight()*2);
-        g.drawImage(speedDial,null,(getWidth()-speedDial.getWidth()),getHeight()-speedDial.getHeight()-10);
+        g.fillOval(getWidth()-speedDial.getWidth()-20,getHeight()-speedDial.getHeight()-40,speedDial.getWidth()*2,speedDial.getHeight()*2);
+        g.drawImage(speedDial,null,(getWidth()-speedDial.getWidth()-15),getHeight()-speedDial.getHeight()-30);
 
         g.translate(fingerX,fingerY);
         g.rotate(fingerAngle);
