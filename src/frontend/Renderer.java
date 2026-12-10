@@ -17,7 +17,6 @@ public class Renderer extends JFrame implements InputListener{
     private SettingsMenu settingsMenu;
     private GameScreen gameScreen;
     private PausedMenu pausedMenu;
-    private DeathScreen deathScreen;
     private Screen currScreen;
 
     public enum GameState {
@@ -68,7 +67,6 @@ public class Renderer extends JFrame implements InputListener{
         settingsMenu = new SettingsMenu(this);
         pausedMenu = new PausedMenu(this);
         gameScreen = new GameScreen(this);
-        deathScreen = new DeathScreen(this);
         currScreen = mainMenu;
         setGameState(GameState.MAINMENU);
     }
