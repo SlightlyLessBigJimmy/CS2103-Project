@@ -11,6 +11,7 @@ public class Movement extends JFrame implements KeyListener {
     //TODO: Get it working with the main window, Get it working with the front end, and implement momentum and having it actually move an object, along with making sure diagonal movement works once physics are put in
     public Movement(){
        //pretty sure this stuff here is what the front end has to do, then the key pressed is our job
+        //I don't know if this is being used at all, it was really more proof of concept while waiting on the front end, so probably should just get rid of this when we're finished
         setTitle("MovementTestingWindow");
         setSize(400, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

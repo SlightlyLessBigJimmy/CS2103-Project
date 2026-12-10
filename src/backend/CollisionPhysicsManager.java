@@ -14,22 +14,12 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
     /**
      * Creates a singleton collision physics manager, if there isn't one already, to calculate and apply collision physics.
      */
-    private CollisionPhysicsManager() {
+    public CollisionPhysicsManager() {
         if(active == null) {
             Hitbox.addCollisionListener(this);
             System.out.println("I exist now!");
             active = this;
         }
-    }
-
-    /**
-     * Start is called once on initialization of the game.
-     *
-     * Creates the manager, if there isn't one already somehow.
-     */
-    @Override
-    public void start(){
-        new CollisionPhysicsManager();
     }
 
     /**

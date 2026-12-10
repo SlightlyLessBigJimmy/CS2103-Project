@@ -6,8 +6,7 @@ import frontend.Renderer;
 
 import javax.swing.*;
 import javax.swing.event.EventListenerList;
-import java.io.IOException;
-import java.lang.reflect.Array;
+import java.awt.*;
 import java.util.ArrayList;
 
 public class Main {
@@ -61,8 +60,6 @@ public class Main {
         inputManager.addListener(soundManager);// handles the horn key
 
         ArrayList<Sprite> sprites = new ArrayList<>();
-        GameObject explosionHost = new GameObject();
-
 
         while(true) {
             if (!fixedTime) Timing.updateTime();
@@ -72,6 +69,7 @@ public class Main {
                 inputManager.runActions();
 
                 sprites = new ArrayList<>();
+
                 soundManager.update();
 
                 for (GlobalUpdate listener : listeners) {

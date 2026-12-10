@@ -50,5 +50,22 @@ public class Methods {//this name is really stupid but idk what to call this
         ));
     }
 
+    public static ArrayList<Vector3> polygonHitbox(double scale, int vertices){
+        if (vertices < 3) {
+            throw new IllegalArgumentException("must have at least 3 vertices");
+        }
+
+        ArrayList<Vector3> result = new ArrayList<>(vertices);
+        double radius = 0.5 * scale;
+        double step = 2 * Math.PI / vertices;
+        double offset = Math.PI / 4;
+
+        for (int i = 0; i < vertices; i++) {
+            double angle = offset + i * step;
+            result.add(new Vector3(radius * Math.cos(angle), radius * Math.sin(angle), 0));
+        }
+        return result;
+    }
+
     public static final Random random = new Random();
 }
