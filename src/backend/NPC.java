@@ -26,7 +26,6 @@ public class NPC extends Car implements GlobalUpdate{
 
         if(Methods.random.nextInt(0,100) == 50 || hardMode){
             System.out.println("HARD MODE");
-            hardMode = true;
             transform.orientation = 180;
         }
     }
