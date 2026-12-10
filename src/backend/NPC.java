@@ -14,32 +14,21 @@ public class NPC extends Car implements GlobalUpdate{
 
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
-        String carImage;
-        switch((int)(Math.random()*6)){
-            case 0:
-                carImage = "images/JerseySlideSprites_Blue.png";
-                break;
-            case 1:
-                carImage = "images/JerseySlideSprites_Cyan.png";
-                break;
-            case 2:
-                carImage = "images/JerseySlideSprites_Green.png";
-                break;
-            case 3:
-                carImage = "images/JerseySlideSprites_Red.png";
-                break;
-            case 4:
-                carImage = "images/JerseySlideSprites_White.png";
-                break;
-            case 5:
-                carImage = "images/JerseySlideSprites_Yellow.png";
-                break;
-            default:
-                carImage = "images/JerseySlideSprites_Red.png";
-                break;
-        }
+        String carImage = switch ((int) (Math.random() * 6)) {
+            case 0 -> "images/JerseySlideSprites_Blue.png";
+            case 1 -> "images/JerseySlideSprites_Cyan.png";
+            case 2 -> "images/JerseySlideSprites_Green.png";
+            case 3 -> "images/JerseySlideSprites_White.png";
+            case 4 -> "images/JerseySlideSprites_Yellow.png";
+            default -> "images/JerseySlideSprites_Red.png";
+        };
         this.sprite = new Sprite(carImage, this, 15, 0);
-        maxSpeed = (Math.random()*30)+30;
+        if((int)(Math.random()*5)==4) {
+            maxSpeed = 10000; //Reckless Driver
+            this.setAccelerationFactor(17500);
+        }
+        else
+            maxSpeed = (Math.random()*30)+30;
         if((int)(Math.random()*500)==499||hardMode){
             this.transform.orientation = 180; //funny
         }

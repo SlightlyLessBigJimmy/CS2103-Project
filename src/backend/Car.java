@@ -7,7 +7,7 @@ import frontend.SoundManager;
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
  */
 public class Car extends GameObject{
-    private final double accelerationFactor;
+    private double accelerationFactor;
     private final double driftFactor;
     private final double maxDragResistance;
     private final double baseAngularDragResistance;
@@ -162,7 +162,7 @@ public class Car extends GameObject{
             try{
                 GameObject host =  new GameObject(new Transform(this.transform));
                 host.sprite= new AnimatedSprite("images/explosion.gif", host,this.sprite.getZindex()+1,0.0);
-                host.transform.size = new Vector3(5,5,0);
+                host.transform.size = new Vector3(15,15,0);
                 Main.addToUpdateListeners(host);
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -204,4 +204,7 @@ public class Car extends GameObject{
         temporaryDriftTimer = duration;
     }
 
+    public void setAccelerationFactor(double accelerationFactor) {
+        this.accelerationFactor = accelerationFactor;
+    }
 }
