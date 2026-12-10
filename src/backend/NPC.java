@@ -23,10 +23,8 @@ public class NPC extends Car implements GlobalUpdate{
         this.sprite = new Sprite(carImage, this, 15, 0);
         despawnDistance = 500;
 
-
-        if(Methods.random.nextInt(0,100) == 50 || hardMode){
+        if(Methods.random.nextInt(0,100) == 50){
             System.out.println("HARD MODE");
-            hardMode = true;
             transform.orientation = 180;
         }
     }
