@@ -1,5 +1,6 @@
 package backend;
 import Main.Main;
+import frontend.SoundManager;
 
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
@@ -171,23 +172,6 @@ public class Car extends GameObject implements CollisionListener{
     }
 
     /**
-     * deals damage to the car based on its velocity and of the velocity of the object it hit.
-     * @param other the rigidbody of the object that it crashed into
-     */
-    public void crash(RigidBody other){
-        Vector3 relativeVelocity = this.rigidBody.linearVelocity.subtract(other.linearVelocity);
-        dealDamage(relativeVelocity.magnitude() * crashDamageMultiplier);
-    }
-
-    /**
-     * deals damage to the car based on its velocity.
-     * this one is for when you hit an object with no rigidbody, so it obviously won't be moving
-     */
-    public void crash(){
-        dealDamage(rigidBody.linearVelocity.magnitude() * crashDamageMultiplier);
-    }
-
-    /**
      * Sets a game-unit factor to allow cars to drift for a certain duration.
      *
      * @param factor The strength of the drifting.
@@ -200,14 +184,18 @@ public class Car extends GameObject implements CollisionListener{
 
     @Override
     public void collided(CollisionEvent e){
-        GameObject parent = e.source.getParentObject();
-        if (parent == this){
+        GameObject hitObject = e.source.getParentObject();
+        if (hitObject == this){
             if(!crashDebounce){
                 crashTimer = 4;
-                ((Car) parent).crash(e.other.getRigidBody());
+                Vector3 relativeVelocity = e.source.getRigidBody().linearVelocity.subtract(e.other.getRigidBody().linearVelocity);
+                ((Car) hitObject).dealDamage(relativeVelocity.magnitude() * crashDamageMultiplier);
                 crashDebounce = true;
             }
-
+            if (hitObject instanceof Player){
+                System.out.println("crash sound");
+                Main.soundManager.play(SoundManager.SoundEffect.CRASH);
+            }
         }
     }
 

@@ -2,13 +2,15 @@ package backend;
 import Main.Main;
 import frontend.Sprite;
 
+import java.util.Random;
+
 public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
-    private final static boolean hardMode = Math.random()<0.1;
     private final double despawnDistance;
-
+    private boolean hardMode = false;
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
+        maxSpeed = (Math.random()*30)+30;
 
         String carImage = switch (Methods.random.nextInt(0,6)) {
             case 0 -> "images/JerseySlideSprites_Blue.png";
@@ -18,14 +20,15 @@ public class NPC extends Car implements GlobalUpdate{
             case 4 -> "images/JerseySlideSprites_Yellow.png";
             default -> "images/JerseySlideSprites_Red.png";
         };
-
         this.sprite = new Sprite(carImage, this, 15, 0);
-        maxSpeed = (Math.random()*30)+30;
-        if((int)(Math.random()*500)==499||hardMode){
-            this.transform.orientation = 180; //funny
-        }
-        this.sprite = new Sprite("images/JerseySlideSprites_Red.png", this, 0, 0);
         despawnDistance = 500;
+
+
+        if(Methods.random.nextInt(0,100) == 50 || hardMode){
+            System.out.println("HARD MODE");
+            hardMode = true;
+            transform.orientation = 180;
+        }
     }
 
     /**
@@ -59,13 +62,15 @@ public class NPC extends Car implements GlobalUpdate{
 
         double offset = lane - transform.position.x;
 
-        double targetHeading = Math.max(-30, Math.min(30, offset * 3));
-
+        double targetHeading = Math.max(-15, Math.min(15, -offset * 3));
+        if(hardMode){
+            targetHeading = 180 - targetHeading;
+        }
         double error = ((targetHeading - transform.orientation) % 360 + 540) % 360 - 180;
 
         if (error > 3) {
             steeringInput = -1;
-        } else if (error < -3) {
+        } else if (error < -10) {
             steeringInput = 1;
         } else {
             steeringInput = 0;
