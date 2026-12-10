@@ -1,6 +1,9 @@
 package backend;
 import Main.Main;
+import frontend.Renderer;
 import frontend.SoundManager;
+
+import java.awt.*;
 
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
@@ -14,6 +17,7 @@ public class Car extends GameObject implements CollisionListener{
     private final double slowingMultiplier;
     private final double turnFactor;
     private final double brakingFactor;
+    private final double maxDistanceFromRoad;
 
     protected int accelerationInput;
     protected int steeringInput;
@@ -42,12 +46,14 @@ public class Car extends GameObject implements CollisionListener{
         slowingThreshold = 30;
         slowingMultiplier = 1;
         brakingFactor = 3;
+        maxDistanceFromRoad = 50;
 
         accelerationInput = 0;
         steeringInput = 0;
 
         temporaryDriftFactor = 1;
         temporaryDriftTimer = 0;
+
         health = 100;
         this.rigidBody.setMass(500);
         hitbox.addCollisionListener(this);
@@ -158,6 +164,10 @@ public class Car extends GameObject implements CollisionListener{
                 crashDebounce = false;
             }
         }
+
+        if(transform.position.x > roadBounds[1] + maxDistanceFromRoad || transform.position.x < roadBounds[0] - maxDistanceFromRoad && health > 0){
+            dealDamage(1000);
+        }
     }
 
     /**
@@ -167,8 +177,12 @@ public class Car extends GameObject implements CollisionListener{
     public void dealDamage(double amount){
         health -= amount;
         if (health <= 0){
-            System.out.println("blow up the car and change it to the broken sprite");
+            if (this instanceof Player){
+                System.out.println("game over");
+                Main.renderer.setGameState(Renderer.GameState.GAMEOVER);
+            }
         }
+
     }
 
     /**
@@ -193,7 +207,6 @@ public class Car extends GameObject implements CollisionListener{
                 crashDebounce = true;
             }
             if (hitObject instanceof Player){
-                System.out.println("crash sound");
                 Main.soundManager.play(SoundManager.SoundEffect.CRASH);
             }
         }

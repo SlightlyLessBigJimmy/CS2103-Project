@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 public class Main {
 
-    private static Renderer renderer;
+    public static Renderer renderer;
     private static EventListenerList updateListeners = new EventListenerList();
 
     private static boolean fixedTime = false;
