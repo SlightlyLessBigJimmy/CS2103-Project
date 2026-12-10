@@ -1,5 +1,7 @@
 package backend;
 
+import Main.Main;
+import frontend.SoundManager;
 import frontend.Sprite;
 
 /**
@@ -7,8 +9,7 @@ import frontend.Sprite;
  */
 public class BananaPeel extends GameObject implements TriggerListener {
 
-    private double spinMultiplier = 10000;
-    private double linearMultiplier = 1000;
+    private double spinMultiplier = 100;
     public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.2, 3), this, false, true);
 
     /**
@@ -35,13 +36,18 @@ public class BananaPeel extends GameObject implements TriggerListener {
         if (parent == this && this.active) {
             if (other instanceof Car) {
                 RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
+                double otherSpeed = otherRb.linearVelocity.magnitude();
+
                 int direction = 1;
                 if (Methods.random.nextBoolean()){
                     direction = -1;
                 }
-                otherRb.addAngularImpulse(direction * spinMultiplier * otherRb.linearVelocity.magnitude());
-                otherRb.addImpulse(new Vector3(Methods.random.nextDouble(-linearMultiplier, linearMultiplier),Methods.random.nextDouble(-linearMultiplier, linearMultiplier),0));
+                otherRb.addAngularImpulse(direction * spinMultiplier * otherSpeed);
+
                 this.active = false;
+                if (other instanceof Player){
+                    Main.soundManager.play(SoundManager.SoundEffect.SQUISH);
+                }
             }
         }
     }

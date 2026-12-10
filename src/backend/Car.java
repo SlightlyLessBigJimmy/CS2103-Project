@@ -4,7 +4,7 @@ import Main.Main;
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
  */
-public class Car extends GameObject{
+public class Car extends GameObject implements CollisionListener{
     private final double accelerationFactor;
     private final double driftFactor;
     private final double maxDragResistance;
@@ -18,7 +18,7 @@ public class Car extends GameObject{
     protected int steeringInput;
 
     public double health;
-    protected double damageResistance = 0.1;
+    protected double crashDamageMultiplier = 1;
 
     private double temporaryDriftFactor;
     private double temporaryDriftTimer;
@@ -27,6 +27,8 @@ public class Car extends GameObject{
 
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.9), this);
 
+    private boolean crashDebounce = false;
+    private double crashTimer = 0;
     /**
      * Creates a new car with default stats.
      */
@@ -47,6 +49,7 @@ public class Car extends GameObject{
         temporaryDriftTimer = 0;
         health = 100;
         this.rigidBody.setMass(500);
+        hitbox.addCollisionListener(this);
     }
 
     /**
@@ -64,8 +67,10 @@ public class Car extends GameObject{
      */
     @Override
     public void update(){
-        applyEngineForce();
-        applySteering();
+        if (health >= 0){//No driving when dead
+            applyEngineForce();
+            applySteering();
+        }
         applyEnvironment();
     }
 
@@ -145,6 +150,13 @@ public class Car extends GameObject{
         else{
             temporaryDriftFactor = 1;
         }
+
+        if (crashDebounce) {
+            crashTimer -= Timing.deltaTime();
+            if (crashTimer <= 0) {
+                crashDebounce = false;
+            }
+        }
     }
 
     /**
@@ -154,8 +166,7 @@ public class Car extends GameObject{
     public void dealDamage(double amount){
         health -= amount;
         if (health <= 0){
-            //TODO: make the car explode and end the game when the player does
-            System.out.println("kaboom!!!");
+            System.out.println("blow up the car and change it to the broken sprite");
         }
     }
 
@@ -165,7 +176,7 @@ public class Car extends GameObject{
      */
     public void crash(RigidBody other){
         Vector3 relativeVelocity = this.rigidBody.linearVelocity.subtract(other.linearVelocity);
-        dealDamage(relativeVelocity.magnitude() * damageResistance);
+        dealDamage(relativeVelocity.magnitude() * crashDamageMultiplier);
     }
 
     /**
@@ -173,7 +184,7 @@ public class Car extends GameObject{
      * this one is for when you hit an object with no rigidbody, so it obviously won't be moving
      */
     public void crash(){
-        dealDamage(rigidBody.linearVelocity.magnitude() * damageResistance);
+        dealDamage(rigidBody.linearVelocity.magnitude() * crashDamageMultiplier);
     }
 
     /**
@@ -185,6 +196,19 @@ public class Car extends GameObject{
     public void setTemporaryDriftFactor(double factor, double duration){
         temporaryDriftFactor = factor;
         temporaryDriftTimer = duration;
+    }
+
+    @Override
+    public void collided(CollisionEvent e){
+        GameObject parent = e.source.getParentObject();
+        if (parent == this){
+            if(!crashDebounce){
+                crashTimer = 4;
+                ((Car) parent).crash(e.other.getRigidBody());
+                crashDebounce = true;
+            }
+
+        }
     }
 
 }

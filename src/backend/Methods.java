@@ -67,5 +67,10 @@ public class Methods {//this name is really stupid but idk what to call this
         return result;
     }
 
+    public static Vector3 randomDirection() {
+        double angle = Math.random() * 2 * Math.PI;
+        return new Vector3(Math.cos(angle), Math.sin(angle), 0);
+    }
+
     public static final Random random = new Random();
 }

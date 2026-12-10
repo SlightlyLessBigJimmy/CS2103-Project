@@ -11,7 +11,7 @@ public class Pothole extends GameObject implements TriggerListener {
     double debounceTimer = 0;
 
     private final double spinMultiplier = 0;
-    private final double linearMultiplier = 10000;
+    private final double linearMultiplier = 150;
     private final double damageMultiplier = 0.05;
 
     public Pothole(){
@@ -40,7 +40,7 @@ public class Pothole extends GameObject implements TriggerListener {
             if (other instanceof Car) {
                 if (!debounce){
                     RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
-                    double otherMagnitude = otherRb.linearVelocity.magnitude();
+                    double otherSpeed = otherRb.linearVelocity.magnitude();
                     int direction = 1;
 
                     if(other instanceof  Player){
@@ -52,16 +52,11 @@ public class Pothole extends GameObject implements TriggerListener {
                     if (Methods.random.nextBoolean()){
                         direction = -1;
                     }
-                    otherRb.addAngularImpulse(direction * spinMultiplier * otherMagnitude);
+                    otherRb.addAngularImpulse(direction * spinMultiplier * otherSpeed);
 
-
-                    //ADDIN IMPUSE TO OTHER RB SEEMS TO STOPP THE REST OF THE PROGRAM VERY ODD
-                    otherRb.addImpulse(new Vector3(Methods.random.nextDouble(-linearMultiplier, linearMultiplier) * otherMagnitude, Methods.random.nextDouble(-linearMultiplier, linearMultiplier) * otherMagnitude,0));
+                    otherRb.addImpulse(Methods.randomDirection().multiply(otherSpeed).multiply(linearMultiplier));
 
                     ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * damageMultiplier);
-
-
-
 
                 }
             }
