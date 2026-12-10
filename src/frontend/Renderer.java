@@ -17,13 +17,15 @@ public class Renderer extends JFrame implements InputListener{
     private SettingsMenu settingsMenu;
     private GameScreen gameScreen;
     private PausedMenu pausedMenu;
+    private DeathScreen deathScreen;
     private Screen currScreen;
 
     public enum GameState {
         PLAYING,
         MAINMENU,
         PAUSED,
-        SETTINGS
+        SETTINGS,
+        GAMEOVER
     }
 
     public GameState getGameState() {
@@ -53,6 +55,10 @@ public class Renderer extends JFrame implements InputListener{
                 currScreen = settingsMenu;
                 settingsMenu.display();
             }
+            case GAMEOVER -> {
+                currScreen = deathScreen;
+                deathScreen.display();
+            }
         }
         gameState = newVal;
     }
@@ -62,6 +68,7 @@ public class Renderer extends JFrame implements InputListener{
         settingsMenu = new SettingsMenu(this);
         pausedMenu = new PausedMenu(this);
         gameScreen = new GameScreen(this);
+        deathScreen = new DeathScreen(this);
         currScreen = mainMenu;
         setGameState(GameState.MAINMENU);
     }
@@ -107,9 +114,14 @@ public class Renderer extends JFrame implements InputListener{
                     if (pressed) {
                         setGameState(GameState.PAUSED);
                     }
-
             }
-            default -> {}//we dont care about this input
+            case "die" -> {
+                //for testing purposes
+                if (pressed) {
+                    setGameState(GameState.GAMEOVER);
+                }
+                 }
+            default -> {}//we don't care about this input
         }
     }
 }
