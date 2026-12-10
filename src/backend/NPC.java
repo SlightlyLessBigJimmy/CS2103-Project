@@ -14,8 +14,21 @@ public class NPC extends Car implements GlobalUpdate{
 
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
-        this.sprite = new Sprite("images/JerseySlideSprites_Red.png", this, 15, 0);
-        maxSpeed = (Math.random()*30)+30;
+        String carImage = switch ((int) (Math.random() * 6)) {
+            case 0 -> "images/JerseySlideSprites_Blue.png";
+            case 1 -> "images/JerseySlideSprites_Cyan.png";
+            case 2 -> "images/JerseySlideSprites_Green.png";
+            case 3 -> "images/JerseySlideSprites_White.png";
+            case 4 -> "images/JerseySlideSprites_Yellow.png";
+            default -> "images/JerseySlideSprites_Red.png";
+        };
+        this.sprite = new Sprite(carImage, this, 15, 0);
+        if((int)(Math.random()*5)==4) {
+            maxSpeed = 10000; //Reckless Driver
+            this.setAccelerationFactor(17500);
+        }
+        else
+            maxSpeed = (Math.random()*30)+30;
         if((int)(Math.random()*500)==499||hardMode){
             this.transform.orientation = 180; //funny
         }

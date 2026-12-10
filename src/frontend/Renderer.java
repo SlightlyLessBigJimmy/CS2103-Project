@@ -32,7 +32,6 @@ public class Renderer extends JFrame implements InputListener{
     }
 
     public void setGameState(GameState newVal) {
-        gameState = newVal;
         switch(newVal) {
             case MAINMENU -> {
                 currScreen.dismiss();
@@ -40,6 +39,7 @@ public class Renderer extends JFrame implements InputListener{
                 mainMenu.display();
             }
             case PLAYING -> {
+                if(gameState != GameState.PAUSED) Main.startGame();
                 currScreen.dismiss();
                 currScreen = gameScreen;
                 gameScreen.display();
@@ -53,8 +53,8 @@ public class Renderer extends JFrame implements InputListener{
                 currScreen = settingsMenu;
                 settingsMenu.display();
             }
-
         }
+        gameState = newVal;
     }
 
     private void setUpScreens(){
