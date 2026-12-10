@@ -7,6 +7,7 @@ import backend.Vector3;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -68,13 +69,17 @@ public class Sprite {
         this.sprite = (BufferedImage)loadImage(imgFileName);
     }
 
-    //Every image is decoded from disk once and then shared by every sprite that uses it.
+    //Every image is decoded from disk once and then copied to every sprite that uses it.
     //Before this, each sprite (every road segment, bush, pothole...) decoded its own copy, and setImage() re-read the file every call.
-    //Images are never modified after loading, so sharing them is safe. Failed loads are cached as null so they aren't retried every call.
+    //Images are modified after loading, so sharing them is not safe. Failed loads are cached as null so they aren't retried every call.
     private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
 
     private static synchronized Image loadImage(String imgFileName){
-        if (IMAGE_CACHE.containsKey(imgFileName)) return IMAGE_CACHE.get(imgFileName);
+        if (IMAGE_CACHE.containsKey(imgFileName)) {
+            BufferedImage oldImage = (BufferedImage) IMAGE_CACHE.get(imgFileName);
+            ColorModel cm = oldImage.getColorModel();
+            return new BufferedImage(cm, oldImage.copyData(null), cm.isAlphaPremultiplied(), null);
+        }
 
         Image image = null;
         try{

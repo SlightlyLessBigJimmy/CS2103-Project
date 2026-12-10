@@ -28,6 +28,8 @@ public class GameScreen extends Screen {
     private BufferedImage finger;
     private int fingerX,fingerY;
     private double fingerAngle; // radians
+    private JButton retry;
+    private JButton exit;
 
     public GameScreen(JFrame frame) {
         frame.add(this);
@@ -179,7 +181,25 @@ public class GameScreen extends Screen {
             throw new RuntimeException(e);
         }
 
+        retry = new JButton("Play Again?");
+        retry.setVisible(false);
+        retry.setEnabled(false);
+        retry.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
+        retry.setSize(200, 30);
+        retry.addActionListener(e -> {
+            Main.renderer.setGameState(Renderer.GameState.PLAYING);
+        });
+        add(retry);
 
+        exit = new JButton("Exit to Main");
+        exit.setVisible(false);
+        exit.setEnabled(false);
+        exit.setLocation(getWidth() / 2 - 100, getHeight() / 2 + 40);
+        exit.setSize(200, 30);
+        exit.addActionListener(e -> {
+            Main.renderer.setGameState(Renderer.GameState.MAINMENU);
+        });
+        add(exit);
 
     }
 
@@ -214,5 +234,20 @@ public class GameScreen extends Screen {
         g.scale(0.2,0.2);
         g.drawImage(finger,-400,-420,null);
 
+        if ( !Main.gameManager.player.isAlive) {
+            retry.setVisible(true);
+            retry.setEnabled(true);
+            retry.repaint();
+
+            exit.setEnabled(true);
+            exit.setVisible(true);
+            exit.repaint();
+        } else {
+            retry.setVisible(false);
+            retry.setEnabled(false);
+
+            exit.setEnabled(false);
+            exit.setVisible(false);
+        }
     }
 }
