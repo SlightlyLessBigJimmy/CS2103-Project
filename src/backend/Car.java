@@ -1,5 +1,6 @@
 package backend;
 import Main.Main;
+import frontend.AnimatedSprite;
 
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
@@ -151,6 +152,15 @@ public class Car extends GameObject{
         health -= amount;
         if (health <= 0){
             //TODO: make the car explode and end the game when the player does
+            //sets new animatedSprite to create an explosion
+            try{
+                GameObject host =  new GameObject(new Transform(this.transform));
+                host.sprite= new AnimatedSprite("images/explosion.gif", host,this.sprite.getZindex()+1,0.0);
+                host.transform.size = new Vector3(5,5,0);
+                Main.addToUpdateListeners(host);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
             System.out.println("kaboom!!!");
         }
     }

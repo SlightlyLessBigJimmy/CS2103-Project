@@ -96,6 +96,7 @@ public class GameScreen extends Screen {
         //lowest zIndex drawn first (background), highest last (on top)
         sprites.sort(Comparator.comparingInt(Sprite::getZindex));
 
+
         AffineTransform base = g.getTransform();
         for (Sprite sprite : sprites) {
             drawSprite(g, sprite, camera, viewW, viewH, pxPerGameUnit*camera.position.z);//camera's Z position is the zoom

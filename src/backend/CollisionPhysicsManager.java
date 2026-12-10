@@ -1,5 +1,9 @@
 package backend;
 
+import Main.Main;
+import frontend.Sound;
+import frontend.SoundManager;
+
 /**
  * A singleton class which handles the collision physics of two colliding non-trigger type hitboxes.
  */
@@ -57,6 +61,7 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
 
         sourceRB.addLocationalImpulse(impulse, e.sourceHitPosition, normal);
         otherRB.addLocationalImpulse(impulse.multiply(-1), e.otherHitPosition, normal);
+
     }
 
     /**
