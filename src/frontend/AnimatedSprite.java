@@ -21,7 +21,7 @@ public class AnimatedSprite extends Sprite{
     private int currFrame = 0;
     private int maxFrames;
     private int framesSince=0;
-    private int frameDuration = 3; // how long each frame stays on the game frame for before getting next one
+    private int frameDuration = 3; // how long each frame stays on the game gitframe for before getting next one
     private int zIndex = 3; //higher draws on top
     private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
     private boolean loops = false;

@@ -7,7 +7,7 @@ import java.util.Random;
 public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
     private final double despawnDistance;
-    private boolean hardMode = false;
+    private static boolean hardMode = (int)(Math.random()*10)==9;
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
         maxSpeed = (Math.random()*30)+30;
@@ -25,7 +25,6 @@ public class NPC extends Car implements GlobalUpdate{
 
         if(Methods.random.nextInt(0,100) == 50){
             System.out.println("HARD MODE");
-            hardMode = true;
             transform.orientation = 180;
         }
     }
