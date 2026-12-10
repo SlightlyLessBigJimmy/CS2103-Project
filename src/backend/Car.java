@@ -3,7 +3,10 @@ import Main.Main;
 import frontend.Renderer;
 import frontend.SoundManager;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 
 /**
  * A standard vehicle which handles the frame-by-frame changes in forces and states of both players and NPCs.
@@ -32,6 +35,7 @@ public class Car extends GameObject implements CollisionListener{
 
     public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.9), this);
 
+    private boolean isDead = false;
     private boolean crashDebounce = false;
     private double crashTimer = 0;
     /**
@@ -74,7 +78,7 @@ public class Car extends GameObject implements CollisionListener{
      */
     @Override
     public void update(){
-        if (health >= 0){//No driving when dead
+        if (!isDead){//No driving when dead
             applyEngineForce();
             applySteering();
         }
@@ -176,10 +180,17 @@ public class Car extends GameObject implements CollisionListener{
      */
     public void dealDamage(double amount){
         health -= amount;
-        if (health <= 0){
+        if (health <= 0 && !isDead){
+            isDead = true;
             if (this instanceof Player){
                 System.out.println("game over");
                 Main.renderer.setGameState(Renderer.GameState.GAMEOVER);
+            }
+            try {
+                Graphics2D g = (Graphics2D) this.sprite.getImage().getGraphics();
+                g.drawImage(ImageIO.read(new File("images/JerseySlideSprites_Damage overlay.png")), 0 ,0, null);
+            } catch (IOException e) {
+                //who cares
             }
         }
 
