@@ -28,8 +28,8 @@ public class DeathScreen extends Screen {
         for (JButton b : buttons) {
             b.setEnabled(true);
             b.setVisible(true);
+            b.repaint();
         }
-        repaint();
 
     }
 
@@ -100,10 +100,13 @@ public class DeathScreen extends Screen {
         frame.add(this);
         setSize(frame.getSize());
         setLayout(null);
-
+        setIgnoreRepaint(true);
+        setDoubleBuffered(true);
 
         retry = new JButton("Play Again?");
         retry.setVisible(false);
+        retry.setEnabled(false);
+
         retry.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         retry.setSize(200, 30);
         retry.addActionListener(e -> {
@@ -113,7 +116,8 @@ public class DeathScreen extends Screen {
         add(retry);
 
         exit = new JButton("Exit to Main");
-        retry.setVisible(false);
+        exit.setVisible(false);
+        exit.setEnabled(false);
         exit.setLocation(getWidth() / 2 - 100, getHeight() / 2 + 40);
         exit.setSize(200, 30);
         exit.addActionListener(e -> {
