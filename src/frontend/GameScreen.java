@@ -22,6 +22,7 @@ public class GameScreen extends Screen {
     //apparently it's best practice to have a dedicated object for synchronization purposes
     private final Object swapLock = new Object();
 
+    private JLabel score;
     private JProgressBar healthBar;
     private BufferedImage speedDial;
     private BufferedImage finger;
@@ -165,6 +166,12 @@ public class GameScreen extends Screen {
         healthBar.setBackground(new Color(255, 251, 118));
         add(healthBar);
 
+        score = new JLabel();
+        score.setText("0");
+        score.setBounds(10,40,100,20);
+        score.setFont(new Font(Font.SANS_SERIF,Font.BOLD,12));
+        add(score);
+
         try{
             speedDial = ImageIO.read(new File( "images/SpeedDial.png"));
             finger = ImageIO.read(new File("images/Finger.png"));
@@ -196,6 +203,8 @@ public class GameScreen extends Screen {
     private void drawUserInterface(Graphics2D g){
         healthBar.setVisible(true);
         healthBar.setString("Health: " + healthBar.getValue() );
+        score.setVisible(true);
+        score.setText("Score: " + String.valueOf((int)(Main.gameManager.player.transform.position.y)));
         g.setColor(new Color(255, 251, 118,50));
         g.fillOval(getWidth()-speedDial.getWidth()-20,getHeight()-speedDial.getHeight()-40,speedDial.getWidth()*2,speedDial.getHeight()*2);
         g.drawImage(speedDial,null,(getWidth()-speedDial.getWidth()-15),getHeight()-speedDial.getHeight()-30);

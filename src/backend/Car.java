@@ -1,5 +1,6 @@
 package backend;
 import Main.Main;
+import frontend.AnimatedSprite;
 import frontend.Renderer;
 import frontend.SoundManager;
 
@@ -180,6 +181,16 @@ public class Car extends GameObject implements CollisionListener{
             if (this instanceof Player){
                 System.out.println("game over");
                 Main.renderer.setGameState(Renderer.GameState.GAMEOVER);
+
+                try {
+                    GameObject explosionHost = new GameObject(this.transform);
+                    explosionHost.sprite = new AnimatedSprite("images/explosion.gif",explosionHost, sprite.getZindex()+1,0.0, true );;
+                    Main.addToUpdateListeners(explosionHost);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+
+
             }
         }
 

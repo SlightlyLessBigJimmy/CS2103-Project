@@ -112,6 +112,7 @@ public class SoundManager implements InputListener {
         }
         addSound(bgMusic);
         bgMusic.play();
+
         loadEffect(SoundEffect.CRASH, CRASH_FILE);
         loadEffect(SoundEffect.SQUISH, SQUISH_FILE);
         loadEffect(SoundEffect.HONK, HONK_FILE);
