@@ -69,7 +69,7 @@ public class Sprite {
         this.sprite = (BufferedImage)loadImage(imgFileName);
     }
 
-    //Every image is decoded from disk once and then shared by every sprite that uses it.
+    //Every image is decoded from disk once and then copied to every sprite that uses it.
     //Before this, each sprite (every road segment, bush, pothole...) decoded its own copy, and setImage() re-read the file every call.
     //Images are modified after loading, so sharing them is not safe. Failed loads are cached as null so they aren't retried every call.
     private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
