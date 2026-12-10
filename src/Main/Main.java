@@ -55,11 +55,6 @@ public class Main {
         renderer = new Renderer(900,600);
         renderer.setVisible(true);
 
-        gameManager = Methods.instantiate(new GameManager());
-        camera = Methods.instantiate(new Camera(gameManager.player));
-
-        startGame();
-
         //TODO for the the following few lines do what each in-line comment asks
         renderer.setFocusable(true);//do this at init of each screen
         renderer.requestFocus();//do this in screenManager every time its set
@@ -89,11 +84,15 @@ public class Main {
                     listener.lateUpdate();
                 }
             }
+
             idle();
-            renderer.renderNextFrame(sprites, camera.transform);
-
-                }
-
+            if (camera != null){
+                renderer.renderNextFrame(sprites, camera.transform);
             }
+
+
         }
+
+    }
+}
 
