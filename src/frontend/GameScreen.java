@@ -179,6 +179,16 @@ public class GameScreen extends Screen {
             throw new RuntimeException(e);
         }
 
+        JButton retry = new JButton("Play Again?");
+        retry.setVisible(false);
+        retry.setEnabled(false);
+        retry.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
+        retry.setSize(200, 30);
+        retry.addActionListener(e -> {
+            Main.renderer.setGameState(Renderer.GameState.PLAYING);
+        });
+        add(retry);
+
 
 
     }
