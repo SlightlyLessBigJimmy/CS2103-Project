@@ -59,6 +59,8 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
 
         Vector3 impulse = normal.multiply(impulseMagnitude);
 
+        impulse = impulse.clamp(25000);
+
         sourceRB.addLocationalImpulse(impulse, e.sourceHitPosition, normal);
         otherRB.addLocationalImpulse(impulse.multiply(-1), e.otherHitPosition, normal);
 

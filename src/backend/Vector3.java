@@ -173,6 +173,43 @@ public class Vector3{
         return new Vector3(this.x, this.y, this.z);
     }
 
+    /**
+     * Ensures that the given vector's components are within the parameter vector components' range.
+     * @param minimum the vector with the lowest allowed values for each component
+     * @param maximum the vector with the highest allowed values for each component
+     * @return a vector3 clamped to the minimum and maximum values, with each component acting independently.
+     */
+    public Vector3 clamp(Vector3 minimum, Vector3 maximum) {
+        Vector3 vector = new Vector3();
+        vector.x = this.x < minimum.x ? minimum.x : Math.min(this.x, maximum.x);
+        vector.y = this.y < minimum.y ? minimum.y : Math.min(this.y, maximum.y);
+        vector.z = this.z < minimum.z ? minimum.z : Math.min(this.z, maximum.z);
+        return vector;
+    }
+
+    /**
+     * Ensures that the given vector's components are within the parameter range.
+     * @param minimum  the lowest allowed value for each component
+     * @param maximum the highest allowed value for each component
+     * @return a vector3 clamped to the minimum and maximum values for all components.
+     */
+    public Vector3 clamp(double minimum, double maximum) {
+        Vector3 vector = new Vector3();
+        vector.x = this.x < minimum ? minimum : Math.min(this.x, maximum);
+        vector.y = this.y < minimum ? minimum : Math.min(this.y, maximum);
+        vector.z = this.z < minimum ? minimum : Math.min(this.z, maximum);
+        return vector;
+    }
+
+    /**
+     * Ensures that the given vector's magnitude is not greater than a certain value.
+     * @param magnitude the highest allowed magnitude. May have unexpected behavior for negative magnitudes.
+     * @return a vector3 clamped to the magnitude given.
+     */
+    public Vector3 clamp(double magnitude) {
+        return this.magnitude() < magnitude ? this : this.normalized().multiply(magnitude);
+    }
+
     @Override
     public String toString(){
         return "(" + x + ", " + y + ", " + z + ")";
