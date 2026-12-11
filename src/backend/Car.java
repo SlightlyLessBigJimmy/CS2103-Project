@@ -33,7 +33,7 @@ public class Car extends GameObject implements CollisionListener{
 
     public final RigidBody rigidBody = new RigidBody(this);
 
-    public final Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.9), this);
+    public final Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.9, 4), this);
 
     private boolean isDead = false;
     private boolean crashDebounce = false;

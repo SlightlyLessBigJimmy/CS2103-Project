@@ -8,7 +8,7 @@ import frontend.Sprite;
  */
 public class Bush extends GameObject implements TriggerListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.7), this, false, true);
+    public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.7, 4), this, false, true);
     boolean debounce = false;
 
     /**
