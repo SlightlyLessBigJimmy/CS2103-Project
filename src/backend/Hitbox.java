@@ -5,9 +5,7 @@ import frontend.*;
 
 import javax.swing.event.EventListenerList;
 import javax.swing.table.TableRowSorter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class Hitbox extends Component{
@@ -121,15 +119,13 @@ public class Hitbox extends Component{
         for (TriggerListener listener : listeners) listener.triggered(e);
     }
 
-    public boolean triggerIntersects2D(Hitbox other){
-        if (filterFar(this, other)) return false; //cheap bounding-circle check before the expensive polygon test
-        ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
-        if(!insidePoints(thisVerts, other).isEmpty()) {
+    private boolean triggerIntersects2D(Hitbox other){
+        if(!hasInsidePoints(new VerticesWorldSpaceIterator(this), other)) {
             onTrigger(new TriggerEvent(this, other));
             return true;
         }
         ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
-        if(!insidePoints(otherVerts, this).isEmpty()) {
+        if(!hasInsidePoints(new VerticesWorldSpaceIterator(other), this)) {
             onTrigger(new TriggerEvent(this, other));
             return true;
         }
@@ -146,7 +142,7 @@ public class Hitbox extends Component{
     public boolean intersects2D(Hitbox other) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
         if(this.isTrigger) return triggerIntersects2D(other);
-        if(other.isTrigger) return false;
+        if(other.isTrigger) return false; //If this wasn't a trigger, it shouldn't be the one triggering trigger events, the trigger should be
 
         //Create the vertices and edges of this hitbox
         ArrayList<Vector3> thisVerts = verticesWorldSpace(this);
@@ -171,36 +167,47 @@ public class Hitbox extends Component{
             for(int j = 0; j < otherVerts.size(); j++) {
                 Vector3 vert2 = otherVerts.get(j);
                 Vector3 edge2 = otherEdges.get(j);
-                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert1, edge1, vert2, edge2));} catch (NoIntersectionException _) {}
-                try{intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));} catch (NoIntersectionException _) {}
+                try{
+                    intersectionPointsWorldSpace.add(whereLinesIntersect(vert1, edge1, vert2, edge2));
+                    continue; //If you don't continue here then you'll get duplicate entries sometimes, but sometimes one doesn't return for some reason
+                } catch (NoIntersectionException _) {}
+                try{
+                    intersectionPointsWorldSpace.add(whereLinesIntersect(vert2, edge2, vert1, edge1));
+                } catch (NoIntersectionException _) {}
             }
         }
 
         //No edge crossings found (e.g. touching at a single point). Same outcome as before, without throwing and catching an exception.
         if(intersectionPointsWorldSpace.isEmpty()) return false;
 
-        //filter back to back duplicates of the first from the weird math
-        Vector3 temp = intersectionPointsWorldSpace.getFirst();
-        for(int i = 1; i < intersectionPointsWorldSpace.size(); i++) {
-            if(intersectionPointsWorldSpace.get(i).x == temp.x &&
-                    intersectionPointsWorldSpace.get(i).y == temp.y
-            ) {
-                intersectionPointsWorldSpace.remove(i);
-                i--;
-            }
-        }
-
         //If there's only one intersection, that means it's on a corner or some other edge case. Wait a frame to determine what the edge normal is.
         if(intersectionPointsWorldSpace.size() == 1) return true;
 
-        //If we get more than 2 intersections along any edges, use the first two and the collision should sort itself out over n/2 frames.
-        if(intersectionPointsWorldSpace.size() > 2) intersectionPointsWorldSpace = new ArrayList<>(intersectionPointsWorldSpace.subList(0,2));
+        //Let more intersections sort themselves out over multiple frames
+        intersectionPointsWorldSpace = new ArrayList<>(intersectionPointsWorldSpace.subList(0,2));
 
         //Determine which vertex is deepest inside the other shape by making a triangle. The vector from the point which is normal to the line made by two
         //points of edge intersection has magnitude of depth and the direction to translate out of the shape.
 
         //Precompute the points as if the first were the origin
         final Vector3 firstPoint = intersectionPointsWorldSpace.getFirst();
+
+        Vector3 deepestVertex = deepestVertex(insideVerts, firstPoint, intersectionPointsWorldSpace);
+
+        Vector3 edgeLine = firstPoint.line(intersectionPointsWorldSpace.get(1));
+        Vector3 perpendicular = edgeLine.rotate2D(90).normalized();
+
+        Vector3 nearestPointOnEdge = whereLinesIntersectUnchecked(deepestVertex, perpendicular, firstPoint, firstPoint.line(intersectionPointsWorldSpace.get(1)));
+        Vector3 normal = deepestVertex.line(nearestPointOnEdge);
+
+        this.translate(other, normal);
+
+        doCollision(this, other, deepestVertex, normal);
+
+        return true;
+    }
+
+    private Vector3 deepestVertex(ArrayList<Vector3> insideVerts, Vector3 firstPoint, ArrayList<Vector3> intersectionPointsWorldSpace) {
         ArrayList<Vector3> insideVertsRelative = insideVerts.stream().map(vert -> vert.subtract(firstPoint)).collect(Collectors.toCollection(ArrayList::new));
         Vector3 secondPoint = intersectionPointsWorldSpace.getLast().subtract(intersectionPointsWorldSpace.getFirst());
 
@@ -210,28 +217,18 @@ public class Hitbox extends Component{
                 vert -> Math.abs(vert.x * secondPoint.y - vert.y * secondPoint.x) / (2.0 * base)
         )).orElseThrow(); //will probably never throw, just to make java happy.
 
-        currentVertex = currentVertex.add(firstPoint);
-        Vector3 edgeLine = firstPoint.line(intersectionPointsWorldSpace.get(1));
-        Vector3 perpendicular = edgeLine.rotate2D(90).normalized();
+        return currentVertex.add(firstPoint);
+    }
 
-        Vector3 nearestPointOnEdge = whereLinesIntersectUnchecked(currentVertex, perpendicular, firstPoint, firstPoint.line(intersectionPointsWorldSpace.get(1)));
-        Vector3 normal = currentVertex.line(nearestPointOnEdge);
-
+    private void translate(Hitbox other, Vector3 translation) {
         if(movable){
-            this.translate(normal);
+            this.translate(translation);
         } else if (other.movable) {
-            other.translate(normal.multiply(-1));
+            other.translate(translation.multiply(-1));
         }
-
-        doCollision(this, other, currentVertex, normal);
-
-        return true;
     }
 
-    private void translate(Vector3 translation) {
-       // if(translation.magnitude() > 1) System.out.println(translation);
-        this.parentObject.transform.position = this.parentObject.transform.position.add(translation);
-    }
+    private void translate(Vector3 translation) {this.parentObject.transform.position = this.parentObject.transform.position.add(translation);}
 
     private void doCollision(Hitbox a, Hitbox b, Vector3 point, Vector3 normal) {
         onCollision(
@@ -260,11 +257,17 @@ public class Hitbox extends Component{
         return intersections % 2 == 1;
     }
 
-    private ArrayList<Vector3> insidePoints(ArrayList<Vector3> points, Hitbox other) {
+    /**
+     * Get all the points from a list which lie inside of a hitbox.
+     * @param points the points to check
+     * @param hitbox The hitbox which may contain some of the points
+     * @return a list of the contained points
+     */
+    private ArrayList<Vector3> insidePoints(ArrayList<Vector3> points, Hitbox hitbox) {
         Vector3 ray = new Vector3(.1249, .1238, 0).normalized().multiply(Integer.MAX_VALUE);
         ArrayList<Vector3> insidePoints = new ArrayList<>();
 
-        ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
+        ArrayList<Vector3> otherVerts = verticesWorldSpace(hitbox);
         ArrayList<Vector3> otherEdges = edges(otherVerts);
         for(Vector3 point : points){
             int intersections = 0;
@@ -274,6 +277,29 @@ public class Hitbox extends Component{
             if(intersections % 2 == 1) insidePoints.add(point);
         }
         return insidePoints;
+    }
+
+    /**
+     * Determine if any of the points in the list lie inside a given hitbox. Assuming an early return, is cheaper to use than
+     * insidePoints if the actual points aren't needed.
+     * @param points the points to check
+     * @param hitbox The hitbox which may contain some of the points
+     * @return whether or not hitbox contains any points from the ArrayList.
+     */
+    private static boolean hasInsidePoints(VerticesWorldSpaceIterator points, Hitbox hitbox) {
+        Vector3 ray = new Vector3(.1249, .1238, 0).normalized().multiply(Integer.MAX_VALUE);
+
+        ArrayList<Vector3> otherVerts = verticesWorldSpace(hitbox);
+        ArrayList<Vector3> otherEdges = edges(otherVerts);
+        while(points.hasNext()){
+            Vector3 point = points.next();
+            int intersections = 0;
+            for(int i = 0; i < otherVerts.size(); i++) {
+                intersections += rayIntersect(point, ray, otherVerts.get(i), otherEdges.get(i)) ? 1 : 0;
+            }
+            if(intersections % 2 == 1) return true;
+        }
+        return false;
     }
 
     /**A point on an edge can never be farther from the origin than the farthest vertex.
@@ -523,6 +549,61 @@ public class Hitbox extends Component{
             markers.get(i).transform.position = positions.get(i); //positions are freshly computed vectors, so no aliasing
         }
     }
-//endregion
+
+    //region iterators
+
+    /**
+     * An iterator which allows lazy vertex checks for things that return immediately upon a condition with a vertex.
+     */
+    private static final class VerticesWorldSpaceIterator implements Iterator<Vector3> {
+        private final Hitbox hitbox;
+        private int index;
+
+        private VerticesWorldSpaceIterator(Hitbox hitbox) {
+            this.hitbox = hitbox;
+        }
+
+        @Override
+        public boolean hasNext() {
+            return index < hitbox.vertices.size();
+        }
+
+        @Override
+        public Vector3 next() {
+            if (!hasNext()) throw new NoSuchElementException("No more vertices in this hitbox.");
+            Vector3 vert = hitbox.vertices.get(index++);
+            vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
+            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
+            return vert.add(hitbox.parentObject.transform.position);
+        }
+    }
+    /**
+     * An iterator which allows lazy edge checks for things that return immediately upon a condition with an edge.
+     */
+    private static class EdgeIterator implements Iterator<Vector3> {
+        private final ArrayList<Vector3> vertices;
+        private int index;
+
+        /**
+         * Create an EdgeIterator.
+         *
+         * @param vertices reference to a list of vertices
+         */
+        private EdgeIterator(ArrayList<Vector3> vertices) {
+            this.vertices = vertices;
+        }
+
+        @Override
+        public boolean hasNext() {
+            return index < vertices.size() - 1;
+        }
+
+        @Override
+        public Vector3 next() {
+            if (!hasNext()) throw new NoSuchElementException("No edges left, but tried to call next() in EdgeIterator");
+            return vertices.get(index++).line(vertices.get(index));
+        }
+    }
+    //endregion
 }
 
