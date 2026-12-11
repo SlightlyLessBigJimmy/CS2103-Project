@@ -19,7 +19,7 @@ public class WorldGenManager implements GlobalUpdate {
 
     private Player player;
 
-    private void generateSegment(boolean forward, boolean shouldSpawnProps) {
+    private void generateSegment(boolean forward, boolean shouldSpawnNPCs) {
         RoadSegment newSegment = Methods.instantiate(new RoadSegment());
 
         if (mapSegments.isEmpty()) {//spawn at the origin if there are no other segments
@@ -45,7 +45,7 @@ public class WorldGenManager implements GlobalUpdate {
 
         newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
 
-        newSegment.init(this, shouldSpawnProps);
+        newSegment.init(this, shouldSpawnNPCs);
 
         if (forward) {
             mapSegments.addLast(newSegment);
@@ -90,7 +90,7 @@ public class WorldGenManager implements GlobalUpdate {
         if (numAhead < numBehind) {
             generateSegment(true, true);
         } else if (numBehind < numAhead) {
-            generateSegment(false, false);
+            generateSegment(false, true);
         }
     }
 
