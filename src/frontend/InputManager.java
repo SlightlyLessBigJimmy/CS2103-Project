@@ -17,7 +17,9 @@ public class InputManager extends KeyAdapter{
     //This list of listeners to probe
     private final List<InputListener> listeners = new ArrayList<>();
 
-    //inits all keybinds
+    /**
+     * initializes all keybinds to their default settings
+     */
     public InputManager() {
         bind(KeyEvent.VK_W, "drive");
         bind(KeyEvent.VK_S, "brake");
@@ -29,35 +31,54 @@ public class InputManager extends KeyAdapter{
         bind(KeyEvent.VK_DELETE, "die");
     }
 
-    //This adds binds to the list of bindings
+    /**
+     * links a particular key with a string representing what effect that key should have
+     * @param keyCode an int representing a key on the keyboard
+     * @param action a String representing what the key should do when pressed (e.g. "drive", "honk")
+     */
     public void bind(int keyCode, String action){
-        bindings.put(keyCode,action);//it shouldnt collide but may be good to check
+        bindings.put(keyCode,action);//it shouldn't collide but may be good to check
         //todo consider hash collisions?
     }
 
-    //registers listeners
+    /**
+     * adds an InputListener to listeners so its onAction() method will be called whenever the
+     * player presses a key that has an action associated with it
+     * @param listener the InputListener to be added
+     */
     public void addListener(InputListener listener){
         listeners.add(listener);
     }
 
-    //checks if a button is being held or not
+    /**
+     * checks if a button is being held or not
+     * @param action a String representing an action the player could be taking (e.g. "drive", "honk)
+     * @return boolean whether the action has been pressed and not yet released
+     */
     public boolean isHeld(String action) {
         return heldActions.contains(action);
     }
 
-    //overrieds the keyAdapter class for when keys are pressed
+    /**
+     * adds each KeyPressed Event to the list of events to be processed
+     */
     @Override
     public  void keyPressed(KeyEvent e){
         pendingQueue.add(new Event(e.getKeyCode(),true));
     }
 
-    //tells the queue that it is released
+    /**
+     * adds each KeyReleased Event to the list of events to be processed
+     */
     @Override
     public void keyReleased(KeyEvent e) {
         pendingQueue.add(new Event(e.getKeyCode(), false));
     }
 
-    //we will go through every input given since the last frame and run it
+    /**
+     * processes each key event, keeping track of which actions are held, which are not, and
+     * calling each InputListener's onAction method for every event
+     */
     public void runActions(){
         Event event = pendingQueue.poll();
         while (event != null){

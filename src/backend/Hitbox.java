@@ -120,12 +120,11 @@ public class Hitbox extends Component{
     }
 
     private boolean triggerIntersects2D(Hitbox other){
-        if(!hasInsidePoints(new VerticesWorldSpaceIterator(this), other)) {
+        if(hasInsidePoints(new VerticesWorldSpaceIterator(this), other)) {
             onTrigger(new TriggerEvent(this, other));
             return true;
         }
-        ArrayList<Vector3> otherVerts = verticesWorldSpace(other);
-        if(!hasInsidePoints(new VerticesWorldSpaceIterator(other), this)) {
+        if(hasInsidePoints(new VerticesWorldSpaceIterator(other), this)) {
             onTrigger(new TriggerEvent(this, other));
             return true;
         }
