@@ -1,7 +1,6 @@
 package backend;
 import Main.Main;
 import frontend.AnimatedSprite;
-import frontend.Renderer;
 import frontend.SoundManager;
 
 import javax.imageio.ImageIO;
@@ -39,6 +38,7 @@ public class Car extends GameObject implements CollisionListener{
     private boolean isDead = false;
     private boolean crashDebounce = false;
     private double crashTimer = 0;
+
     /**
      * Creates a new car with default stats.
      */
@@ -163,11 +163,11 @@ public class Car extends GameObject implements CollisionListener{
             temporaryDriftFactor = 1;
         }
 
-        if (crashDebounce) {
+        if (crashTimer > 0){
             crashTimer -= Timing.deltaTime();
-            if (crashTimer <= 0) {
-                crashDebounce = false;
-            }
+        }
+        else {
+            crashDebounce = false;
         }
 
         if(transform.position.x > roadBounds[1] + maxDistanceFromRoad || transform.position.x < roadBounds[0] - maxDistanceFromRoad && health > 0){
@@ -227,6 +227,7 @@ public class Car extends GameObject implements CollisionListener{
                 Vector3 relativeVelocity = e.source.getRigidBody().linearVelocity.subtract(e.other.getRigidBody().linearVelocity);
                 ((Car) hitObject).dealDamage(relativeVelocity.magnitude() * crashDamageMultiplier);
                 crashDebounce = true;
+                crashTimer = 0.5;
             }
             if (hitObject instanceof Player){
                 Main.soundManager.play(SoundManager.SoundEffect.CRASH);

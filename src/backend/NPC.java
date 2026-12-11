@@ -2,12 +2,14 @@ package backend;
 import Main.Main;
 import frontend.Sprite;
 
-import java.util.Random;
-
 public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
     private final double despawnDistance;
     private static boolean hardMode = (int)(Math.random()*10)==9;
+
+    /**
+     * makes a new NPC car on the road that will drive constantly at its assigned maxSpeed and correct itself if driving off the lanes
+     */
     public NPC(){
         this.transform.size = new Vector3(5, 9,1);
         maxSpeed = (Math.random()*30)+30;
@@ -24,7 +26,6 @@ public class NPC extends Car implements GlobalUpdate{
         despawnDistance = 500;
 
         if(Methods.random.nextInt(0,100) == 50){
-            System.out.println("HARD MODE");
             transform.orientation = 180;
         }
     }
