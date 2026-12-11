@@ -50,6 +50,12 @@ public class Methods {//this name is really stupid but idk what to call this
         ));
     }
 
+    /**
+     * makes a list of vertices for a hitbox of any regular polygon
+     * @param scale the size of the hitbox relative to its parent object after giving it these vertices
+     * @param vertices the number of vertices that should be in the polygon
+     * @return a list of all the vertices positions to be used in the Hitbox constructor
+     */
     public static ArrayList<Vector3> polygonHitbox(double scale, int vertices){
         if (vertices < 3) {
             throw new IllegalArgumentException("must have at least 3 vertices");
@@ -67,10 +73,17 @@ public class Methods {//this name is really stupid but idk what to call this
         return result;
     }
 
+    /**
+     * makes a vector with a length of 1 pointing in a random direction
+     * @return the made vector
+     */
     public static Vector3 randomDirection() {
         double angle = Math.random() * 2 * Math.PI;
         return new Vector3(Math.cos(angle), Math.sin(angle), 0);
     }
 
+    /**
+     * a publicly accessible Random class so that we don't need to make more.
+     */
     public static final Random random = new Random();
 }

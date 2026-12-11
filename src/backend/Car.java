@@ -1,7 +1,6 @@
 package backend;
 import Main.Main;
 import frontend.AnimatedSprite;
-import frontend.Renderer;
 import frontend.SoundManager;
 
 import javax.imageio.ImageIO;
@@ -39,6 +38,7 @@ public class Car extends GameObject implements CollisionListener{
     private boolean isDead = false;
     private boolean crashDebounce = false;
     private double crashTimer = 0;
+
     /**
      * Creates a new car with default stats.
      */

@@ -21,14 +21,12 @@ public class InputManager extends KeyAdapter{
      * initializes all keybinds to their default settings
      */
     public InputManager() {
-        bind(KeyEvent.VK_W, "drive");
-        bind(KeyEvent.VK_S, "brake");
-        bind(KeyEvent.VK_A, "left");
-        bind(KeyEvent.VK_D, "right");
+        bind(KeyEvent.VK_W, "w");
+        bind(KeyEvent.VK_S, "s");
+        bind(KeyEvent.VK_A, "a");
+        bind(KeyEvent.VK_D, "d");
         bind(KeyEvent.VK_ESCAPE, "esc");
-        bind(KeyEvent.VK_H, "honk");
-        //for testing purposes
-        bind(KeyEvent.VK_DELETE, "die");
+        bind(KeyEvent.VK_H, "h");
     }
 
     /**
