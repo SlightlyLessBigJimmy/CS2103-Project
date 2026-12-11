@@ -1,10 +1,7 @@
 package backend;
 
 import Main.Main;
-import backend.WorldGenManager;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class NPCTest {
     void setUp(){
@@ -12,7 +9,10 @@ class NPCTest {
     }
     @Test
     void onLeftFindClosestLaneShouldBeLeftmostLane(){
-        Main.gameManager = new GameManager();
-        Main.gameManager.worldGenManager = new WorldGenManager();
+        GameManager gameManager = Methods.instantiate(new GameManager());
+        Player player = Methods.instantiate(new Player());
+        WorldGenManager worldGenManager = Methods.instantiate(new WorldGenManager(player));
+        var npc = Methods.instantiate(new NPC());
+        npc.update();
     }
 }
