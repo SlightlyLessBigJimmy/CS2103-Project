@@ -44,6 +44,29 @@ public class Player extends Car {
             super.update();
         }
     }
+    //exclusively meant for PlayerTest
+    public void testingUpdate(){
+        if(isAlive){
+            int steeringInput;
+            int accelerationInput;
+            if(wPressed){
+                accelerationInput = 1;
+            }
+            else if(sPressed)
+                accelerationInput = -1;
+            else{
+                accelerationInput = 0;
+            }
+            if(aPressed)
+                steeringInput = -1;
+            else if(dPressed)
+                steeringInput = 1;
+            else{
+                steeringInput = 0;
+            }
+            updateInputs(accelerationInput, steeringInput);
+        }
+    }
 
     public Boolean isAccelerating(){
         return wPressed;
