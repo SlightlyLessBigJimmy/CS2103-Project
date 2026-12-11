@@ -4,62 +4,64 @@ import Main.Main;
 import frontend.SoundManager;
 import frontend.Sprite;
 
+/**
+ * A game prop which applies some random forces to vehicles that drive over it with a debounce.
+ */
 public class Pothole extends GameObject implements TriggerListener {
 
-    public Hitbox hitbox = new Hitbox(Methods.squareHitbox(0.5), this, false, true);
-    boolean debounce = false;
-    double debounceTimer = 0;
+    private double impulseMultiplier = 100;
+    public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.2, 3), this, false, true);
+    private boolean debouce = false;
+    private double debounceTimer = 0;
 
-    private final double spinMultiplier = 0;
-    private final double linearMultiplier = 150;
-    private final double damageMultiplier = 0.05;
-
+    /**
+     * Creates a new pothole, which has a random size and orientation,
+     * and adds it to the list of objects to be notified of trigger hits.
+     */
     public Pothole(){
         this.sprite = new Sprite("images/JerseySlideSprites_Pothole.png", this, 10, 0);
-        double scale = Methods.random.nextDouble(5,9);
+        double scale = Methods.random.nextDouble(3,5);
         this.transform.size = new Vector3(scale,scale,1);
+        this.transform.orientation = Methods.random.nextDouble(0,360);
         Hitbox.addTriggerListener(this);
     }
 
-    @Override
+    /**
+     * update is called every frame
+     */
     public void update(){
-
         if (debounceTimer > 0){
             debounceTimer -= Timing.deltaTime();
         }
-        else{
-            debounce = false;
+        else {
+            debouce = false;
         }
     }
 
+    /**
+     * If a car collides with this pothole, modify the car's movement according to its data, and then start the timer before it can do it again.
+     *
+     * @param e collision data
+     */
     @Override
     public void triggered(TriggerEvent e){
+
+        if(debouce) return;
+
         GameObject parent = e.source.getParentObject();
         GameObject other = e.other.getParentObject();
-        if (parent == this) {
-            if (other instanceof Car) {
-                if (!debounce){
-                    RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
-                    double otherSpeed = otherRb.linearVelocity.magnitude();
-                    int direction = 1;
+        if (other instanceof Car && parent == this) {
+            RigidBody otherRb = (RigidBody) other.getComponent(ComponentReference.RIGIDBODY);
+            double otherSpeed = otherRb.linearVelocity.magnitude();
 
-                    if(other instanceof  Player){
-                        Main.soundManager.play(SoundManager.SoundEffect.CRASH,0.2f, (float) ((float)(Math.random() * (1.5 -0.8 + 1)) + 0.8)) ;
-                    }
-                    debounce = true;
-                    debounceTimer = 2;
+            otherRb.addImpulse(Methods.randomDirection().multiply(impulseMultiplier * otherSpeed));
 
-                    if (Methods.random.nextBoolean()){
-                        direction = -1;
-                    }
-                    otherRb.addAngularImpulse(direction * spinMultiplier * otherSpeed);
-
-                    otherRb.addImpulse(Methods.randomDirection().multiply(otherSpeed).multiply(linearMultiplier));
-
-                    ((Car) other).dealDamage(otherRb.linearVelocity.magnitude() * damageMultiplier);
-
-                }
+            if (other instanceof Player){
+                Main.soundManager.play(SoundManager.SoundEffect.CRASH);
             }
+
+            debouce = true;
+            debounceTimer = 4;
         }
     }
 

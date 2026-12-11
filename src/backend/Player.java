@@ -1,26 +1,44 @@
 package backend;
 
-public class Player extends Car {
+import Main.Main;
+import frontend.InputListener;
+import frontend.Renderer;
+import frontend.SoundManager;
+
+public class Player extends Car implements InputListener {
     public boolean isAlive = true;
     private boolean wPressed = false;
     private boolean sPressed = false;
     private boolean dPressed = false;
     private boolean aPressed = false;
 
-    public void accelerate(boolean isPressed){
-        wPressed = isPressed;
-    }
-    public void brake(boolean isPressed){
-        sPressed = isPressed;
-    }
-    public void turningLeft(boolean isPressed){
-        aPressed = isPressed;
-    }
-    public void turningRight(boolean isPressed){
-        dPressed = isPressed;
+    /**
+     * Handles user inputs
+     * @param action a String representing the key the player pressed or released, such as "w" or "s."
+     * @param pressed boolean whether the action was a keyPressed or keyReleased event
+     */
+    @Override
+    public void onAction(String action, boolean pressed){
+        switch (action){
+            case "w" ->{
+                wPressed = pressed;
+            }
+            case "s" ->{
+                sPressed = pressed;
+            }
+            case "a" -> {
+                aPressed = pressed;
+            }
+            case "d" ->{
+                dPressed = pressed;
+            }
+            default -> {}//we don't care about this input
+        }
     }
 
-    @Override
+    /**
+     * update is called once every frame
+     */
     public void update() {
         if(isAlive){
             int steeringInput;
@@ -44,6 +62,7 @@ public class Player extends Car {
             super.update();
         }
     }
+
     //exclusively meant for PlayerTest
     public void testingUpdate(){
         if(isAlive){

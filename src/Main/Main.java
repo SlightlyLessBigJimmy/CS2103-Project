@@ -46,7 +46,7 @@ public class Main {
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
         soundManager = new SoundManager(gameManager.player);
-        inputManager.addListener(renderer);// has to stay here
+        inputManager.addListener(gameManager.player);// has to stay here
         inputManager.addListener(soundManager);// handles the horn key
         renderer.addKeyListener(inputManager);
     }
@@ -86,6 +86,7 @@ public class Main {
             }
 
             idle();
+
             if (camera != null){
                 renderer.renderNextFrame(sprites, camera.transform);
             }

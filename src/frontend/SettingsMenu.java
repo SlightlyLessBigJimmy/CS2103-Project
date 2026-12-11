@@ -4,6 +4,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 
+/**
+ * a custom JPanel that holds the settings menu. Currently, there are no settings.
+ */
 public class SettingsMenu extends Screen {
     private final JButton exit;
     private final ArrayList<JButton> buttons = new ArrayList<>();

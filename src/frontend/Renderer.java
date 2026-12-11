@@ -13,7 +13,7 @@ import javax.swing.*;
  * track of whether the game is playing, paused, or on a menu screen. It also handles player controls
  * for some reason.
  */
-public class Renderer extends JFrame implements InputListener {
+public class Renderer extends JFrame {
     //volatility ensures everything that accesses this value will immediately see when another thread changes it
     private volatile GameState gameState;
     private MainMenu mainMenu;
@@ -107,46 +107,5 @@ public class Renderer extends JFrame implements InputListener {
         currScreen.renderNextFrame(renderableSprites, camera);
     }
 
-    /**
-     * Handles player controls
-     * @param action a String representing the action the corresponds to the key the player pressed
-     *               or released, such as "honk" or "drive."
-     * @param pressed boolean whether the action was a keyPressed or keyReleased event
-     */
-    @Override
-    public void onAction(String action, boolean pressed){//we just detect the move on each screen in the frontend and let the backend know
-        Player player = Main.gameManager.player;
-        SoundManager soundManager = Main.soundManager;
-        if (player == null) return;
-        switch (action){
-            case "drive" ->{
-                player.accelerate(pressed);
-               // soundManager.getSound("engine").setTargetPitch();
-               // soundManager.getSound("engine").setTargetVolume();
-            }
-            case "brake" ->{
-                player.brake(pressed);
-            }
-            case "left" -> {
-                player.turningLeft(pressed);
-            }
-            case "right" ->{
-                player.turningRight(pressed);
-            }
-            case "esc" ->{
-                    //this only happens while the game is playing
-                    if (pressed) {
-                        setGameState(GameState.PAUSED);
-                    }
-            }
-            case "die" -> {
-                //for testing purposes
-                if (pressed) {
-                    //setGameState(GameState.GAMEOVER);
-                    Main.gameManager.player.isAlive = false;
-                }
-                 }
-            default -> {}//we don't care about this input
-        }
-    }
+
 }
