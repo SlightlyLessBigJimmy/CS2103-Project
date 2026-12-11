@@ -221,6 +221,7 @@ public class Car extends GameObject implements CollisionListener{
     @Override
     public void collided(CollisionEvent e){
         GameObject hitObject = e.source.getParentObject();
+        GameObject otherObject = e.other.getParentObject();
         if (hitObject == this){
             if(!crashDebounce){
                 crashTimer = 4;
