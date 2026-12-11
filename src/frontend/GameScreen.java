@@ -131,7 +131,7 @@ public class GameScreen extends Screen {
      * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
      * @param backgroundColor the color of the background
      */
-    static void drawFrame(Graphics2D g, ArrayList<Sprite> sprites, Transform camera,
+    private static void drawFrame(Graphics2D g, ArrayList<Sprite> sprites, Transform camera,
                           int viewW, int viewH, double pxPerGameUnit, Color backgroundColor) {
         //clear the previous frame, otherwise moving/rotating sprites smear
         g.setColor(backgroundColor);
@@ -163,7 +163,7 @@ public class GameScreen extends Screen {
      * @param viewH the height in pixels of the area that's visible to the player
      * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
      */
-    static void drawSprite(Graphics2D g, Sprite sprite, Transform camera, int viewW, int viewH, double pxPerGameUnit) {
+    private static void drawSprite(Graphics2D g, Sprite sprite, Transform camera, int viewW, int viewH, double pxPerGameUnit) {
         Image img = sprite.getImage();
         if (img == null) return;
         int imgW = img.getWidth(null);
@@ -200,7 +200,7 @@ public class GameScreen extends Screen {
      * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
      * @return the X value of where the object with Transform t should be drawn
      */
-    public static double projectX(Transform camera, Transform t, int viewW, double pxPerGameUnit){
+    private static double projectX(Transform camera, Transform t, int viewW, double pxPerGameUnit){
         double camX = (camera == null) ? 0 : camera.position.x;
         return viewW / 2.0 + (t.position.x - camX) * pxPerGameUnit;
     }
@@ -215,7 +215,7 @@ public class GameScreen extends Screen {
      * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
      * @return the Y value of where the object with Transform t should be drawn
      */
-    public static double projectY(Transform camera, Transform t, int viewH, double pxPerGameUnit){
+    private static double projectY(Transform camera, Transform t, int viewH, double pxPerGameUnit){
         double camY = (camera == null) ? 0 : camera.position.y;
         return viewH / 2.0 - (t.position.y - camY) * pxPerGameUnit;
     }
