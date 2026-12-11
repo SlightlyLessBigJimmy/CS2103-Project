@@ -57,6 +57,9 @@ public class SoundManager implements InputListener {
     private final GenericQueue<Sound> pendingEffects = new GenericQueue<>(); //sounds asked to play since the last update
     private Sound playerHorn;
 
+    /**Constructor for soundManager | instantiated once per game instance
+     * @param player The player to get certain data like speed from
+     */
     public SoundManager(Player player) {
         //This function will start the engine audio loop and the brake audio loop
         this.PLAYER = player;
@@ -67,26 +70,16 @@ public class SoundManager implements InputListener {
 
     }
 
+    /** Adds a sound to the soundsList to then be played
+     * @param sound the sound fully instantiated we want to play
+     */
     public void addSound(Sound sound) {
         sounds.add(sound);
     }
 
-
-    /**
-     *
-     * @param name the filename of the sound
-     * @return the sound or null if not there
+    /** Loads the sounds at init to then play later
+     *  Loaded once and cached to lower load times
      */
-    public Sound getSound(String name) {
-        name = "sounds/" + name + ".wav";
-        for (Sound sound : sounds) {
-            if (Objects.equals(sound.name, name)) {
-                return sound;
-            }
-        }
-        return null;
-    }
-
     private void loadSounds() {
         Sound bgMusic = new Sound("sounds/JerseySlideMusic.wav", true);
         for (String file : ENGINE_FILES) {
@@ -111,6 +104,11 @@ public class SoundManager implements InputListener {
         loadEffect(SoundEffect.HONK, HONK_FILE);
     }
 
+    /**
+     * Binds and loads a sound to an enum
+     * @param effect the enum effect from [SoundEffect] to be player
+     * @param file the file path of the sound wanted to bind to that enum
+     */
     private void loadEffect(SoundEffect effect, String file) {
         Sound sound = new Sound(file, false);
         if (sound.isLoaded()) {
@@ -120,7 +118,10 @@ public class SoundManager implements InputListener {
         }
     }
 
-
+    /**
+     * Starts playing sound through custom bytebuffering pipeline
+     * Opens sound card and manipulates the bytes of a .wav file to then stream into that soundcardline
+     */
     private void start() {
         try {
             //Now that we have a mono 16 bit short array we can open up the line to play audio through
@@ -136,13 +137,21 @@ public class SoundManager implements InputListener {
         }
     }
 
-    //plays a sound effect at its normal volume
+    /**
+     *  Plays a preloaded soundeffect at a default volume of 1
+     * @param effect the effect/sound wanted to be played
+     */
     public void play(SoundEffect effect) {
         play(effect, 1f);
     }
 
-    //plays a sound effect, volume is 0 to 1 and multiplies the effects normal volume
-    //returns the voice so the caller can stop/fade it early (or null if it couldnt play)
+
+    /**
+     * plays a sound effect, volume is 0 to 1 and multiplies the effects normal volume
+     * @param effect the sound effect wanted to be played
+     * @param volume the volume of the sound to be played; 0.0 -> 1.0
+     * @return the voice so the caller can stop/fade it early (or null if it couldnt play)
+     */
     public Sound play(SoundEffect effect, float volume) {
         Sound template = effectTemplates.get(effect);
         if (template == null || volume <= 0) return null;
@@ -154,6 +163,12 @@ public class SoundManager implements InputListener {
         return voice;
     }
 
+    /**Overloaded method for playing a sound with altered pitch and volume
+     * @param effect the sound effect wanting to be played
+     * @param volume the volume of the sound; 0.0 -> 1.0
+     * @param pitch the pitch of the sound; 1.0 default
+     * @return the voice so the caller can stop/fade it early (or null if it couldnt play)
+     */
     public Sound play(SoundEffect effect, float volume, float pitch) {
         Sound template = effectTemplates.get(effect);
         if (template == null || volume <= 0) return null;
@@ -166,20 +181,10 @@ public class SoundManager implements InputListener {
         return voice;
     }
 
-    //plays a sound effect that happened somewhere in the world, the further from the player the quieter
-    //i.e another car honking or a bush being run over by an NPC
-    public void playAt(SoundEffect effect, Vector3 worldPosition) {
-        if (PLAYER == null || worldPosition == null) {
-            play(effect);
-            return;
-        }
-        double distance = PLAYER.transform.position.distance(worldPosition);
-        float volume = (float) (1 - distance / HEARING_DISTANCE);
-        if (volume <= 0) return;//too far away to hear
-        play(effect, volume * volume);//squaring makes it fall off more naturally than a straight line
-    }
 
-    //starts the players horn, it keeps going until stopHorn() or the clip ends
+    /** starts the players horn
+     *  keeps playing until StopHorn or the audio clip ends
+     */
     public void startHorn() {
         if (playerHorn != null && playerHorn.isPlaying()) return;//already honking
         playerHorn = play(SoundEffect.HONK, 1f);
@@ -188,7 +193,9 @@ public class SoundManager implements InputListener {
         }
     }
 
-    //fades the players horn out quickly
+    /**
+     * Stops the players horn from playing with a quick fadeout
+     */
     public void stopHorn() {
         if (playerHorn != null) {
             playerHorn.fadeOut();
@@ -197,6 +204,10 @@ public class SoundManager implements InputListener {
     }
 
     //stops every sound effect (but not the engine), useful when going back to the main menu
+
+    /** stops any more effects from playing and stops every active effect
+     *
+     */
     public void stopAllEffects() {
         pendingEffects.clear();
         for (Sound sound : activeEffects) sound.stop();

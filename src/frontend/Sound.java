@@ -35,11 +35,6 @@ public class Sound {
     private boolean playing = false;
     private boolean stopWhenSilent = false; //used by fadeOut() so the sound stops once it reaches 0 volume
 
-
-
-
-
-
     public Sound(String fileName, boolean loops){
         this.loops = loops;
         this.playing = true;
