@@ -10,6 +10,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 
+/**
+ * custom JPanel representing the main menu screen
+ */
 public class MainMenu extends Screen {
     private final JButton play;
     private final JButton settings;
@@ -51,7 +54,7 @@ public class MainMenu extends Screen {
 
     /**
      * displays the next animation frame for this menu
-     * (currently empty because this menu doesn't have any animation)
+     * (currently just repaints because this menu doesn't have any animation)
      * @param renderableSprites a list of all the sprites to be rendered this frame
      * @param camera a vector that represents the relates the positions of the sprites to their
      * positions on the screen
