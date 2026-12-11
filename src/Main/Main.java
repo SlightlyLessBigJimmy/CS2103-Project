@@ -18,7 +18,7 @@ public class Main {
     private static int fixedFrameRate = 60;
 
     public static SoundManager soundManager;
-    public static GameObject camera;
+    public static Camera camera;
     public static InputManager inputManager;
     public static GameManager gameManager;
 

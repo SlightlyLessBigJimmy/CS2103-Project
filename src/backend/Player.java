@@ -11,6 +11,8 @@ public class Player extends Car implements InputListener {
     private boolean sPressed = false;
     private boolean dPressed = false;
     private boolean aPressed = false;
+    private int cameraSwitch = -1;
+    private boolean switchReleased = true;
 
     /**
      * Handles user inputs
@@ -32,6 +34,10 @@ public class Player extends Car implements InputListener {
             case "d" ->{
                 dPressed = pressed;
             }
+            case "0" -> cameraSwitch = 0;
+            case "1" -> cameraSwitch = 1;
+            case "2" -> cameraSwitch = 2;
+            case "3" -> cameraSwitch = 3;
             default -> {}//we don't care about this input
         }
     }
@@ -59,6 +65,10 @@ public class Player extends Car implements InputListener {
                 steeringInput = 0;
             }
             updateInputs(accelerationInput, steeringInput);
+
+            Main.camera.switchCameraPerspective(cameraSwitch);
+            switchReleased = false;
+            cameraSwitch = -1;
             super.update();
         }
     }

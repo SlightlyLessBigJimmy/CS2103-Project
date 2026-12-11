@@ -26,6 +26,10 @@ public class InputManager extends KeyAdapter{
         bind(KeyEvent.VK_D, "d");
         bind(KeyEvent.VK_ESCAPE, "esc");
         bind(KeyEvent.VK_H, "h");
+        bind(KeyEvent.VK_UP, "0");
+        bind(KeyEvent.VK_DOWN, "1");
+        bind(KeyEvent.VK_LEFT, "2");
+        bind(KeyEvent.VK_RIGHT, "3");
     }
 
     /**

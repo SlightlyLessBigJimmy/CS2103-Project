@@ -31,17 +31,6 @@ public class CollisionPhysicsManager implements CollisionListener, GlobalUpdate 
         RigidBody otherRB = e.other.getRigidBody();
         double cor = Math.max(sourceRB.getBounciness(), otherRB.getBounciness());
 
-
-//        if(e.source.getParentObject() instanceof Player player){
-//            player.dealDamage(25);
-//            Main.soundManager.play(SoundManager.SoundEffect.CRASH,0.2f);
-//        }
-//
-//        if(e.other.getParentObject() instanceof Player player){
-//            player.dealDamage(25);
-//            Main.soundManager.play(SoundManager.SoundEffect.CRASH,0.2f);
-//        }
-
         Vector3 normal = e.collisionNormal.normalized();
 
         //Relative velocity of source with respect to other, along the collision's normal vector
