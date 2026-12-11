@@ -7,9 +7,13 @@ import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-//A Sound is one "voice": the decoded samples of a wav file plus where we are in it and how loud/fast it is playing.
-//The SoundManager mixes every playing Sound together and sends the result to the sound card.
-//NOTE: javax.sound can only read WAV/AIFF/AU files, it CANNOT read mp3s
+
+
+/**
+ * A Sound is one "voice": the decoded samples of a wav file plus where we are in it and how loud/fast it is playing.
+ * The SoundManager mixes every playing Sound together and sends the result to the sound card.
+ * NOTE: javax.sound can only read WAV/AIFF/AU files, it CANNOT read mp3s
+ */
 public class Sound {
 
     public String name;
@@ -35,11 +39,11 @@ public class Sound {
     private boolean playing = false;
     private boolean stopWhenSilent = false; //used by fadeOut() so the sound stops once it reaches 0 volume
 
-
-
-
-
-
+    /**
+     * Sound constructor for creating a new sound
+     * @param fileName the filepath for the sound
+     * @param loops a boolean for if the sound loops
+     */
     public Sound(String fileName, boolean loops){
         this.loops = loops;
         this.playing = true;
@@ -52,6 +56,12 @@ public class Sound {
 
 
     }
+    /**
+     * Sound constructor for creating a new sound
+     * @param fileName the filepath for the sound
+     * @param loops a boolean for if the sound loops
+     * @param trim a trim to an audio to start later and end earlier; good for seamlessly looping audio
+     */
     public Sound(String fileName, boolean loops, double trim){
         this.loops = loops;
         this.trim = trim;
@@ -64,22 +74,25 @@ public class Sound {
         }
 
     }
-
-    //Makes a new voice that SHARES the samples of another sound (no reloading the file)
-    //this lets the same sound effect play on top of itself i.e two squishes back to back
+    /**
+     * Makes a new voice that SHARES the samples of another sound (no reloading the file)
+     * this lets the same sound effect play on top of itself i.e two squishes back to back
+     * @param other the other sound to be copied
+     */
     public Sound(Sound other){
         this.samples = other.samples;
         this.sourceRate = other.sourceRate;
         this.loops = other.loops;
         this.trim = other.trim;
-//        this.volumeRiseRate = other.volumeRiseRate;
-//        this.volumeFallRate = other.volumeFallRate;
-//        this.pitchRiseRate = other.pitchRiseRate;
-//        this.pitchFallRate = other.pitchFallRate;
+
     }
 
-    //This takes the file converts each sample into 2 bytes or 16bits and averages the audio into mono
-    //Using 2 bytes for more range in audio which is better quality so its not choppy or grainy
+    /**
+     * This takes the file converts each sample into 2 bytes or 16bits and averages the audio into mono
+     * Using 2 bytes for more range in audio which is better quality so its not choppy or grainy
+     * @param filePath the file path of the new sound
+     * @throws Exception if for some reason it cant find the file
+     */
     private void loadWavAsMono16bit(String filePath) throws Exception{
         //What I am about to do is super cryptic and lowlevel using help from AI(for helping me understand docs and for some math) and the docs for SourceDataLine I will attempt to create a smaller buffer to get "seamless" audio changes
         int channels;
@@ -121,6 +134,12 @@ public class Sound {
 
     }
 
+    /**
+     * This takes in the samples and amount of channels and averages every amplitude to fit one mono channel
+     * @param everySample the samples of the entire wav file
+     * @param channels the channels in the sound file
+     * @return the samples now mono and in one channel
+     */
     private short[] convertToMono( short[] everySample, int channels){
         //takes the length of every sample and divides by channels to get the length of the new samples if it was mono
         short[] samples = new short[everySample.length/ channels];
@@ -135,18 +154,27 @@ public class Sound {
         return samples;
     }
 
+    /** Sets target pitch to then smoothly move to this position
+     * @param targetPitch the new target position
+     */
     public void setTargetPitch(float targetPitch) {
         this.targetPitch = targetPitch;
     }
-
+    /** Sets target volume to then smoothly move to this position
+     * @param targetVolume the new target position
+     */
     public void setTargetVolume(float targetVolume) {
         this.targetVolume = targetVolume;
     }
-
+    /** Sets pitch immediately to that pitch; no smoothing
+     * @param pitch the new pitch
+     */
     public void setImmediatePitch(float pitch) {
         this.currentPitch = pitch;
     }
-
+    /** Sets volume immediately to that volume; no smoothing
+     * @param volume the new volume
+     */
     public void setImmediateVolume(float volume) {
         this.currentVolume = volume;
     }
@@ -155,15 +183,24 @@ public class Sound {
     //---------------------------------------- playback controls ----------------------------------------
 
     //did the file actually load? (false if the path was wrong or it was an mp3)
+    /**
+     * Checks to see if the file was loaded
+     * @return true if the file loaded; false otherwise
+     */
     public boolean isLoaded(){
         return samples != null && samples.length > 1;
     }
-
+    /**
+     * Checks to see if the sound is playing
+     * @return true if the sound is playing; false otherwise
+     */
     public boolean isPlaying(){
         return playing;
     }
 
-    //starts the sound from the beginning at its target volume (no fade in)
+    /**
+     * starts the sound from the beginning at its target volume (no fade in)
+     */
     public void play(){
         if (!isLoaded()) return;
         playbackPosition = 0;
@@ -185,6 +222,11 @@ public class Sound {
     }
 
 
+    /**
+     * This is called by the sound manager to get the next sample in the sound
+     * @param sampleRate the sampleRate of the soundManager to then sync the sounds sampleRate with the master
+     * @return the amplitude of this sample
+     */
     public double nextSample(float sampleRate){
         //based off pitch and playback position get the next portion to play of the sound
         if(playing){

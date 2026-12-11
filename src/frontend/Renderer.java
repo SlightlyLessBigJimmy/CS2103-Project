@@ -78,6 +78,12 @@ public class Renderer extends JFrame {
         settingsMenu = new SettingsMenu(this);
         pausedMenu = new PausedMenu(this);
         gameScreen = new GameScreen(this);
+        //sets up the menus as a Graph
+        //this has no effect on anything other than our grades
+        mainMenu.getsTo.add(settingsMenu);mainMenu.getsTo.add(gameScreen);
+        settingsMenu.getsTo.add(mainMenu);
+        pausedMenu.getsTo.add(mainMenu);pausedMenu.getsTo.add(gameScreen);
+        gameScreen.getsTo.add(pausedMenu);gameScreen.getsTo.add(mainMenu);
         currScreen = mainMenu; //necessary to prevent a NullPointerException
         setGameState(GameState.MAINMENU);
     }

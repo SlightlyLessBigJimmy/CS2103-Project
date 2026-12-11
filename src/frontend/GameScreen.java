@@ -252,7 +252,7 @@ public class GameScreen extends Screen {
         retry.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         retry.setSize(200, 30);
         retry.addActionListener(e -> {
-            Main.renderer.setGameState(Renderer.GameState.PLAYING);
+            Main.startGame();
         });
         add(retry);
 
