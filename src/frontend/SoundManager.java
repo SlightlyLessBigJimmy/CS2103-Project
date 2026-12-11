@@ -6,13 +6,14 @@ import backend.Vector3;
 import javax.sound.sampled.*;
 
 import java.util.ArrayList;
-import java.util.Objects;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-
+/**
+ * This class acts as the sound engine for all sound in the game. Every thing that wants to be played goes through here
+ */
 public class SoundManager implements InputListener {
 
     private final Player PLAYER;
@@ -205,8 +206,8 @@ public class SoundManager implements InputListener {
 
     //stops every sound effect (but not the engine), useful when going back to the main menu
 
-    /** stops any more effects from playing and stops every active effect
-     *
+    /**
+     * stops any more effects from playing and stops every active effect
      */
     public void stopAllEffects() {
         pendingEffects.clear();
@@ -215,15 +216,27 @@ public class SoundManager implements InputListener {
         playerHorn = null;
     }
 
+    /**
+     * Sets the master volume of every sound
+     * @param volume the new volume to use clamped from 0.0 to 1.0
+     */
     public void setMasterVolume(float volume) {
         masterVolume = Math.clamp(volume, 0f, 1f);
     }
 
+    /**
+     *  Returns the master volume
+     * @return the master volume as a float
+     */
     public float getMasterVolume() {
         return masterVolume;
     }
 
     //the player pressed or released a key
+    /** Detects an action either pressed or released a key
+     * param action the action that happened
+     * param pressed a boolean; true if just pressed false if just released
+     */
     @Override
     public void onAction(String action, boolean pressed) {
         if (action.equals("h")) {
@@ -232,6 +245,9 @@ public class SoundManager implements InputListener {
         }
     }
 
+    /**
+     * Collects all pending effects and adds them to the activeEffects
+     */
     private void collectPendingEffects() {
         Sound sound = pendingEffects.poll();
         while (sound != null) {
@@ -245,24 +261,27 @@ public class SoundManager implements InputListener {
 
 
     //updates audio to match what is happening in game i.e accelerating or braking
+
+    /**
+     * Updates the sound targets for the engine
+     * Called every frame
+     * refills the soundcard buffer
+     */
     public void update() {
         if (soundCardLine == null) return;
-
-        //updateSoundTargets();
-        // long t0 = System.nanoTime();
         engineSoundVolumeChange(PLAYER);
         engineSoundPitchChange(PLAYER);
         collectPendingEffects();
         fillSoundCardBuffer();
-        //long t1 = System.nanoTime();
-
-        //System.out.println("Time to fill sound card buffer: " + (t1-t0)/1000);
-
-        //checkSounds();
-
     }
 
     //this fills the sound card buffer with the audio we want to play.
+
+    /**
+     * This fills the sound card with the bytes of every active effect and sound
+     * It takes their amplitudes and adds them up every sample/2 bytes
+     * It then writes that to the sound cards bufffer line
+     */
     private void fillSoundCardBuffer() {
 
         int bytesFree = soundCardLine.available();// how much left can we write to the buffer
@@ -303,6 +322,11 @@ public class SoundManager implements InputListener {
         soundCardLine.write(outputBytes, 0, bytesFree);
     }
 
+    /**
+     * This changes the engines sounds pitch to match what the players speed is
+     * This is using math and equations from desmos for realistic sounding audio
+     * @param player the player to get speed from
+     */
     public void engineSoundPitchChange(Player player) {
         if (engine == null) return;
 
@@ -332,6 +356,11 @@ public class SoundManager implements InputListener {
         engine.setTargetPitch(pitch);
     }
 
+    /**
+     * This changes the engines sounds volume to match what the players speed is
+     * This is using math and equations from desmos for realistic sounding audio
+     * @param player the player to get speed from
+     */
     public void engineSoundVolumeChange(Player player) {
         if (engine == null) return;
 
@@ -357,6 +386,11 @@ public class SoundManager implements InputListener {
         engine.setTargetVolume(volume);
     }
 
+    /**
+     * Gets the base volume for each sound effect
+     * @param effect the sound effect to get its base volume
+     * @return the volume of the sound effect from 0.0 - 1.0
+     */
     private float baseVolume(SoundEffect effect) {
         return switch (effect) {
             case CRASH -> CRASH_VOLUME;
