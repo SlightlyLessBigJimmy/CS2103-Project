@@ -214,4 +214,12 @@ public class Vector3{
     public String toString(){
         return "(" + x + ", " + y + ", " + z + ")";
     }
+
+    public boolean equals(Vector3 other){
+        return(
+            this.x == other.x &&
+            this.y == other.y &&
+            this.z == other.z
+        );
+    }
 }

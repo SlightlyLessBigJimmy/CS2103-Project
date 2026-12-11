@@ -24,33 +24,6 @@ public class Methods {//this name is really stupid but idk what to call this
     }
 
     /**
-     * creates an array of vertices in a square shape for a hitbox
-     * @return an arraylist of the vertices making up the square
-     */
-    public static ArrayList<Vector3> squareHitbox(){
-        return new ArrayList<>(List.of(
-                new Vector3(-0.5,-0.5,0),
-                new Vector3(-0.5,0.5, 0),
-                new Vector3(0.5,0.5, 0),
-                new Vector3(0.5,-0.5,0)
-        ));
-    }
-
-    /**
-     * creates an array of vertices in a square shape for a hitbox
-     * @return an arraylist of the vertices making up the square
-     * @param scale the scale of the hitbox relative to the object it will be on
-     */
-    public static ArrayList<Vector3> squareHitbox(double scale){
-        return new ArrayList<>(List.of(
-                new Vector3(-0.5 * scale,-0.5 * scale,0),
-                new Vector3(-0.5 * scale,0.5 * scale, 0),
-                new Vector3(0.5 * scale,0.5 * scale, 0),
-                new Vector3(0.5 * scale,-0.5 * scale,0)
-        ));
-    }
-
-    /**
      * makes a list of vertices for a hitbox of any regular polygon
      * @param scale the size of the hitbox relative to its parent object after giving it these vertices
      * @param vertices the number of vertices that should be in the polygon
