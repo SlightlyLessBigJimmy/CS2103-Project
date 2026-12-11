@@ -11,7 +11,7 @@ import java.util.ArrayList;
  */
 public abstract class Screen extends JPanel {
     //a list of all the other screens that can be accessed from this one
-    public ArrayList<Screen> getsTo;
+    public ArrayList<Screen> getsTo = new ArrayList<>(2);;
     /**
      * shows this screen
      */
