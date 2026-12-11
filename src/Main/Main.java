@@ -86,6 +86,7 @@ public class Main {
             }
 
             idle();
+
             if (camera != null){
                 renderer.renderNextFrame(sprites, camera.transform);
             }

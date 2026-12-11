@@ -71,5 +71,6 @@ public class Player extends Car {
     public Boolean isAccelerating(){
         return wPressed;
     }
+
 }
 
