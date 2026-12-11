@@ -14,7 +14,7 @@ public class InputManager extends KeyAdapter{
     //All actions that have not been released since last frame
     private final Set<String> heldActions = new HashSet<>();
     //This list of listeners to probe
-    private final List<InputListener> listeners = new ArrayList<>();
+    private static final List<InputListener> listeners = new ArrayList<>();
 
     /**
      * initializes all keybinds to their default settings
@@ -47,7 +47,7 @@ public class InputManager extends KeyAdapter{
      * player presses a key that has an action associated with it
      * @param listener the InputListener to be added
      */
-    public void addListener(InputListener listener){
+    public static void addListener(InputListener listener){
         listeners.add(listener);
     }
 
