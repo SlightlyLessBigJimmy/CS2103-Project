@@ -22,8 +22,8 @@ public class Car extends GameObject implements CollisionListener{
     private final double brakingFactor;
     private final double maxDistanceFromRoad;
 
-    protected int accelerationInput;
-    protected int steeringInput;
+    public int accelerationInput;
+    public int steeringInput;
 
     public double health;
     protected double crashDamageMultiplier = 1;
