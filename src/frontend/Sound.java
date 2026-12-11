@@ -13,7 +13,7 @@ import java.nio.ByteOrder;
 public class Sound {
 
     public String name;
-    private short[] samples; //short is a primitive data type holding 2 bytes or 16 bits of info AI suggested this cange to represent the wav as numbers
+    private short[] samples; //short is a primitive data type holding 2 bytes or 16 bits of info AI suggested this change to represent the wav as numbers
     private float sourceRate;     // sample rate of the original file
     private float rateRatio = -1;
     private boolean loops; // does the sound loop
@@ -98,8 +98,8 @@ public class Sound {
         }
         short[] everySample = new short[bytes.length/2]; //Every 2 bytes is one sample so we combine the 2bytes into one sample
 
-        //This converts the raw byte array into a short containg the samples as one entry
-        //It also sorts by lowest byte first since thats what wav uses
+        //This converts the raw byte array into a short containing the samples as one entry
+        //It also sorts by lowest byte first since that's what wav uses
         ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(everySample);
 
         //stereo is too complicated so we will use mono sampling
@@ -125,7 +125,7 @@ public class Sound {
         //takes the length of every sample and divides by channels to get the length of the new samples if it was mono
         short[] samples = new short[everySample.length/ channels];
         for (int i = 0; i <samples.length ; i++) {
-            int amplitudeSum = 0;//sum of each channels amplitude
+            int amplitudeSum = 0;//sum of each channel's amplitude
             for(int channel = 0; channel < channels; channel++){ //loop through every channel
                 amplitudeSum += everySample[i * channels + channel];//this finds the sample and checks all channels i.e L and R channel
                 //this adds amplitude of each sample
@@ -186,10 +186,10 @@ public class Sound {
 
 
     public double nextSample(float sampleRate){
-        //based off pitch and playbak position get the next portion to play of the sound
+        //based off pitch and playback position get the next portion to play of the sound
         if(playing){
             //this is only if we want to change the
-            if(targetVolume != currentVolume){ // lets move the volume the right direction
+            if(targetVolume != currentVolume){ // let's move the volume the right direction
                  float volumeRiseStep = 1f - (float) Math.exp(-VOLUME_RISE_RATE / sourceRate);
                  float volumeFallStep = 1f - (float) Math.exp(-VOLUME_FALL_RATE / sourceRate);
                  float volumeStep = targetVolume > currentVolume ? volumeRiseStep : volumeFallStep;

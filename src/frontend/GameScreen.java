@@ -13,15 +13,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 
+/**
+ * Custom JPanel that handles the rendering of the gameplay.
+ */
 public class GameScreen extends Screen {
-    private Color clearColor = new Color(48, 95, 12);
-    private double basePxPerGameUnit;
+    private Color backgroundColor = new Color(48, 95, 12);
+    private double basePxPerGameUnit;//informs how big GameObjects appear on the screen
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
     private BufferedImage frontBuffer;
     private BufferedImage backBuffer;
     //apparently it's best practice to have a dedicated object for synchronization purposes
     private final Object swapLock = new Object();
 
+    //GUI elements
     private JLabel score;
     private JProgressBar healthBar;
     private BufferedImage speedDial;
@@ -31,30 +35,42 @@ public class GameScreen extends Screen {
     private JButton retry;
     private JButton exit;
 
+    /**
+     * Constructor for GameScreen
+     * @param frame the JFrame this object will be displayed inside of
+     */
     public GameScreen(JFrame frame) {
         frame.add(this);
         setSize(frame.getSize());
         setLayout(null);
         setVisible(false);
-        setIgnoreRepaint(false);
-        setDoubleBuffered(true);
-        //not sure which Image type is best
+        setIgnoreRepaint(false);//this object should only repaint itself when the program tells it too so it doesn't repaint while halfway done flipping the back buffer to the front buffer
         backBuffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_4BYTE_ABGR);
         frontBuffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_4BYTE_ABGR);
-
         basePxPerGameUnit = (double) this.getHeight() / GAME_UNITS_TALL;
         initUserInterface();
     }
 
+    /**
+     * makes this component visible. It's only here because of the interface; this Screen doesn't need it
+     */
     @Override
     public void display() {
         setVisible(true);
     }
 
+    /**
+     * makes this component invisible. It's only here because of the interface; this Screen doesn't need it
+     */
     @Override
     public void dismiss() {
+        setVisible(false);
     }
 
+    /**
+     * Overloads the default paintComponent method to implement synchronized manual double buffering
+     * @param g the <code>Graphics</code> object to protect
+     */
     @Override
     protected void paintComponent(Graphics g) {
         synchronized (swapLock) {
@@ -66,9 +82,13 @@ public class GameScreen extends Screen {
 
     }
 
-
+    /**
+     * Renders one frame of gameplay
+     * @param renderableSprites a list of every Sprite that could appear on screen
+     * @param camera a vector that informs what region of game space will appear on screen
+     */
     public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
-        //should handle window resizing?
+        //should handle window resizing? unfortunately the rest of the rendering process doesn't resize at the moment
         if(getWidth() > 0 && getHeight() > 0 && backBuffer.getWidth() != getWidth() || backBuffer.getHeight() != getHeight()) {
             backBuffer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_4BYTE_ABGR);
         }
@@ -81,16 +101,19 @@ public class GameScreen extends Screen {
 
             //JFrame buffers start at the window's top-left corner (under the title bar) - shift into the content area
             g.translate(in.left, in.top);
-            drawFrame(g, renderableSprites, camera, viewW, viewH, basePxPerGameUnit, clearColor);
+            //draw all the sprites
+            drawFrame(g, renderableSprites, camera, viewW, viewH, basePxPerGameUnit, backgroundColor);
+            //draw the GUI
             drawUserInterface(g);
+            //release the memory space for the graphics - backBuffer still remembers them but we don't need the variable g anymore
             g.dispose();
 
+            //sychronized with the paintComponent method so this object can't be repainted mid-flip
             synchronized (swapLock) {
                 BufferedImage temp = frontBuffer;
                 frontBuffer = backBuffer;
                 backBuffer = temp;
             }
-
             repaint();
 
         } catch (RuntimeException e) {
@@ -98,11 +121,20 @@ public class GameScreen extends Screen {
         }
     }
 
-
+    /**
+     * Draws just the gameplay of a single frame (not the GUI)
+     * @param g the graphics object to draw the frame on
+     * @param sprites a list of all the sprites that might appear on screen
+     * @param camera a vector that informs what region of game space will appear on screen
+     * @param viewW the width in pixels of the area that's visible to the player
+     * @param viewH the height in pixels of the area that's visible to the player
+     * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
+     * @param backgroundColor the color of the background
+     */
     static void drawFrame(Graphics2D g, ArrayList<Sprite> sprites, Transform camera,
-                          int viewW, int viewH, double pxPerGameUnit, Color clearColor) {
+                          int viewW, int viewH, double pxPerGameUnit, Color backgroundColor) {
         //clear the previous frame, otherwise moving/rotating sprites smear
-        g.setColor(clearColor);
+        g.setColor(backgroundColor);
         g.fillRect(0, 0, viewW, viewH);
 
         //smooth edges when images are scaled/rotated
@@ -121,7 +153,16 @@ public class GameScreen extends Screen {
         }
     }
 
-    //Draws a single sprite centered on its transform position, rotated by its orientation, scaled to its size
+    /**
+     * Draws a single Sprite centered on its transform position, rotated by its orientation,
+     * scaled to its size
+     * @param g the graphics object to draw the Sprite on
+     * @param sprite the Sprite to draw, which has a position, orientation, and size
+     * @param camera a vector that informs what region of game space will appear on screen
+     * @param viewW the width in pixels of the area that's visible to the player
+     * @param viewH the height in pixels of the area that's visible to the player
+     * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
+     */
     static void drawSprite(Graphics2D g, Sprite sprite, Transform camera, int viewW, int viewH, double pxPerGameUnit) {
         Image img = sprite.getImage();
         if (img == null) return;
@@ -147,18 +188,42 @@ public class GameScreen extends Screen {
         g.drawImage(img, -imgW / 2, -imgH / 2, null);
     }
 
-    //calculates where obj is drawn on screen based off of relative position to the camera and adjusted to game scale via game units
-    //the camera sits in the middle of the screen; game y goes up, screen y goes down
-    public static double projectX(Transform camera, Transform obj, int viewW, double pxPerGameUnit){
+    //
+
+    /**
+     * calculates where on the X axis the object with transform t is drawn on screen based off of
+     * relative position to the camera and adjusted to game scale via game units. The camera sits
+     * in the middle of the screen; game y goes up, screen y goes down
+     * @param camera a vector that informs what region of game space will appear on screen
+     * @param t the vector Transfom of an object
+     * @param viewW the width in pixels of the area that's visible to the player
+     * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
+     * @return the X value of where the object with Transform t should be drawn
+     */
+    public static double projectX(Transform camera, Transform t, int viewW, double pxPerGameUnit){
         double camX = (camera == null) ? 0 : camera.position.x;
-        return viewW / 2.0 + (obj.position.x - camX) * pxPerGameUnit;
-    }
-    public static double projectY(Transform camera, Transform obj, int viewH, double pxPerGameUnit){
-        double camY = (camera == null) ? 0 : camera.position.y;
-        return viewH / 2.0 - (obj.position.y - camY) * pxPerGameUnit;
+        return viewW / 2.0 + (t.position.x - camX) * pxPerGameUnit;
     }
 
-    private void initUserInterface(){
+    /**
+     * calculates where on the Y axis the object with transform t is drawn on screen based off of
+     * relative position to the camera and adjusted to game scale via game units. The camera sits
+     * in the middle of the screen; game y goes up, screen y goes down
+     * @param camera a vector that informs what region of game space will appear on screen
+     * @param t the vector Transfom of an object
+     * @param viewH the Height in pixels of the area that's visible to the player
+     * @param pxPerGameUnit the ratio of on-screen pixels to backend game units
+     * @return the Y value of where the object with Transform t should be drawn
+     */
+    public static double projectY(Transform camera, Transform t, int viewH, double pxPerGameUnit){
+        double camY = (camera == null) ? 0 : camera.position.y;
+        return viewH / 2.0 - (t.position.y - camY) * pxPerGameUnit;
+    }
+
+    /**
+     * Initializes the GUI elements.
+     */
+    private void initUserInterface() {
         healthBar = new JProgressBar(SwingConstants.HORIZONTAL,0,100);
         healthBar.setValue(healthBar.getMaximum());
         healthBar.setString("Health: " + healthBar.getValue());
@@ -203,6 +268,9 @@ public class GameScreen extends Screen {
 
     }
 
+    /**
+     * Updates the UserInterface to reflect the player's speed and score.
+     */
     private void updateUserInterface(){
 
         //update finger math
@@ -220,6 +288,11 @@ public class GameScreen extends Screen {
 
 
     }
+
+    /**
+     * draws all the GUI that's visible while the game is running
+     * @param g the graphics object to draw on.
+     */
     private void drawUserInterface(Graphics2D g){
         healthBar.setVisible(true);
         healthBar.setString("Health: " + healthBar.getValue() );

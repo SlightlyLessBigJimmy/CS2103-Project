@@ -10,6 +10,7 @@ import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.io.File;
 import java.io.IOException;
+import java.nio.Buffer;
 import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
@@ -81,7 +82,7 @@ public class Sprite {
             return new BufferedImage(cm, oldImage.copyData(null), cm.isAlphaPremultiplied(), null);
         }
 
-        Image image = null;
+        BufferedImage image = null;
         try{
             BufferedImage loaded = ImageIO.read(new File(imgFileName));
             if (loaded == null) System.err.println("Sprite: unsupported image format: " + imgFileName);
@@ -91,12 +92,15 @@ public class Sprite {
             System.err.println("Sprite: could not load '" + imgFileName + "' (working dir: " + System.getProperty("user.dir") + ")");
         }
         IMAGE_CACHE.put(imgFileName, image);
-        return image;
+        //make a copy of the image in the cache to give to the sprite
+        assert image != null;
+        ColorModel cm = image.getColorModel();
+        return new BufferedImage(cm, image.copyData(null), cm.isAlphaPremultiplied(), null);
     }
 
     //ImageIO often returns image formats (e.g. 16-bit PNGs) that Java2D can only draw through slow software paths.
     //Converting once to the screen's native format makes every drawImage call afterwards much cheaper.
-    private static Image toCompatibleImage(BufferedImage src){
+    private static BufferedImage toCompatibleImage(BufferedImage src){
         if (GraphicsEnvironment.isHeadless()) return src;
         GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
         if (src.getColorModel().equals(gc.getColorModel(src.getTransparency()))) return src;
