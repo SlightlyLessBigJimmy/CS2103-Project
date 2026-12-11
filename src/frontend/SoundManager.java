@@ -76,6 +76,10 @@ public class SoundManager implements InputListener {
 
     }
 
+
+
+
+
     /** Adds a sound to the soundsList to then be played
      * @param sound the sound fully instantiated we want to play
      */
@@ -327,15 +331,8 @@ public class SoundManager implements InputListener {
         soundCardLine.write(outputBytes, 0, bytesFree);
     }
 
-    /**
-     * This changes the engines sounds pitch to match what the players speed is
-     * This is using math and equations from desmos for realistic sounding audio
-     * @param player the player to get speed from
-     */
-    public void engineSoundPitchChange(Player player) {
-        if (engine == null) return;
-
-        double speed = player.rigidBody.getMagnitude();
+    //helper for engineSOundPitchChange
+    public static float pitchForSpeed(double speed){
         double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
@@ -356,20 +353,10 @@ public class SoundManager implements InputListener {
             startingPitch = 1.50f;
         }
 
-        float pitch = (float) (startingPitch + (2.0f - startingPitch) * inGear);
-
-        engine.setTargetPitch(pitch);
+        return Math.max(1.0f, (float) (startingPitch + (2.0f - startingPitch) * inGear));
     }
 
-    /**
-     * This changes the engines sounds volume to match what the players speed is
-     * This is using math and equations from desmos for realistic sounding audio
-     * @param player the player to get speed from
-     */
-    public void engineSoundVolumeChange(Player player) {
-        if (engine == null) return;
-
-        double speed = player.rigidBody.getMagnitude();
+    public static float volumeForSpeed(double speed){
         double maxSpeed = 100;//pre-calculated
         double speedRatio = Math.min(speed / maxSpeed, 1.0);
 
@@ -388,6 +375,33 @@ public class SoundManager implements InputListener {
                 volume = (float) (((double) 1 / 4) * Math.exp(speedRatio));
             }
         }
+        return Math.max(0.0f, volume);
+    }
+
+    /**
+     * This changes the engines sounds pitch to match what the players speed is
+     * This is using math and equations from desmos for realistic sounding audio
+     * @param player the player to get speed from
+     */
+    public void engineSoundPitchChange(Player player) {
+        if (engine == null) return;
+
+        double speed = player.rigidBody.getMagnitude();
+        float pitch = pitchForSpeed(speed);
+
+        engine.setTargetPitch(pitch);
+    }
+
+    /**
+     * This changes the engines sounds volume to match what the players speed is
+     * This is using math and equations from desmos for realistic sounding audio
+     * @param player the player to get speed from
+     */
+    public void engineSoundVolumeChange(Player player) {
+        if (engine == null) return;
+
+        double speed = player.rigidBody.getMagnitude();
+        float volume = volumeForSpeed(speed);
         engine.setTargetVolume(volume);
     }
 
