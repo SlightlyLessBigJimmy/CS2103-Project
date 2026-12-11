@@ -1,6 +1,8 @@
 package frontend;
+import Main.Main;
 import backend.Transform;
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
 import java.util.ArrayList;
 
@@ -10,6 +12,8 @@ import java.util.ArrayList;
 public class SettingsMenu extends Screen {
     private final JButton exit;
     private final ArrayList<JButton> buttons = new ArrayList<>();
+    private final JSlider masterVolumeSlider;
+    private final JLabel textForVolume;
     private final Color bgColor = new Color(255, 251, 118);
 
     /**
@@ -20,6 +24,36 @@ public class SettingsMenu extends Screen {
         frame.add(this);
         setSize(frame.getSize());
         setLayout(null);
+
+
+
+        masterVolumeSlider = new JSlider(0,100);
+        masterVolumeSlider.setBounds( 25, getHeight()/2, 100,50);
+        masterVolumeSlider.setVisible(false);
+        masterVolumeSlider.setBackground(bgColor);
+        masterVolumeSlider.setSnapToTicks(true);
+        masterVolumeSlider.setMajorTickSpacing(25);
+        masterVolumeSlider.setMinorTickSpacing(1);
+        masterVolumeSlider.setPaintTicks(true);
+        masterVolumeSlider.setPaintLabels(true);
+        masterVolumeSlider.addChangeListener(e ->{
+            if(Main.soundManager != null) {
+                Main.soundManager.setMasterVolume((float) masterVolumeSlider.getValue() / masterVolumeSlider.getMaximum());
+            }
+        });
+
+
+
+
+        textForVolume = new JLabel("Master Volume");
+        textForVolume.setFont(new Font(Font.SANS_SERIF,Font.BOLD,12));
+        textForVolume.setVisible(false);
+        textForVolume.setOpaque(false);
+        Dimension d = textForVolume.getPreferredSize();
+        textForVolume.setBounds(masterVolumeSlider.getWidth()/2 + masterVolumeSlider.getX() -42,masterVolumeSlider.getHeight()/2 + masterVolumeSlider.getY()- 50, d.width, d.height);
+
+        add(textForVolume);
+        add(masterVolumeSlider);
 
         exit = new JButton("Exit");
         add(exit);
@@ -34,7 +68,25 @@ public class SettingsMenu extends Screen {
         });
         buttons.add(exit);
 
+
+
+
+
     }
+
+    /**
+     * Gets the master volume from the slider if not null
+     * @return volume from master volume slider
+     */
+    public float getMasterVolumeFromSlider(){
+        if(masterVolumeSlider != null){
+            return (float) masterVolumeSlider.getValue() / masterVolumeSlider.getMaximum();
+        }else{
+           return  0.0f;
+        }
+
+    }
+
 
     /**
      * Makes this menu and its components visible
@@ -46,6 +98,8 @@ public class SettingsMenu extends Screen {
             b.setEnabled(true);
             b.setVisible(true);
         }
+        masterVolumeSlider.setVisible(true);
+        textForVolume.setVisible(true);
     }
 
     /**
@@ -57,6 +111,8 @@ public class SettingsMenu extends Screen {
             b.setEnabled(false);
             b.setVisible(false);
         }
+        masterVolumeSlider.setVisible(false);
+        textForVolume.setVisible(false);
     }
 
     /**

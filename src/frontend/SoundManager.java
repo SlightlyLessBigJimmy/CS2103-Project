@@ -1,5 +1,6 @@
 package frontend;
 
+import Main.Main;
 import backend.Player;
 import backend.Vector3;
 
@@ -65,7 +66,11 @@ public class SoundManager implements InputListener {
         //This function will start the engine audio loop and the brake audio loop
         this.PLAYER = player;
         this.sounds = new ArrayList<Sound>();
-        this.masterVolume = 0.5f;
+        if(Main.renderer.getSettingsScreen() != null){
+            this.masterVolume = Main.renderer.getSettingsScreen().getMasterVolumeFromSlider();
+        }else{
+            this.masterVolume = 0.5f;
+        }
         loadSounds();
         this.start();
 
@@ -209,10 +214,11 @@ public class SoundManager implements InputListener {
     /**
      * stops any more effects from playing and stops every active effect
      */
-    public void stopAllEffects() {
+    public void stopAllSounds() {
         pendingEffects.clear();
         for (Sound sound : activeEffects) sound.stop();
         activeEffects.clear();
+        sounds = new ArrayList<>();
         playerHorn = null;
     }
 
@@ -291,10 +297,9 @@ public class SoundManager implements InputListener {
         if (bytesFree <= 0) return;//The buffer is too full lets wait till next frame
 
         for (int byteIndex = 0; byteIndex < bytesFree; byteIndex += BYTES_PER_SAMPLE) { //for every sample
-
             double mixedAmplitudes = 0;
             for (int i = 0; i < activeEffects.size(); i++) {//add the active effects
-                mixedAmplitudes += activeEffects.get(i).nextSample(sampleRate);
+                mixedAmplitudes +=  (activeEffects.get(i).nextSample(sampleRate) * masterVolume);
             }
 
             Iterator<Sound> soundIterator = sounds.iterator();
@@ -302,14 +307,14 @@ public class SoundManager implements InputListener {
             while(soundIterator.hasNext()){
                 Sound sound = soundIterator.next();
                 if (sound.isPlaying()){//add the sounds if playing
-                    mixedAmplitudes += sound.nextSample(sampleRate);
+                    mixedAmplitudes += (sound.nextSample(sampleRate) * masterVolume);
                 }else{
                     soundIterator.remove();
                 }
             }
 
 
-            mixedAmplitudes *= masterVolume;//sets master volume
+          //  mixedAmplitudes *= masterVolume;//sets master volume
             short outputSample = (short) (Math.clamp(mixedAmplitudes, -32768, 32767)); //sets master volume since i.e 50% halves the waves amplitude
             //clamps it so we dont ever overflow that will make the sound super off
 

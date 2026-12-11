@@ -43,11 +43,12 @@ public class Main {
     public static void startGame() {
         updateListeners = new EventListenerList();
         gameManager = Methods.instantiate(new GameManager());
+        soundManager = new SoundManager(gameManager.player);
         camera = Methods.instantiate(new Camera(gameManager.player));
         inputManager = new InputManager();
-        soundManager = new SoundManager(gameManager.player);
         inputManager.addListener(gameManager.player);// has to stay here
         inputManager.addListener(soundManager);// handles the horn key
+        inputManager.addListener(renderer.getGameScreen());
         renderer.addKeyListener(inputManager);
     }
 

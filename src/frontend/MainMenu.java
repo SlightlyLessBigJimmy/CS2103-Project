@@ -93,6 +93,9 @@ public class MainMenu extends Screen {
         play.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         play.setSize(200, 30);
         play.addActionListener(e -> {
+            if(Main.soundManager != null){
+                Main.soundManager.stopAllSounds();//Need to stop sounds from a bug
+            }
             frame.setGameState(Renderer.GameState.PLAYING);
         });
         buttons.add(play);

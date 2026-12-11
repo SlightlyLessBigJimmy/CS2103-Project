@@ -39,6 +39,24 @@ public class Renderer extends JFrame {
     }
 
     /**
+     * gets the game screen to add listeners
+     * @return the game screen
+     */
+    public GameScreen getGameScreen() {
+        return gameScreen;
+
+    }
+
+    /**
+     * gets the settings screen to add listeners
+     * @return the settings screen
+     */
+    public SettingsMenu getSettingsScreen() {
+        return settingsMenu;
+
+    }
+
+    /**
      * Sets the gameState to a different gameState and handles the resulting screen changes. Does
      * nothing if the game already had that state
      * @param newVal the desired GameState
@@ -79,7 +97,6 @@ public class Renderer extends JFrame {
         pausedMenu = new PausedMenu(this);
         gameScreen = new GameScreen(this);
         //sets up the menus as a Graph
-        //this has no effect on anything other than our grades
         mainMenu.getsTo.add(settingsMenu);mainMenu.getsTo.add(gameScreen);
         settingsMenu.getsTo.add(mainMenu);
         pausedMenu.getsTo.add(mainMenu);pausedMenu.getsTo.add(gameScreen);
