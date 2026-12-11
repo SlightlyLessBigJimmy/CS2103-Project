@@ -1,7 +1,6 @@
 package frontend;
 
 import backend.GameObject;
-import backend.GlobalUpdate;
 import backend.Transform;
 import backend.Vector3;
 
@@ -10,18 +9,31 @@ import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.io.File;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 
+/**
+ * Sprite associated with a GameObject such as a car or a bush. It contains an Image, a zIndex,
+ * a base rotation, and a reference it's parent gameObject that it can get a position vector from
+ */
 public class Sprite {
     private final GameObject parentObj; // points to the sprites GameObject
     private BufferedImage sprite; //might be good to hold a list of images as one sprite and just render them in order for shadows
-    private int zIndex = 1; //higher draws on top
-    private double rotationOffset = 0; //degrees; use if the image art does not face "up" (+y) at orientation 0
+    private int zIndex; //higher draws on top
+    private double rotationOffset; //degrees; use if the image art does not face "up" (+y) at orientation 0
 
-    public Sprite(String imgFileName, GameObject parentObj) throws IOException {
+    //Every image is decoded from disk once and then copied to every sprite that uses it.
+    //Before this, each sprite (every road segment, bush, pothole...) decoded its own copy, and setImage() re-read the file every call.
+    //Images are modified after loading, so sharing them is not safe. Failed loads are cached as null so they aren't retried every call.
+    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
+
+    /**
+     * basic constructor for Sprite. sets zIndex to one and rotationOffset to zero
+     * @param imgFileName the path to the file where this sprite's image can be found
+     * @param parentObj the gameObject this sprite belongs to
+     */
+    public Sprite(String imgFileName, GameObject parentObj) {
         this(imgFileName, parentObj, 1, 0);
     }
 
@@ -31,7 +43,6 @@ public class Sprite {
      * @param parentObj the GameObject this sprite belongs to
      * @param zIndex the layer this sprite should be drawn on
      * @param rotationOffset the difference between the default orientation of the sprite and the orientation of the image
-     * @throws IOException if the image file cannot be loaded
      */
     public Sprite(String imgFileName, GameObject parentObj, int zIndex, double rotationOffset) {
         this.parentObj = parentObj;
@@ -70,16 +81,18 @@ public class Sprite {
         this.sprite = (BufferedImage)loadImage(imgFileName);
     }
 
-    //Every image is decoded from disk once and then copied to every sprite that uses it.
-    //Before this, each sprite (every road segment, bush, pothole...) decoded its own copy, and setImage() re-read the file every call.
-    //Images are modified after loading, so sharing them is not safe. Failed loads are cached as null so they aren't retried every call.
-    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
 
+    /**
+     * gets a copy of the image at the specified path from the IMAGE_CACHE if it is in the cache,
+     * otherwise adds that image to the cache and then returns a copy
+     * @param imgFileName the file path of the desired image
+     * @return the image in the file
+     */
     private static synchronized Image loadImage(String imgFileName){
         if (IMAGE_CACHE.containsKey(imgFileName)) {
-            BufferedImage oldImage = (BufferedImage) IMAGE_CACHE.get(imgFileName);
-            ColorModel cm = oldImage.getColorModel();
-            return new BufferedImage(cm, oldImage.copyData(null), cm.isAlphaPremultiplied(), null);
+            BufferedImage image = (BufferedImage) IMAGE_CACHE.get(imgFileName);
+            ColorModel cm = image.getColorModel();
+            return new BufferedImage(cm, image.copyData(null), cm.isAlphaPremultiplied(), null);
         }
 
         BufferedImage image = null;
@@ -98,9 +111,13 @@ public class Sprite {
         return new BufferedImage(cm, image.copyData(null), cm.isAlphaPremultiplied(), null);
     }
 
-    //ImageIO often returns image formats (e.g. 16-bit PNGs) that Java2D can only draw through slow software paths.
-    //Converting once to the screen's native format makes every drawImage call afterwards much cheaper.
-    private static BufferedImage toCompatibleImage(BufferedImage src){
+    /**
+     * ImageIO often returns image formats (e.g. 16-bit PNGs) that Java2D can only draw through slow software paths.
+     *     //Converting once to the screen's native format makes every drawImage call afterward much cheaper.
+     * @param src the source Image, which may not be the right type
+     * @return src, or a copy of src in a better image format
+     */
+    private static BufferedImage toCompatibleImage(BufferedImage src) {
         if (GraphicsEnvironment.isHeadless()) return src;
         GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
         if (src.getColorModel().equals(gc.getColorModel(src.getTransparency()))) return src;
