@@ -3,6 +3,9 @@ import backend.Transform;
 import javax.swing.*;
 import java.util.ArrayList;
 
+/**
+ * a custom JPanel that is the paused menu
+ */
 public class PausedMenu extends Screen{
     private final ArrayList<JButton> buttons = new ArrayList<>();
     private final JButton _continue;
