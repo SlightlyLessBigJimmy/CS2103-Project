@@ -74,6 +74,12 @@ public class Hitbox extends Component{
         edgeDisplay.clear();
     }
 
+    /**
+     * Update is called once every frame.
+     *
+     * Iterates over all the hitboxes to make them actually find collisions and triggers,
+     * then executes the queue of collisions and triggers
+     */
     @Override
     public void update() {
         //Uses a queue to avoid a concurrent modification exception when we try to play again
@@ -128,16 +134,30 @@ public class Hitbox extends Component{
         triggerListeners.remove(TriggerListener.class, listener);
     }
 
+    /**
+     * Notifies all the collision listeners
+     * @param e the event to notify with
+     */
     private void onCollision(CollisionEvent e) {
         CollisionListener[] listeners = collisionListeners.getListeners(CollisionListener.class);
         for (CollisionListener listener : listeners) listener.collided(e);
     }
 
+    /**
+     * Notifies all the trigger listeners
+     * @param e the event to notify with
+     */
     private void onTrigger(TriggerEvent e) {
         TriggerListener[] listeners = triggerListeners.getListeners(TriggerListener.class);
         for (TriggerListener listener : listeners) listener.triggered(e);
     }
 
+    /**
+     * Determine if a trigger is overlapping with another hitbox at all
+     * @param other the other hitbox
+     * @param triggerQueue reference to the trigger queue in update().
+     * @return whether or not a trigger event was made.
+     */
     private boolean triggerIntersects2D(Hitbox other, Queue<TriggerEvent> triggerQueue){
         if(hasInsidePoints(new VerticesWorldSpaceIterator(this), other)) {
             triggerQueue.add(new TriggerEvent(this, other));
@@ -154,6 +174,7 @@ public class Hitbox extends Component{
      * Determines this hitbox is colliding with another based on the first edge intersection found, or if a ray from the first point declares the shape
      * is completely inside the other.
      * @param other The other hitbox to check a collision with.
+     * @param collisionQueue the collision queue in update().
      * @throws NoIntersectionException if one shape is strictly inside the other.
      * @return If the hitboxes are colliding, based on a ray of the closest vertex of this hitbox.
      */
@@ -225,6 +246,13 @@ public class Hitbox extends Component{
         return true;
     }
 
+    /**
+     * Calculate the deepest vertex in a hitbox from an edge
+     * @param insideVerts the vertices which actually need to be tested
+     * @param firstPoint Translation from (0,0) because it makes the math easier, but need this to return back
+     * @param intersectionPointsWorldSpace The two points of intersection along the edge
+     * @return the vertex in world space which was deepest in the other hitbox along the colliding edge
+     */
     private Vector3 deepestVertex(ArrayList<Vector3> insideVerts, Vector3 firstPoint, ArrayList<Vector3> intersectionPointsWorldSpace) {
         ArrayList<Vector3> insideVertsRelative = insideVerts.stream().map(vert -> vert.subtract(firstPoint)).collect(Collectors.toCollection(ArrayList::new));
         Vector3 secondPoint = intersectionPointsWorldSpace.getLast().subtract(intersectionPointsWorldSpace.getFirst());
@@ -238,6 +266,12 @@ public class Hitbox extends Component{
         return currentVertex.add(firstPoint);
     }
 
+    /**
+     * Move the parent object to account for overlap in collisions between frames. Determine which object
+     * to move based on the movable field of each hitbox.
+     * @param other the other hitbox in case this isn't movable
+     * @param translation how much to error correct
+     */
     private void translate(Hitbox other, Vector3 translation) {
         if(movable){
             this.translate(translation);
@@ -246,8 +280,20 @@ public class Hitbox extends Component{
         }
     }
 
+    /**
+     * Move the parent object to account for overlap in collisions between frames
+     * @param translation how much error to account for.
+     */
     private void translate(Vector3 translation) {this.parentObject.transform.position = this.parentObject.transform.position.add(translation);}
 
+    /**
+     * Add to the collision queue, its slightly more visually pleasing to extract this than do it in intersects2D
+     * @param a the first hitbox
+     * @param b the second hitbox
+     * @param point where they intersected in world space
+     * @param normal the normal to the edge of collision
+     * @param queue the collision queue, needed a reference to pass
+     */
     private void doCollision(Hitbox a, Hitbox b, Vector3 point, Vector3 normal, Queue<CollisionEvent> queue) {
         queue.add(new CollisionEvent(a, a.vertexLocalSpace(point), b, b.vertexLocalSpace(point), normal.normalized()));
     }
@@ -465,7 +511,7 @@ public class Hitbox extends Component{
      * @param blacklist a list of hitboxes and/or objects that should be ignored by the raycast.
      * @return a RaycastResult storing information about the cast.
      */
-    public static RaycastResult rayCast(Vector3 origin, Vector3 direction, double maxDistance, ArrayList<Object> blacklist){
+    public static Hitbox rayCast(Vector3 origin, Vector3 direction, double maxDistance, ArrayList<Object> blacklist){
         direction = direction.normalized().multiply(maxDistance);
         ArrayList<Hitbox> hits = new ArrayList<>();
         for(Hitbox hitbox : hitboxes) {
@@ -494,9 +540,7 @@ public class Hitbox extends Component{
         }
 
         if (closestHit != null){
-            RaycastResult result = new RaycastResult();
-            result.hit = closestHit;
-            return result;
+            return closestHit;
         }
         return null;
     }
