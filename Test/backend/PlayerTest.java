@@ -1,3 +1,4 @@
+package backend;
 
 import backend.Player;
 import org.junit.jupiter.api.Test;
