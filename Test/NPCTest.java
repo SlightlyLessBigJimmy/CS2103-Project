@@ -1,6 +1,5 @@
-package backend;
-
 import Main.Main;
+import backend.*;
 import org.junit.jupiter.api.Test;
 
 class NPCTest {
