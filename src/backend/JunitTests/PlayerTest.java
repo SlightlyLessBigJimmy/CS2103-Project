@@ -1,5 +1,6 @@
 /*
-package backend;
+package backend.JunitTests;
+import backend.Player;
 import org.junit.jupiter.api.Test;
 
 class PlayerTest {

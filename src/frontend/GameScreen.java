@@ -17,6 +17,7 @@ import java.util.Comparator;
  * Custom JPanel that handles the rendering of the gameplay.
  */
 public class GameScreen extends Screen {
+    public ArrayList<Screen> getsTo = new ArrayList<>(2);
     private Color backgroundColor = new Color(48, 95, 12);
     private double basePxPerGameUnit;//informs how big GameObjects appear on the screen
     private static final double GAME_UNITS_TALL = 40; //arbitrary number of game units from bottom to top of the screen
@@ -252,7 +253,7 @@ public class GameScreen extends Screen {
         retry.setLocation(getWidth() / 2 - 100, getHeight() / 2 - 15);
         retry.setSize(200, 30);
         retry.addActionListener(e -> {
-            Main.renderer.setGameState(Renderer.GameState.PLAYING);
+            Main.startGame();
         });
         add(retry);
 

@@ -5,11 +5,20 @@ package backend;
  * The component must destroy itself when its parent does to prevent memory leaking.
  */
 public abstract class Component implements GlobalUpdate{
+    protected final GameObject parentObject;
     boolean active = true;
+
+    public Component(GameObject parentObject){
+        this.parentObject = parentObject;
+    }
 
     /**
      * Called once when the GameObject this component is attached to is destroyed.
      * Components that register themselves anywhere static must unregister here, or they will never be garbage collected.
      */
     void onDestroy() {}
+
+    public GameObject getParentObject(){
+        return this.parentObject;
+    }
 }

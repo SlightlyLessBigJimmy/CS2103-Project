@@ -10,6 +10,8 @@ import java.util.ArrayList;
  * main menu screen or the gameplay screen
  */
 public abstract class Screen extends JPanel {
+    //a list of all the other screens that can be accessed from this one
+    public ArrayList<Screen> getsTo;
     /**
      * shows this screen
      */

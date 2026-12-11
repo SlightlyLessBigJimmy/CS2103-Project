@@ -1,8 +1,6 @@
 package backend;
 
 public class RigidBody extends Component {
-    private final GameObject gameObject;
-
     protected double angularVelocity;
     protected Vector3 linearVelocity;
     protected double linearDrag = 0;
@@ -20,17 +18,17 @@ public class RigidBody extends Component {
 
     public RigidBody(GameObject gameObject){
         //Initialize the rigidBody to its parent backend.GameObject
-        this.gameObject = gameObject;
+        super(gameObject);
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
-        this.gameObject.addComponent(this);
+        this.parentObject.addComponent(this);
     }
 
     /**
      * Dummy rigid body for physics that require rigidbodies on objects that were not given one.
      */
     public RigidBody(){
-        this.gameObject = new GameObject();
+        this(new GameObject());
         this.linearVelocity = new Vector3();
         this.angularVelocity = 0;
         this.setMass(1);
@@ -57,7 +55,7 @@ public class RigidBody extends Component {
 
         linearVelocity = linearVelocity.multiply(Math.exp(-linearDrag * Timing.deltaTime()));
 
-        gameObject.transform.position = gameObject.transform.position.add(linearVelocity.multiply(Timing.deltaTime()));
+        parentObject.transform.position = parentObject.transform.position.add(linearVelocity.multiply(Timing.deltaTime()));
 
         forceAccumulator = new Vector3(); //TODO: This method makes instantaneous forces less impactful at higher frame rates.
     }
@@ -69,7 +67,7 @@ public class RigidBody extends Component {
 
         // If the angle for the object was marked this frame, set it to that. Otherwise, proceed with angular physics.
         if (!Double.isNaN(rotationTarget)) {
-            gameObject.transform.orientation = rotationTarget;
+            parentObject.transform.orientation = rotationTarget;
             angularVelocity = 0;
             torqueAccumulator = 0;
             rotationTarget = Double.NaN;
@@ -79,7 +77,7 @@ public class RigidBody extends Component {
         angularVelocity += (torqueAccumulator * inverseInertia) * Timing.deltaTime();
         angularVelocity *= Math.exp(-angularDrag * Timing.deltaTime());
 
-        gameObject.transform.orientation = ((gameObject.transform.orientation + angularVelocity * Timing.deltaTime()) % 360 + 360) % 360;//wrap around to 0-360
+        parentObject.transform.orientation = ((parentObject.transform.orientation + angularVelocity * Timing.deltaTime()) % 360 + 360) % 360;//wrap around to 0-360
 
         torqueAccumulator = 0; //TODO: This method makes instantaneous forces less impactful at higher frame rates.
     }
@@ -183,6 +181,6 @@ public class RigidBody extends Component {
     }
 
     public Vector3 getCenter(){
-        return this.gameObject.transform.position;
+        return this.parentObject.transform.position;
     }
 }
