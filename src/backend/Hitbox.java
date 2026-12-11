@@ -30,11 +30,24 @@ public class Hitbox extends Component{
     private final ArrayList<GameObject> edgeDisplay = new ArrayList<>();
 
     //region constructors
+    /**
+     * Make a new Hitbox with a given list of vertices and a GameObject to attach to. Assumes the hitbox is movable and is not a trigger.
+     * @param vertices
+     * @param parentObject
+     */
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
         this(vertices, parentObject, true, false);
     }
 
+    /**
+     * Make a new Hitbox with a given list of vertices for a GameObject. Here you can declare if it can be moved by collisions or if it's a trigger.
+     * @param vertices the vertices of the hitbox.
+     * @param parentObject the GameObject which this Hitbox is a child of.
+     * @param movable Whether this Hitbox can be moved by collisions.
+     * @param isTrigger Whether this Hitbox is detection only.
+     */
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject, boolean movable, boolean isTrigger) {
+        super(parentObject);
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
         this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
         this.parentObject = parentObject;
@@ -63,14 +76,20 @@ public class Hitbox extends Component{
 
     @Override
     public void update() {
+        //Uses a queue to avoid a concurrent modification exception when we try to play again
+        Queue<CollisionEvent> collisionQueue = new Queue<>();
+        Queue<TriggerEvent> triggerQueue = new Queue<>();
 
         for(Hitbox hitbox : hitboxes) {
             if(hitbox == this) continue;
             try{
-                if(isTrigger) this.triggerIntersects2D(hitbox);
-                else this.intersects2D(hitbox);
+                if(isTrigger) this.triggerIntersects2D(hitbox, triggerQueue);
+                else this.intersects2D(hitbox, collisionQueue);
             } catch (Exception _) {}
         }
+
+        while(collisionQueue.peek() != null) onCollision(collisionQueue.poll());
+        while(triggerQueue.peek() != null) onTrigger(triggerQueue.poll());
 
         displayVertices();
         displayEdges();
@@ -119,13 +138,13 @@ public class Hitbox extends Component{
         for (TriggerListener listener : listeners) listener.triggered(e);
     }
 
-    private boolean triggerIntersects2D(Hitbox other){
+    private boolean triggerIntersects2D(Hitbox other, Queue<TriggerEvent> triggerQueue){
         if(hasInsidePoints(new VerticesWorldSpaceIterator(this), other)) {
-            onTrigger(new TriggerEvent(this, other));
+            triggerQueue.add(new TriggerEvent(this, other));
             return true;
         }
         if(hasInsidePoints(new VerticesWorldSpaceIterator(other), this)) {
-            onTrigger(new TriggerEvent(this, other));
+            triggerQueue.add(new TriggerEvent(this, other));
             return true;
         }
         return false;
@@ -138,9 +157,9 @@ public class Hitbox extends Component{
      * @throws NoIntersectionException if one shape is strictly inside the other.
      * @return If the hitboxes are colliding, based on a ray of the closest vertex of this hitbox.
      */
-    public boolean intersects2D(Hitbox other) throws NoIntersectionException {
+    public boolean intersects2D(Hitbox other, Queue<CollisionEvent> collisionQueue) throws NoIntersectionException {
         if (filterFar(this, other)) return false;
-        if(this.isTrigger) return triggerIntersects2D(other);
+        if(this.isTrigger) throw new IllegalArgumentException("Shouldn't call intersects2D with a trigger! Use triggerIntersects2D instead");
         if(other.isTrigger) return false; //If this wasn't a trigger, it shouldn't be the one triggering trigger events, the trigger should be
 
         //Create the vertices and edges of this hitbox
@@ -201,7 +220,7 @@ public class Hitbox extends Component{
 
         this.translate(other, normal);
 
-        doCollision(this, other, deepestVertex, normal);
+        doCollision(this, other, deepestVertex, normal, collisionQueue);
 
         return true;
     }
@@ -229,10 +248,8 @@ public class Hitbox extends Component{
 
     private void translate(Vector3 translation) {this.parentObject.transform.position = this.parentObject.transform.position.add(translation);}
 
-    private void doCollision(Hitbox a, Hitbox b, Vector3 point, Vector3 normal) {
-        onCollision(
-                new CollisionEvent(a, a.vertexLocalSpace(point), b, b.vertexLocalSpace(point), normal.normalized())
-        );
+    private void doCollision(Hitbox a, Hitbox b, Vector3 point, Vector3 normal, Queue<CollisionEvent> queue) {
+        queue.add(new CollisionEvent(a, a.vertexLocalSpace(point), b, b.vertexLocalSpace(point), normal.normalized()));
     }
 
     /**
@@ -501,21 +518,19 @@ public class Hitbox extends Component{
         Component rigidBody = this.parentObject.findComponent(ComponentReference.RIGIDBODY);
         return rigidBody != null ? (RigidBody) rigidBody : new RigidBody();
     }
-
-    public GameObject getParentObject(){
-        return this.parentObject;
-    }
-
-    public void setMovable(boolean movable) {
-        this.movable = movable;
-    }
-
     //region debug displays
+
+    /**
+     * Display just the corners of all hitboxes if the debug boolean is true.
+     */
     private void displayVertices(){
         if(!displayVertices) return;
         syncDebugMarkers(verticesDisplay, verticesWorldSpace(this));
     }
 
+    /**
+     * Display the edges of all hitboxes if the debug boolean is true.
+     */
     private void displayEdges(){
         if(!displayEdges) return;
 
@@ -571,7 +586,7 @@ public class Hitbox extends Component{
         public Vector3 next() {
             if (!hasNext()) throw new NoSuchElementException("No more vertices in this hitbox.");
             Vector3 vert = hitbox.vertices.get(index++);
-            vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
+            vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling
             vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
             return vert.add(hitbox.parentObject.transform.position);
         }
