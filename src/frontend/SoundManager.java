@@ -226,7 +226,7 @@ public class SoundManager implements InputListener {
     //the player pressed or released a key
     @Override
     public void onAction(String action, boolean pressed) {
-        if (action.equals("honk")) {
+        if (action.equals("h")) {
             if (pressed) startHorn();
             else stopHorn();
         }
