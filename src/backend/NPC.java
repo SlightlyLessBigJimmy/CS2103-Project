@@ -6,6 +6,7 @@ public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
     private final double despawnDistance;
     private static boolean hardMode = (int)(Math.random()*10)==9;
+    public double[] lanes = Main.gameManager.worldGenManager.lanes;
 
     /**
      * makes a new NPC car on the road that will drive constantly at its assigned maxSpeed and correct itself if driving off the lanes
@@ -36,7 +37,6 @@ public class NPC extends Car implements GlobalUpdate{
      */
     private double findClosestLane(){
         double x = transform.position.x;
-        double[] lanes = Main.gameManager.worldGenManager.lanes;
 
         double closest = lanes[0];
         double minDiff = Math.abs(lanes[0] - x);
