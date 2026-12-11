@@ -20,6 +20,7 @@ public class GameManager implements GlobalUpdate {
      * Create the player and begin world generation.
      */
     public void start(){
+        System.out.println("GameStarted");
         //Create the player
         player = Methods.instantiate(new Player());
         player.transform.size = new Vector3(5, 9,1);
