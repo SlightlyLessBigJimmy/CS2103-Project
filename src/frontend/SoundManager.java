@@ -4,17 +4,13 @@ import backend.Player;
 import backend.Vector3;
 
 import javax.sound.sampled.*;
-import java.io.File;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
+
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 
 public class SoundManager implements InputListener {
@@ -58,7 +54,7 @@ public class SoundManager implements InputListener {
     private Sound engine;                                                  // the looping engine sound
     private final Map<SoundEffect, Sound> effectTemplates = new EnumMap<>(SoundEffect.class); //loaded once, copied to play
     private final List<Sound> activeEffects = new ArrayList<>();           // one shot sounds currently playing
-    private final Queue<Sound> pendingEffects = new ConcurrentLinkedQueue<>(); //sounds asked to play since the last update
+    private final GenericQueue<Sound> pendingEffects = new GenericQueue<>(); //sounds asked to play since the last update
     private Sound playerHorn;
 
     public SoundManager(Player player) {
@@ -75,9 +71,6 @@ public class SoundManager implements InputListener {
         sounds.add(sound);
     }
 
-    private void checkSounds() {
-        sounds.removeIf(sound -> !sound.isPlaying());//remove sound if it is not playing
-    }
 
     /**
      *
@@ -273,11 +266,18 @@ public class SoundManager implements InputListener {
             for (int i = 0; i < activeEffects.size(); i++) {//add the active effects
                 mixedAmplitudes += activeEffects.get(i).nextSample(sampleRate);
             }
-            for (Sound sound : sounds) {//add the sounds if playing
-                if (sound.isPlaying()){
+
+            Iterator<Sound> soundIterator = sounds.iterator();
+
+            while(soundIterator.hasNext()){
+                Sound sound = soundIterator.next();
+                if (sound.isPlaying()){//add the sounds if playing
                     mixedAmplitudes += sound.nextSample(sampleRate);
+                }else{
+                    soundIterator.remove();
                 }
             }
+
 
             mixedAmplitudes *= masterVolume;//sets master volume
             short outputSample = (short) (Math.clamp(mixedAmplitudes, -32768, 32767)); //sets master volume since i.e 50% halves the waves amplitude

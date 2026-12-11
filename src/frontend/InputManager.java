@@ -2,14 +2,13 @@ package frontend;
 
 import java.util.*;
 import java.awt.event.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 //This class handles the inputs by probing each listener
 public class InputManager extends KeyAdapter{
     //a record is like a class that only holds data its a shorthand form of creating a data 'record'
     private record Event(int keyCode, boolean isPressed) {}
     //this holds all the events pressed since the last frame
-    private final Queue<Event> pendingQueue = new ConcurrentLinkedQueue<>();
+    private final GenericQueue<Event> pendingQueue = new GenericQueue<Event>();
     //all the bindings via their int keycode and the action associated; CANT DOUBLE BIND
     private final Map<Integer, String> bindings = new HashMap<>();
     //All actions that have not been released since last frame
