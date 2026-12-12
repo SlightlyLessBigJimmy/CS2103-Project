@@ -35,7 +35,6 @@ public class Renderer extends JFrame {
      */
     public GameState getGameState() {
         return gameState;
-
     }
 
     /**
@@ -44,7 +43,6 @@ public class Renderer extends JFrame {
      */
     public GameScreen getGameScreen() {
         return gameScreen;
-
     }
 
     /**
@@ -53,7 +51,6 @@ public class Renderer extends JFrame {
      */
     public SettingsMenu getSettingsScreen() {
         return settingsMenu;
-
     }
 
     /**

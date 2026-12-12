@@ -92,6 +92,7 @@ public class GameScreen extends Screen implements InputListener {
     public void renderNextFrame(ArrayList<Sprite> renderableSprites, Transform camera) {
         //should handle window resizing? unfortunately the rest of the rendering process doesn't resize at the moment
         if(getWidth() > 0 && getHeight() > 0 && backBuffer.getWidth() != getWidth() || backBuffer.getHeight() != getHeight()) {
+            basePxPerGameUnit = (double) this.getHeight() / GAME_UNITS_TALL;//if the window resizes this should change
             backBuffer = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_4BYTE_ABGR);
         }
 
@@ -329,13 +330,10 @@ public class GameScreen extends Screen implements InputListener {
 
     @Override
     public void onAction(String action, boolean pressed) {
-        switch (action){
-            case "esc" ->{
-                if (pressed) {
-                    Main.renderer.setGameState(Renderer.GameState.PAUSED);
-                }
+        if (action.equals("esc")) {
+            if (pressed) {
+                Main.renderer.setGameState(Renderer.GameState.PAUSED);
             }
-            default -> {}
         }
     }
 }
