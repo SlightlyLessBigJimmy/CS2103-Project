@@ -46,8 +46,8 @@ class TransformTest {
         assertNotSame(original.position, copy.position);
         assertNotSame(original.size, copy.size);
 
-        copy.position.x = 99;
-        copy.size.x = 99;
+        copy.position = new Vector3(99, copy.position.y, copy.position.z);
+        copy.size = new Vector3(99, copy.size.y, copy.size.z);
         assertEquals(1.0, original.position.x);
         assertEquals(4.0, original.size.x);
     }
