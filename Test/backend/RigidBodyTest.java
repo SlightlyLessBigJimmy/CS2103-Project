@@ -23,9 +23,9 @@ class RigidBodyTest {
     @Test
     void getCenter1() {
         GameObject g = new GameObject();
-        //g.transform.position = new Vector3(1, 2, 3);
+        g.getTransform().position = new Vector3(1, 2, 3);
         RigidBody rb = new RigidBody(g);
-       // assertSame(g.transform.position, rb.getCenter());
+        assertSame(g.getTransform().position, rb.getCenter());
     }
 
     @Test
@@ -152,9 +152,9 @@ class RigidBodyTest {
         rb.linearDrag = 0;
         rb.addForce(new Vector3(10,0,0));
         rb.update();
-        assertEquals(10.0, rb.parentObject.transform.position.x);
+        assertEquals(10.0, rb.parentObject.getTransform().position.x);
         rb.update();
-        assertEquals(20.0, rb.parentObject.transform.position.x);
+        assertEquals(20.0, rb.parentObject.getTransform().position.x);
     }
 
     @Test
@@ -163,9 +163,9 @@ class RigidBodyTest {
         rb.angularDrag = 0;
         rb.addTorque(10);
         rb.update();
-        assertEquals(10, rb.parentObject.transform.orientation);
+        assertEquals(10, rb.parentObject.getTransform().orientation);
         rb.update();
-        assertEquals(20, rb.parentObject.transform.orientation);
+        assertEquals(20, rb.parentObject.getTransform().orientation);
     }
 
     @Test
@@ -174,11 +174,11 @@ class RigidBodyTest {
         rb.linearDrag = 0;
         rb.addForce(new Vector3(10,0,0));
         rb.update();
-        assertEquals(10.0, rb.parentObject.transform.position.x);
+        assertEquals(10.0, rb.parentObject.getTransform().position.x);
 
         rb.linearDrag = 1;
         rb.update();
-        assertEquals(10 + (10 * Math.exp(-1)), rb.parentObject.transform.position.x);
+        assertEquals(10 + (10 * Math.exp(-1)), rb.parentObject.getTransform().position.x);
     }
 
 

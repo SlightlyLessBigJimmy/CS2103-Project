@@ -9,9 +9,13 @@ class CameraTest {
     void carYAtSpecificValueShouldHaveCameraBeAtCertainValue(){
         Car car = Methods.instantiate(new Car());
         var cam = Methods.instantiate(new Camera(car));
-        car.transform.position.y = 2000;
+        car.getTransform().position = new Vector3(
+                car.getTransform().position.x,
+                2000,
+                0
+        );
         cam.lateUpdate();
-        assert cam.transform.position.y == 2010;
+        assert cam.getTransform().position.y == 2010;
     }
 
 
