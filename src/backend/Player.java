@@ -5,6 +5,9 @@ import frontend.InputListener;
 import frontend.Renderer;
 import frontend.SoundManager;
 
+/**
+ * A class representing the player, adding the functionality of input-based movement to the car and camera.
+ */
 public class Player extends Car implements InputListener {
     public boolean isAlive = true;
     private boolean wPressed = false;
@@ -12,7 +15,6 @@ public class Player extends Car implements InputListener {
     private boolean dPressed = false;
     private boolean aPressed = false;
     private int cameraSwitch = -1;
-    private boolean switchReleased = true;
 
     /**
      * Handles user inputs
@@ -67,13 +69,14 @@ public class Player extends Car implements InputListener {
             updateInputs(accelerationInput, steeringInput);
 
             Main.camera.switchCameraPerspective(cameraSwitch);
-            switchReleased = false;
             cameraSwitch = -1;
             super.update();
         }
     }
 
-    //exclusively meant for PlayerTest
+    /**
+     * Used exclusively to enable testing in PlayerTest.java
+     */
     public void testingUpdate(){
         if(isAlive){
             int steeringInput;
@@ -96,10 +99,5 @@ public class Player extends Car implements InputListener {
             updateInputs(accelerationInput, steeringInput);
         }
     }
-
-    public Boolean isAccelerating(){
-        return wPressed;
-    }
-
 }
 

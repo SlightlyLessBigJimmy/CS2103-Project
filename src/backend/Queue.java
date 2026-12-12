@@ -16,6 +16,10 @@ public class Queue<T> {
         private final T data;
         private Node<T> next;
 
+        /**
+         * A single element in the queue
+         * @param data the data of the element which will be read when the element is polled
+         */
         public Node(T data) {
             this.data = data;
         }

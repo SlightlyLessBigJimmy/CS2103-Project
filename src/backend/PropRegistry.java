@@ -6,7 +6,14 @@ import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.function.Supplier;
 
+/**
+ * A registry of all the game props. The WorldGenManager uses this to
+ * randomly pick props to populate each side of the road as it generates new chunks.
+ */
 public final class PropRegistry {
+    /**
+     * The categories of road areas props can spawn in.
+     */
     public enum Category {LANE, GRASS, ROAD}
 
     private static final List<Supplier<GameObject>> lane  = new ArrayList<>();
@@ -28,6 +35,11 @@ public final class PropRegistry {
 
     }
 
+    /**
+     * Gets the list of prop suppliers registered for the given category.
+     * @param c the category to get the list of props for.
+     * @return the list of prop suppliers for that category.
+     */
     private static List<Supplier<GameObject>> listFor(Category c) {
         return switch (c) {
             case LANE -> lane;

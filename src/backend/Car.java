@@ -218,9 +218,13 @@ public class Car extends GameObject implements CollisionListener{
         temporaryDriftTimer = duration;
     }
 
+    /**
+     * Deal damage to the car when it collides based on its speed.
+     * @param e collision data
+     */
     @Override
     public void collided(CollisionEvent e){
-        GameObject hitObject = e.source.getParentObject();
+        GameObject hitObject = e.source.getParentObject() == this ? e.source.getParentObject() : e.other.getParentObject();
         if (hitObject == this){
             if(!crashDebounce){
                 crashTimer = 4;

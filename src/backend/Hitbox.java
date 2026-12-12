@@ -8,6 +8,9 @@ import javax.swing.table.TableRowSorter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * A class representing a closed shape with vertices which can detect intersections, which is always a child of a GameObject.
+ */
 public class Hitbox extends Component{
     private static final ArrayList<Hitbox> hitboxes = new ArrayList<>();
 

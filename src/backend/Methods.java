@@ -6,9 +6,18 @@ import java.util.List;
 import java.util.Random;
 import java.util.Vector;
 
-public class Methods {//this name is really stupid but idk what to call this
-    //this class is just a spot to put all our math functions that might be needed anywhere and don't fit in one class.
+/**
+ * A class which holds extraneous static methods which don't belong elsewhere for organization purposes.
+ */
+public class Methods {
 
+    /**
+     * Estimate a point between two points assuming a constant rate of change.
+     * @param start the beginning point, at t = 0
+     * @param end the ending point, at t = 1
+     * @param t the t to estimate the value of the function at.
+     * @return the estimation based on the given values of the value at t.
+     */
     public static double lerp(double start, double end, double t){
         return start + (end - start) * t;
     }

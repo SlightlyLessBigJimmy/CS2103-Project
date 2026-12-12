@@ -132,7 +132,7 @@ class RigidBodyTest {
     void magnitude1() {
         RigidBody rb = new RigidBody();
         rb.addImpulse(new Vector3(3, 4, 0));
-        assertEquals(5.0, rb.getMagnitude());
+        assertEquals(5.0, rb.getSpeed());
     }
 
     @Test

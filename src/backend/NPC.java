@@ -2,6 +2,9 @@ package backend;
 import Main.Main;
 import frontend.Sprite;
 
+/**
+ * A non-player car which automatically aligns itself to the closest lane and drives forward as long as it is alive.
+ */
 public class NPC extends Car implements GlobalUpdate{
     private final double maxSpeed;
     private final double despawnDistance;
