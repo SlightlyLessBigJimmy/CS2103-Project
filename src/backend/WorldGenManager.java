@@ -17,8 +17,6 @@ public class WorldGenManager implements GlobalUpdate {
     private ArrayList<RoadSegment> mapSegments = new ArrayList<RoadSegment>();
     private int numOfSegments = 7; //the number of segments to keep loaded at a given time
 
-    //TODO: this is like a really stupid way of determining where to put what props...
-    // but since the road is one sprite idk what else to do, please give ideas
     private double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
 
 
@@ -119,8 +117,6 @@ public class WorldGenManager implements GlobalUpdate {
         private WorldGenManager manager;
         public ArrayList<GameObject> props = new ArrayList<>();//objects that should be spawned with each road segment, and destroyed with them too.
 
-        //TODO: this is like a really stupid way of determining where to put what props...
-        // but since the road is one sprite idk what else to do, please give ideas
 
         /**
          * Adds a prop to this segment's list, so it will be destroyed when the segment unloads.

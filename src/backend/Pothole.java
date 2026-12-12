@@ -11,7 +11,7 @@ public class Pothole extends GameObject implements TriggerListener {
 
     private double impulseMultiplier = 100;
     public Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.2, 3), this, false, true);
-    private boolean debouce = false;
+    private boolean debounce = false;
     private double debounceTimer = 0;
 
     /**
@@ -34,7 +34,7 @@ public class Pothole extends GameObject implements TriggerListener {
             debounceTimer -= Timing.deltaTime();
         }
         else {
-            debouce = false;
+            debounce = false;
         }
     }
 
@@ -46,7 +46,7 @@ public class Pothole extends GameObject implements TriggerListener {
     @Override
     public void triggered(TriggerEvent e){
 
-        if(debouce) return;
+        if(debounce) return;
 
         GameObject parent = e.source.getParentObject();
         GameObject other = e.other.getParentObject();
@@ -60,7 +60,7 @@ public class Pothole extends GameObject implements TriggerListener {
                 Main.soundManager.play(SoundManager.SoundEffect.CRASH);
             }
 
-            debouce = true;
+            debounce = true;
             debounceTimer = 4;
         }
     }

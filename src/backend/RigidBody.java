@@ -64,7 +64,7 @@ public class RigidBody extends Component {
 
         parentObject.getTransform().position = parentObject.getTransform().position.add(linearVelocity.multiply(Timing.deltaTime()));
 
-        forceAccumulator = new Vector3(); //TODO: This method makes instantaneous forces less impactful at higher frame rates.
+        forceAccumulator = new Vector3();
     }
 
     /**
@@ -86,7 +86,7 @@ public class RigidBody extends Component {
 
         parentObject.getTransform().orientation = ((parentObject.getTransform().orientation + angularVelocity * Timing.deltaTime()) % 360 + 360) % 360;//wrap around to 0-360
 
-        torqueAccumulator = 0; //TODO: This method makes instantaneous forces less impactful at higher frame rates.
+        torqueAccumulator = 0;
     }
 
     /**
