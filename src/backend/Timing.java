@@ -1,5 +1,8 @@
 package backend;
 
+/**
+ * A class which is updated every frame to hold the change in time since the last frame, which helps normalize physics across devices.
+ */
 public class Timing{
 
     private static long lastFrameTime = System.nanoTime();

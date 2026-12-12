@@ -29,6 +29,10 @@ public class Camera extends GameObject{
         createCameraGraphEdges();
     }
 
+    /**
+     * Based on the arrow input, and if it's been a sufficient length of time since the last press, change the camera position.
+     * @param input The camera change input
+     */
     public void switchCameraPerspective(int input) {
         int debounce = 20;
         switch (input) {
@@ -82,14 +86,18 @@ public class Camera extends GameObject{
 
         Vector3 newOffset = cameraOffset();
         currentOffset = new Vector3(
-                Methods.lerp(currentOffset.x, newOffset.x, 0.2),
-                Methods.lerp(currentOffset.y, newOffset.y, 0.2),
+                Methods.lerp(currentOffset.x, newOffset.x, 0.1),
+                Methods.lerp(currentOffset.y, newOffset.y, 0.1),
                 0);
         this.transform.position = this.transform.position.add(currentOffset);
 
         cooldown = (long) (cooldown - Timing.deltaTime());
     }
 
+    /**
+     * Determine the offset the camera should receive based on the state.
+     * @return The offset to add to the camera
+     */
     private Vector3 cameraOffset() {
         double offset = 25;
         Vector3 offsetDirection = new Vector3();
@@ -107,6 +115,9 @@ public class Camera extends GameObject{
         return offsetDirection;
     }
 
+    /**
+     * Initialize the graph with all of its necessary nodes and edges so they are connected correctly between different key presses.
+     */
     private void createCameraGraphEdges(){
         //ArrayLists have a length of 4. 0 is up, 1 is down, 2 is left, 3 is right
 
@@ -175,6 +186,9 @@ public class Camera extends GameObject{
     }
 }
 
+/**
+ * The legal positions of the camera relative to its normal position.
+ */
 enum CameraState{
     TrackTopLeft, TrackAhead, TrackTopRight,
     TrackLeft,   NormalTracking, TrackRight,
@@ -188,20 +202,37 @@ enum CameraState{
 class Graph<CameraState> {
     private final Map<CameraState, List<CameraState>> adjacencyList;
 
+    /**
+     * Create a graph of CameraStates.
+     */
     public Graph() {
         adjacencyList = new HashMap<>();
     }
 
+    /**
+     * Add a key to the graph's map, which points to an arraylist
+     * @param node the key to add if it doesn't exist already.
+     */
     public void addNode(CameraState node) {
         if(!adjacencyList.containsKey(node)) adjacencyList.put(node, new ArrayList<>());
     }
 
+    /**
+     * Creates a pointer from one node to another.
+     * @param from the node which gains a reference to the other
+     * @param to the node to give from a reference to
+     */
     public void addEdge(CameraState from, CameraState to) {
         if (!adjacencyList.containsKey(from)) addNode(from);
         if (!adjacencyList.containsKey(to)) addNode(to);
         adjacencyList.get(from).add(to);
     }
 
+    /**
+     * Get all the nodes which the passed node can access
+     * @param node the node to check the neighbors of
+     * @return a list of the neighbors of the given node
+     */
     public List<CameraState> getNeighbors(CameraState node) {
         return adjacencyList.get(node);
     }

@@ -2,6 +2,9 @@ package backend;
 
 import java.util.ArrayList;
 
+/**
+ * A class which represents a vector with 3 components as well as most of its typical operations.
+ */
 public class Vector3{
     public double x;
     public double y;
@@ -210,11 +213,20 @@ public class Vector3{
         return this.magnitude() < magnitude ? this : this.normalized().multiply(magnitude);
     }
 
+    /**
+     * Make Vector3 print out as coordinates instead of a pointer to memory.
+     * @return a string representation of the Vector3 as a point in 3D coordinates.
+     */
     @Override
     public String toString(){
         return "(" + x + ", " + y + ", " + z + ")";
     }
 
+    /**
+     * Compare two Vector3s for value equality.
+     * @param other The other Vector3 to compare to
+     * @return whether the values in each vector are exactly the same.
+     */
     public boolean equals(Vector3 other){
         return(
             this.x == other.x &&

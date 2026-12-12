@@ -2,6 +2,9 @@ package backend;
 
 import java.util.EventObject;
 
+/**
+ * An object which stores event data of a trigger to be passed during a collision to listeners.
+ */
 public class TriggerEvent extends EventObject {
     final Hitbox source; //The source
     final Hitbox other; //The other hitbox

@@ -8,6 +8,10 @@ public abstract class Component implements GlobalUpdate{
     protected final GameObject parentObject;
     boolean active = true;
 
+    /**
+     * When creating a new component, declare its parent GameObject.
+     * @param parentObject the GameObject which this component is a child of.
+     */
     public Component(GameObject parentObject){
         this.parentObject = parentObject;
     }
@@ -18,6 +22,10 @@ public abstract class Component implements GlobalUpdate{
      */
     void onDestroy() {}
 
+    /**
+     * Get the parent object of the component.
+     * @return The parent object of the component.
+     */
     public GameObject getParentObject(){
         return this.parentObject;
     }

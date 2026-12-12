@@ -277,7 +277,7 @@ public class GameScreen extends Screen implements InputListener {
         //update finger math
         fingerX = getWidth()-speedDial.getWidth()-10  + (speedDial.getWidth()/2)  + 60;
         fingerY = getHeight()-speedDial.getHeight()-10  + (speedDial.getHeight()/2) + 30;
-        double speed = Main.gameManager.player.rigidBody.getMagnitude();
+        double speed = Main.gameManager.player.rigidBody.getSpeed();
         //we will find the ratio 0-1 and that is where our finger will point
         double ratio = speed/100;
         ratio = Math.clamp(ratio,0,1);

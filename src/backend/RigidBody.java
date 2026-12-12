@@ -1,5 +1,8 @@
 package backend;
 
+/**
+ * An object which will always be a child of a GameObject, which enables physics calculations every frame for its parent.
+ */
 public class RigidBody extends Component {
     protected double angularVelocity;
     protected Vector3 linearVelocity;
@@ -16,6 +19,10 @@ public class RigidBody extends Component {
 
     private double rotationTarget = Double.NaN;
 
+    /**
+     * Create a RigidBody with a parent GameObject and default values.
+     * @param gameObject the parent GameObject this RigidBody should be connected to.
+     */
     public RigidBody(GameObject gameObject){
         //Initialize the rigidBody to its parent backend.GameObject
         super(gameObject);
@@ -117,6 +124,10 @@ public class RigidBody extends Component {
         return 1.0 / inverseMass;
     }
 
+    /**
+     * Get the rotational inertia of this object.
+     * @return the rotation inertia of this object.
+     */
     public double getInertia() {
         return inverseInertia == 0 ? Double.POSITIVE_INFINITY : 1/inverseInertia;
     }
@@ -161,6 +172,12 @@ public class RigidBody extends Component {
         angularVelocity += impulse * inverseInertia;
     }
 
+    /**
+     * Add an impulse to a point on the RigidBody, allowing it to receive linear and angular momentum from just one input.
+     * @param impulse the strength and direction of the impulse to add.
+     * @param location What point in the RigidBody's local space to add the impulse to.
+     * @param _normal The normal to the edge of the impulse.
+     */
     public void addLocationalImpulse(Vector3 impulse, Vector3 location, Vector3 _normal) {
         //All impulse gets added to linear because that's how physics works
         addImpulse(impulse);
@@ -176,10 +193,19 @@ public class RigidBody extends Component {
         rotationTarget = ((orientation % 360) + 360) % 360;
     }
 
-    public double getMagnitude(){
+    /**
+     * Get the speed of this RigidBody.
+     * @return the linear speed of this RigidBody.
+     */
+    public double getSpeed(){
         return linearVelocity.magnitude();
     }
 
+    /**
+     * Assumes the parent object's position is equal to this RigidBody's center of mass.
+     * Get the center of mass of this RigidBody.
+     * @return the center of mass of this RigidBody.
+     */
     public Vector3 getCenter(){
         return this.parentObject.transform.position;
     }

@@ -6,6 +6,10 @@ import frontend.Sprite;
 import java.lang.invoke.MethodHandle;
 import java.util.ArrayList;
 
+/**
+ * Manages the generation of the roads, so only 7 exist at any given time around the player.
+ * Holds the road's layout data for spawning props.
+ */
 public class WorldGenManager implements GlobalUpdate {
 
     public ArrayList<RoadSegment> mapSegments = new ArrayList<RoadSegment>();
@@ -19,6 +23,12 @@ public class WorldGenManager implements GlobalUpdate {
 
     private Player player;
 
+    /**
+     * Creates a new road segment and removes one from the other side of the road.
+     *
+     * @param forward whether to generate the segment ahead of the last one or the other side.
+     * @param shouldSpawnNPCs whether NPCs can spawn on this segment
+     */
     private void generateSegment(boolean forward, boolean shouldSpawnNPCs) {
         RoadSegment newSegment = Methods.instantiate(new RoadSegment());
 
@@ -62,6 +72,10 @@ public class WorldGenManager implements GlobalUpdate {
         }
     }
 
+    /**
+     * Creates the manager and generates the initial road the player starts on.
+     * @param player the player
+     */
     public WorldGenManager(Player player) {
         //generate initial road segments
         for (int i = 0; i <= numOfSegments - 1; i++) {
@@ -69,6 +83,12 @@ public class WorldGenManager implements GlobalUpdate {
         }
     }
 
+    /**
+     * Update is called every frame.
+     *
+     * Finds the segment closest to the player and generates a new segment in whichever direction
+     * has less segments loaded.
+     */
     public void update() {
         Vector3 playerPosition = Main.gameManager.player.transform.position;
         int closestSegmentIndex = -1;
@@ -94,6 +114,9 @@ public class WorldGenManager implements GlobalUpdate {
         }
     }
 
+    /**
+     * A segment of road with a reference to its props so it can destroy them as it is unloaded
+     */
     private class RoadSegment extends GameObject {
         private WorldGenManager manager;
         public ArrayList<GameObject> props = new ArrayList<>();//objects that should be spawned with each road segment, and destroyed with them too.
@@ -105,6 +128,10 @@ public class WorldGenManager implements GlobalUpdate {
         private double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
 
 
+        /**
+         * Adds a prop to this segment's list, so it will be destroyed when the segment unloads.
+         * @param prop the prop to add to this segment.
+         */
         private void addProp(GameObject prop) {
             props.add(prop);
         }
@@ -156,12 +183,21 @@ public class WorldGenManager implements GlobalUpdate {
 
         }
 
+        /**
+         * Spawns an NPC at a random lane
+         */
         private void generateRandomNPCs(){
             NPC npc = Methods.instantiate(new NPC());
             double offset = Methods.random.nextDouble(-0.5,0.5);
             npc.transform.position = new Vector3(lanes[Methods.random.nextInt(0, lanes.length)] + offset,this.transform.position.y,0);
         }
 
+        /**
+         * Initializes the segment.
+         *
+         * @param manager the WorldGenManager that created this segment.
+         * @param shouldSpawnNPCs whether an NPC car should spawn on this segment.
+         */
         public void init(WorldGenManager manager, boolean shouldSpawnNPCs) {
             this.manager = manager;
             generateRandomProps(0,Methods.random.nextInt(0,7),Methods.random.nextInt(-2,3));
@@ -170,12 +206,18 @@ public class WorldGenManager implements GlobalUpdate {
             }
         }
 
+        /**
+         * Creates a new road segment with its sprite and default size.
+         */
         public RoadSegment() {
             this.sprite = new Sprite("images/RoadSegment.png", this, -10, 0);
             this.transform.size = new Vector3(60, 60, 1);
         }
 
 
+        /**
+         * Destroys all of this segment's props and then this segment,
+         */
         public void unload() {
             for (GameObject prop : props) {
                 prop.destroy();

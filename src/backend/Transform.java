@@ -1,5 +1,8 @@
 package backend;
 
+/**
+ * A data container class which allows representation of an object's physical states.
+ */
 public class Transform {
     public Vector3 position;
     public Vector3 size;

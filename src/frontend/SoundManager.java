@@ -2,7 +2,6 @@ package frontend;
 
 import Main.Main;
 import backend.Player;
-import backend.Vector3;
 
 import javax.sound.sampled.*;
 
@@ -386,7 +385,7 @@ public class SoundManager implements InputListener {
     public void engineSoundPitchChange(Player player) {
         if (engine == null) return;
 
-        double speed = player.rigidBody.getMagnitude();
+        double speed = player.rigidBody.getSpeed();
         float pitch = pitchForSpeed(speed);
 
         engine.setTargetPitch(pitch);
@@ -400,7 +399,7 @@ public class SoundManager implements InputListener {
     public void engineSoundVolumeChange(Player player) {
         if (engine == null) return;
 
-        double speed = player.rigidBody.getMagnitude();
+        double speed = player.rigidBody.getSpeed();
         float volume = volumeForSpeed(speed);
         engine.setTargetVolume(volume);
     }
