@@ -74,22 +74,24 @@ public class Camera extends GameObject{
      * Handles the change in position and zoom for the camera object.
      */
     public void lateUpdate(){
-        double speed = target.rigidBody.linearVelocity.magnitude();
+        double speed = ((RigidBody) target.getComponent(ComponentReference.RIGIDBODY)).getSpeed();
         double normalizedSpeed = Math.min(speed / maxSpeedForZoom, 1);
         double zoom = maxZoom - normalizedSpeed * (maxZoom - minZoom);
 
         double lead = normalizedSpeed * maxLeadDistance;
 
-        this.transform.position.y = target.transform.position.y + baseOffsetY + lead;
-        this.transform.position.x = Math.clamp(Methods.lerp(0, target.transform.position.x, 0.1), -maxOffsetX, maxOffsetX);
-        this.transform.position.z = zoom;
+        this.getTransform().position = new Vector3(
+                Math.clamp(Methods.lerp(0, target.getTransform().position.x, 0.1), -maxOffsetX, maxOffsetX),
+                target.getTransform().position.y + baseOffsetY + lead,
+                zoom
+        );
 
         Vector3 newOffset = cameraOffset();
         currentOffset = new Vector3(
                 Methods.lerp(currentOffset.x, newOffset.x, 0.1),
                 Methods.lerp(currentOffset.y, newOffset.y, 0.1),
                 0);
-        this.transform.position = this.transform.position.add(currentOffset);
+        this.getTransform().position = this.getTransform().position.add(currentOffset);
 
         cooldown = (long) (cooldown - Timing.deltaTime());
     }
@@ -197,10 +199,10 @@ enum CameraState{
 
 /**
  * A Graph class implemented manually to control the camera view
- * @param <CameraState> The camera view enum.
+ * @param <T> For this case, the camera view enum.
  */
-class Graph<CameraState> {
-    private final Map<CameraState, List<CameraState>> adjacencyList;
+class Graph<T> {
+    private final Map<T, List<T>> adjacencyList;
 
     /**
      * Create a graph of CameraStates.
@@ -213,7 +215,7 @@ class Graph<CameraState> {
      * Add a key to the graph's map, which points to an arraylist
      * @param node the key to add if it doesn't exist already.
      */
-    public void addNode(CameraState node) {
+    public void addNode(T node) {
         if(!adjacencyList.containsKey(node)) adjacencyList.put(node, new ArrayList<>());
     }
 
@@ -222,7 +224,7 @@ class Graph<CameraState> {
      * @param from the node which gains a reference to the other
      * @param to the node to give from a reference to
      */
-    public void addEdge(CameraState from, CameraState to) {
+    public void addEdge(T from, T to) {
         if (!adjacencyList.containsKey(from)) addNode(from);
         if (!adjacencyList.containsKey(to)) addNode(to);
         adjacencyList.get(from).add(to);
@@ -233,7 +235,7 @@ class Graph<CameraState> {
      * @param node the node to check the neighbors of
      * @return a list of the neighbors of the given node
      */
-    public List<CameraState> getNeighbors(CameraState node) {
+    public List<T> getNeighbors(T node) {
         return adjacencyList.get(node);
     }
 }

@@ -43,10 +43,10 @@ public class Main {
     public static void startGame() {
         updateListeners = new EventListenerList();
         gameManager = Methods.instantiate(new GameManager());
-        soundManager = new SoundManager(gameManager.player);
-        camera = Methods.instantiate(new Camera(gameManager.player));
+        soundManager = new SoundManager(gameManager.getPlayer());
+        camera = Methods.instantiate(new Camera(gameManager.getPlayer()));
         inputManager = new InputManager();
-        inputManager.addListener(gameManager.player);// has to stay here
+        inputManager.addListener(gameManager.getPlayer());// has to stay here
         inputManager.addListener(soundManager);// handles the horn key
         inputManager.addListener(renderer.getGameScreen());
         renderer.addKeyListener(inputManager);
@@ -89,7 +89,7 @@ public class Main {
             idle();
 
             if (camera != null){
-                renderer.renderNextFrame(sprites, camera.transform);
+                renderer.renderNextFrame(sprites, camera.getTransform());
             }
 
 

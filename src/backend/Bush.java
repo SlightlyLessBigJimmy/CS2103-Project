@@ -18,8 +18,8 @@ public class Bush extends GameObject implements TriggerListener {
     public Bush() {
         this.sprite = new Sprite("images/bush.png", this, 10, 0);
         double scale = Methods.random.nextDouble(5, 9);
-        this.transform.size = new Vector3(scale, scale, 1);
-        this.transform.orientation = Methods.random.nextDouble(0, 360);
+        this.getTransform().size = new Vector3(scale, scale, 1);
+        this.getTransform().orientation = Methods.random.nextDouble(0, 360);
         Hitbox.addTriggerListener(this);
     }
 
@@ -35,7 +35,7 @@ public class Bush extends GameObject implements TriggerListener {
         if (parent == this) {
             if (other instanceof Car && !debounce) {
                 parent.sprite.setImage("images/JerseySlideSprites_flattened bush.png");
-                this.transform.orientation = other.transform.orientation;
+                this.getTransform().orientation = other.getTransform().orientation;
                 debounce = true;
             }
         }

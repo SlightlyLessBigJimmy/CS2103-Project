@@ -101,7 +101,7 @@ public class AnimatedSprite extends Sprite{
      * @return a copy of this sprite's parent's transform (position vector)
      */
     public Transform getTransformPos(){
-        Transform src = parentObj.transform;
+        Transform src = parentObj.getTransform();
         return new Transform(
                 new Vector3(src.position.x, src.position.y, src.position.z),
                 new Vector3(src.size.x, src.size.y, src.size.z),

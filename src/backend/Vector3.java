@@ -6,9 +6,9 @@ import java.util.ArrayList;
  * A class which represents a vector with 3 components as well as most of its typical operations.
  */
 public class Vector3{
-    public double x;
-    public double y;
-    public double z;
+    public final double x;
+    public final double y;
+    public final double z;
 
     /**
      * Create a new vector at the origin
@@ -183,10 +183,12 @@ public class Vector3{
      * @return a vector3 clamped to the minimum and maximum values, with each component acting independently.
      */
     public Vector3 clamp(Vector3 minimum, Vector3 maximum) {
-        Vector3 vector = new Vector3();
-        vector.x = this.x < minimum.x ? minimum.x : Math.min(this.x, maximum.x);
-        vector.y = this.y < minimum.y ? minimum.y : Math.min(this.y, maximum.y);
-        vector.z = this.z < minimum.z ? minimum.z : Math.min(this.z, maximum.z);
+        Vector3 vector = new Vector3(
+                this.x < minimum.x ? minimum.x : Math.min(this.x, maximum.x),
+                this.y < minimum.y ? minimum.y : Math.min(this.y, maximum.y),
+                this.z < minimum.z ? minimum.z : Math.min(this.z, maximum.z)
+        );
+
         return vector;
     }
 
@@ -197,10 +199,12 @@ public class Vector3{
      * @return a vector3 clamped to the minimum and maximum values for all components.
      */
     public Vector3 clamp(double minimum, double maximum) {
-        Vector3 vector = new Vector3();
-        vector.x = this.x < minimum ? minimum : Math.min(this.x, maximum);
-        vector.y = this.y < minimum ? minimum : Math.min(this.y, maximum);
-        vector.z = this.z < minimum ? minimum : Math.min(this.z, maximum);
+        Vector3 vector = new Vector3(
+                this.x < minimum ? minimum : Math.min(this.x, maximum),
+                this.y < minimum ? minimum : Math.min(this.y, maximum),
+                this.z < minimum ? minimum : Math.min(this.z, maximum)
+        );
+
         return vector;
     }
 

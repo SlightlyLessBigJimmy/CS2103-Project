@@ -21,8 +21,8 @@ public class Pothole extends GameObject implements TriggerListener {
     public Pothole(){
         this.sprite = new Sprite("images/JerseySlideSprites_Pothole.png", this, 10, 0);
         double scale = Methods.random.nextDouble(3,5);
-        this.transform.size = new Vector3(scale,scale,1);
-        this.transform.orientation = Methods.random.nextDouble(0,360);
+        this.getTransform().size = new Vector3(scale,scale,1);
+        this.getTransform().orientation = Methods.random.nextDouble(0,360);
         Hitbox.addTriggerListener(this);
     }
 

@@ -9,7 +9,7 @@ import frontend.SoundManager;
  * A class representing the player, adding the functionality of input-based movement to the car and camera.
  */
 public class Player extends Car implements InputListener {
-    public boolean isAlive = true;
+    private boolean isAlive = true;
     private boolean wPressed = false;
     private boolean sPressed = false;
     private boolean dPressed = false;
@@ -74,6 +74,10 @@ public class Player extends Car implements InputListener {
         }
     }
 
+    public boolean isAlive() {
+        return this.isAlive;
+    }
+
     /**
      * Used exclusively to enable testing in PlayerTest.java
      */
@@ -98,6 +102,14 @@ public class Player extends Car implements InputListener {
             }
             updateInputs(accelerationInput, steeringInput);
         }
+    }
+
+    /**
+     * Set whether the player is alive
+     * @param alive whether the player should be alive
+     */
+    public void setAlive(boolean alive){
+        isAlive = alive;
     }
 }
 

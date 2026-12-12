@@ -10,8 +10,8 @@ import java.util.NoSuchElementException;
  */
 public class GameObject implements GlobalUpdate{
     public boolean active = true;
-    public Transform transform;
     public Sprite sprite;
+    private final Transform transform;
 
     private final HashMap<ComponentReference, Component> components = new HashMap<>();
     /**
@@ -96,6 +96,14 @@ public class GameObject implements GlobalUpdate{
         for(Component component : components.values()) {
             if(component.active) component.update();
         }
+    }
+
+    /**
+     * Get this GameObject's transform
+     * @return this GameObject's transform
+     */
+    public Transform getTransform() {
+        return this.transform;
     }
 }
 

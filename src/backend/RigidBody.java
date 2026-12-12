@@ -62,7 +62,7 @@ public class RigidBody extends Component {
 
         linearVelocity = linearVelocity.multiply(Math.exp(-linearDrag * Timing.deltaTime()));
 
-        parentObject.transform.position = parentObject.transform.position.add(linearVelocity.multiply(Timing.deltaTime()));
+        parentObject.getTransform().position = parentObject.getTransform().position.add(linearVelocity.multiply(Timing.deltaTime()));
 
         forceAccumulator = new Vector3(); //TODO: This method makes instantaneous forces less impactful at higher frame rates.
     }
@@ -74,7 +74,7 @@ public class RigidBody extends Component {
 
         // If the angle for the object was marked this frame, set it to that. Otherwise, proceed with angular physics.
         if (!Double.isNaN(rotationTarget)) {
-            parentObject.transform.orientation = rotationTarget;
+            parentObject.getTransform().orientation = rotationTarget;
             angularVelocity = 0;
             torqueAccumulator = 0;
             rotationTarget = Double.NaN;
@@ -84,7 +84,7 @@ public class RigidBody extends Component {
         angularVelocity += (torqueAccumulator * inverseInertia) * Timing.deltaTime();
         angularVelocity *= Math.exp(-angularDrag * Timing.deltaTime());
 
-        parentObject.transform.orientation = ((parentObject.transform.orientation + angularVelocity * Timing.deltaTime()) % 360 + 360) % 360;//wrap around to 0-360
+        parentObject.getTransform().orientation = ((parentObject.getTransform().orientation + angularVelocity * Timing.deltaTime()) % 360 + 360) % 360;//wrap around to 0-360
 
         torqueAccumulator = 0; //TODO: This method makes instantaneous forces less impactful at higher frame rates.
     }
@@ -207,6 +207,6 @@ public class RigidBody extends Component {
      * @return the center of mass of this RigidBody.
      */
     public Vector3 getCenter(){
-        return this.parentObject.transform.position;
+        return this.parentObject.getTransform().position;
     }
 }

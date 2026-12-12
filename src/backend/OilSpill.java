@@ -20,8 +20,8 @@ public class OilSpill extends GameObject implements TriggerListener {
     public OilSpill(){
         this.sprite = new Sprite("images/OilSpill.png", this, 10, 0);
         double scale = Methods.random.nextDouble(15,20);
-        this.transform.size = new Vector3(scale,scale,1);
-        this.transform.orientation = Methods.random.nextDouble(0,360);
+        this.getTransform().size = new Vector3(scale,scale,1);
+        this.getTransform().orientation = Methods.random.nextDouble(0,360);
         Hitbox.addTriggerListener(this);
         debounce = false;
 

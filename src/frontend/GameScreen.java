@@ -1,6 +1,8 @@
 package frontend;
 
 import Main.Main;
+import backend.ComponentReference;
+import backend.RigidBody;
 import backend.Transform;
 
 import javax.imageio.ImageIO;
@@ -276,7 +278,7 @@ public class GameScreen extends Screen implements InputListener {
         //update finger math
         fingerX = getWidth()-speedDial.getWidth()-10  + (speedDial.getWidth()/2)  + 60;
         fingerY = getHeight()-speedDial.getHeight()-10  + (speedDial.getHeight()/2) + 30;
-        double speed = Main.gameManager.player.rigidBody.getSpeed();
+        double speed = ((RigidBody) Main.gameManager.getPlayer().getComponent(ComponentReference.RIGIDBODY)).getSpeed();
         //we will find the ratio 0-1 and that is where our finger will point
         double ratio = speed/100;
         ratio = Math.clamp(ratio,0,1);
@@ -284,7 +286,7 @@ public class GameScreen extends Screen implements InputListener {
         //                    -negative start degress + end degrees * ratio(how far in speed) + any offset
 
         //updateHealth
-        healthBar.setValue((int)Main.gameManager.player.health);
+        healthBar.setValue((int)Main.gameManager.getPlayer().getHealth());
 
 
     }
@@ -297,7 +299,7 @@ public class GameScreen extends Screen implements InputListener {
         healthBar.setVisible(true);
         healthBar.setString("Health: " + healthBar.getValue() );
         score.setVisible(true);
-        score.setText("Score: " + String.valueOf((int)(Main.gameManager.player.transform.position.y)));
+        score.setText("Score: " + String.valueOf((int)(Main.gameManager.getPlayer().getTransform().position.y)));
         g.setColor(new Color(255, 251, 118,50));
         g.fillOval(getWidth()-speedDial.getWidth()-20,getHeight()-speedDial.getHeight()-40,speedDial.getWidth()*2,speedDial.getHeight()*2);
         g.drawImage(speedDial,null,(getWidth()-speedDial.getWidth()-15),getHeight()-speedDial.getHeight()-30);
@@ -307,7 +309,7 @@ public class GameScreen extends Screen implements InputListener {
         g.scale(0.2,0.2);
         g.drawImage(finger,-400,-420,null);
 
-        if ( !Main.gameManager.player.isAlive) {
+        if ( !Main.gameManager.getPlayer().isAlive()) {
             retry.setVisible(true);
             retry.setEnabled(true);
             retry.repaint();

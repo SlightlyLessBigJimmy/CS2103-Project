@@ -19,8 +19,8 @@ public class BananaPeel extends GameObject implements TriggerListener {
     public BananaPeel(){
         this.sprite = new Sprite("images/JerseySlideSprites_Bananana .png", this, 10, 0);
         double scale = Methods.random.nextDouble(3,5);
-        this.transform.size = new Vector3(scale,scale,1);
-        this.transform.orientation = Methods.random.nextDouble(0,360);
+        this.getTransform().size = new Vector3(scale,scale,1);
+        this.getTransform().orientation = Methods.random.nextDouble(0,360);
         Hitbox.addTriggerListener(this);
     }
 

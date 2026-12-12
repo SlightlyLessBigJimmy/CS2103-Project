@@ -17,7 +17,6 @@ public class Hitbox extends Component{
     private final ArrayList<Vector3> vertices; //Positions of vertices on hitboxes relative to their origins.
     private final double distanceFurthestVertex; //Helps with optimization, could also just precompute this later instead of on Hitbox creation
 
-    private final GameObject parentObject; //The game object which this hitbox is attached to.
     private static final EventListenerList collisionListeners = new EventListenerList(); //A list of all collision listeners
     private static final EventListenerList triggerListeners = new EventListenerList(); //A list of all trigger listeners
     private boolean movable = true;
@@ -35,8 +34,8 @@ public class Hitbox extends Component{
     //region constructors
     /**
      * Make a new Hitbox with a given list of vertices and a GameObject to attach to. Assumes the hitbox is movable and is not a trigger.
-     * @param vertices
-     * @param parentObject
+     * @param vertices the vertices of the hitbox.
+     * @param parentObject the GameObject which this Hitbox is a child of.
      */
     public Hitbox(ArrayList<Vector3> vertices, GameObject parentObject) {
         this(vertices, parentObject, true, false);
@@ -53,7 +52,6 @@ public class Hitbox extends Component{
         super(parentObject);
         if (vertices.size() < 3) throw new IllegalArgumentException("Need at least 3 vertices in a hitbox.");
         this.vertices = vertices; //If there are duplicate vertices back to back, things break. Don't.
-        this.parentObject = parentObject;
         //Vertices are relative to the hitbox's origin, so measure from the origin (not wherever the parent happens to be right now).
         this.distanceFurthestVertex = vertices.stream().mapToDouble(Vector3::magnitude).max()
                 .orElseThrow(() -> new IllegalStateException("Somehow there wasn't a furthest vertex!"));
@@ -287,7 +285,7 @@ public class Hitbox extends Component{
      * Move the parent object to account for overlap in collisions between frames
      * @param translation how much error to account for.
      */
-    private void translate(Vector3 translation) {this.parentObject.transform.position = this.parentObject.transform.position.add(translation);}
+    private void translate(Vector3 translation) {this.parentObject.getTransform().position = this.parentObject.getTransform().position.add(translation);}
 
     /**
      * Add to the collision queue, its slightly more visually pleasing to extract this than do it in intersects2D
@@ -378,11 +376,11 @@ public class Hitbox extends Component{
      */
     private static boolean filterFar(Hitbox a, Hitbox b) {
         //TODO: Optimize, cause for an optimization feature this is horrible
-        double aLargeFactor = Math.max(a.parentObject.transform.size.x, a.parentObject.transform.size.y);
-        double bLargeFactor = Math.max(b.parentObject.transform.size.x, b.parentObject.transform.size.y);
+        double aLargeFactor = Math.max(a.parentObject.getTransform().size.x, a.parentObject.getTransform().size.y);
+        double bLargeFactor = Math.max(b.parentObject.getTransform().size.x, b.parentObject.getTransform().size.y);
 
         return a.distanceFurthestVertex * aLargeFactor + b.distanceFurthestVertex * bLargeFactor
-                < a.parentObject.transform.position.distance(b.parentObject.transform.position);
+                < a.parentObject.getTransform().position.distance(b.parentObject.getTransform().position);
     }
 
     /**
@@ -394,9 +392,9 @@ public class Hitbox extends Component{
         //Vector3 math returns new vectors, so the local vertices are never modified and don't need to be cloned first.
         ArrayList<Vector3> newVertices = new ArrayList<>(hitbox.vertices.size());
         for (Vector3 vert : hitbox.vertices) {
-            vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling up
-            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
-            vert = vert.add(hitbox.parentObject.transform.position);
+            vert = vert.multiply(hitbox.parentObject.getTransform().size); //To make sure that the hitboxes match up with scaling up
+            vert = vert.rotate2D(hitbox.parentObject.getTransform().orientation);
+            vert = vert.add(hitbox.parentObject.getTransform().position);
             newVertices.add(vert);
         }
         return newVertices;
@@ -408,9 +406,9 @@ public class Hitbox extends Component{
      * @return The vertex's position in the local space of this hitbox.
      */
     private Vector3 vertexLocalSpace(Vector3 vertex) {
-        vertex = vertex.subtract(this.parentObject.transform.position);
-        vertex = vertex.divide(this.parentObject.transform.size);
-        vertex = vertex.unrotate2D(this.parentObject.transform.orientation);
+        vertex = vertex.subtract(this.parentObject.getTransform().position);
+        vertex = vertex.divide(this.parentObject.getTransform().size);
+        vertex = vertex.unrotate2D(this.parentObject.getTransform().orientation);
         return vertex;
     }
 
@@ -535,7 +533,7 @@ public class Hitbox extends Component{
         double closestDist = Integer.MAX_VALUE;
         Hitbox closestHit = null;
         for (Hitbox hit : hits){
-            double distance = hit.getParentObject().transform.position.distance(origin);
+            double distance = hit.getParentObject().getTransform().position.distance(origin);
             if(distance < closestDist){
                 closestHit = hit;
                 closestDist = distance;
@@ -554,7 +552,7 @@ public class Hitbox extends Component{
      * @return GameObject's position, under the assumption that it's the center.
      */
     public Vector3 getCenter() {
-        return this.parentObject.transform.position;
+        return this.parentObject.getTransform().position;
     }
 
     /**
@@ -607,7 +605,7 @@ public class Hitbox extends Component{
             markers.removeLast().destroy();
         }
         for (int i = 0; i < positions.size(); i++) {
-            markers.get(i).transform.position = positions.get(i); //positions are freshly computed vectors, so no aliasing
+            markers.get(i).getTransform().position = positions.get(i); //positions are freshly computed vectors, so no aliasing
         }
     }
 
@@ -633,9 +631,9 @@ public class Hitbox extends Component{
         public Vector3 next() {
             if (!hasNext()) throw new NoSuchElementException("No more vertices in this hitbox.");
             Vector3 vert = hitbox.vertices.get(index++);
-            vert = vert.multiply(hitbox.parentObject.transform.size); //To make sure that the hitboxes match up with scaling
-            vert = vert.rotate2D(hitbox.parentObject.transform.orientation);
-            return vert.add(hitbox.parentObject.transform.position);
+            vert = vert.multiply(hitbox.parentObject.getTransform().size); //To make sure that the hitboxes match up with scaling
+            vert = vert.rotate2D(hitbox.parentObject.getTransform().orientation);
+            return vert.add(hitbox.parentObject.getTransform().position);
         }
     }
     /**

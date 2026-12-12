@@ -22,18 +22,18 @@ public class Car extends GameObject implements CollisionListener{
     private final double brakingFactor;
     private final double maxDistanceFromRoad;
 
-    public int accelerationInput;
-    public int steeringInput;
+    protected int accelerationInput;
+    protected int steeringInput;
 
-    public double health;
+    private double health;
     protected double crashDamageMultiplier = 1;
 
     private double temporaryDriftFactor;
     private double temporaryDriftTimer;
 
-    public final RigidBody rigidBody = new RigidBody(this);
+    private final RigidBody rigidBody = new RigidBody(this);
 
-    public final Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.9, 4), this);
+    private final Hitbox hitbox = new Hitbox(Methods.polygonHitbox(0.9, 4), this);
 
     private boolean isDead = false;
     private boolean crashDebounce = false;
@@ -91,14 +91,14 @@ public class Car extends GameObject implements CollisionListener{
      */
     private void applyEngineForce(){
         //used to check if breaking
-        double forwardSpeed = rigidBody.linearVelocity.dot(this.transform.up());
+        double forwardSpeed = rigidBody.linearVelocity.dot(this.getTransform().up());
 
         //prevents the car from sliding for a long time with no input
         if (accelerationInput == 0 && rigidBody.linearVelocity.magnitude() <= slowingThreshold){
             rigidBody.linearVelocity = rigidBody.linearVelocity.multiply(slowingMultiplier);
         }
 
-        Vector3 engineForce = this.transform.up().multiply(accelerationInput).multiply(accelerationFactor);
+        Vector3 engineForce = this.getTransform().up().multiply(accelerationInput).multiply(accelerationFactor);
 
         if (accelerationInput * forwardSpeed < 0){//breaking
             engineForce = engineForce.multiply(brakingFactor);
@@ -113,8 +113,8 @@ public class Car extends GameObject implements CollisionListener{
     private void applySteering()
     {
         // get forward and right velocity of the car
-        Vector3 forwardVelocity = this.transform.up().multiply(rigidBody.linearVelocity.dot(this.transform.up()));
-        Vector3 rightVelocity = this.transform.right().multiply(rigidBody.linearVelocity.dot(this.transform.right()));
+        Vector3 forwardVelocity = this.getTransform().up().multiply(rigidBody.linearVelocity.dot(this.getTransform().up()));
+        Vector3 rightVelocity = this.getTransform().right().multiply(rigidBody.linearVelocity.dot(this.getTransform().right()));
 
         // remove the orthogonal velocity based on the drift factor
         rigidBody.linearVelocity = forwardVelocity.add(rightVelocity.multiply(Math.pow(driftFactor * temporaryDriftFactor, Timing.deltaTime())));
@@ -124,7 +124,7 @@ public class Car extends GameObject implements CollisionListener{
         minSpeedBeforeAllowTurningFactor = Math.clamp(minSpeedBeforeAllowTurningFactor, 0.01, 1);
 
         // invert steering while reversing
-        int direction = rigidBody.linearVelocity.dot(this.transform.up()) >= 0 ? -1 : 1;
+        int direction = rigidBody.linearVelocity.dot(this.getTransform().up()) >= 0 ? -1 : 1;
 
         // apply steering by rotating the car object with torque
         rigidBody.addTorque(steeringInput * turnFactor * minSpeedBeforeAllowTurningFactor * direction);
@@ -140,7 +140,7 @@ public class Car extends GameObject implements CollisionListener{
         double targetDrag;//the max drag
         double rate;//how fast to approach the max
 
-        if (transform.position.x > roadBounds[0] && transform.position.x < roadBounds[1]){
+        if (getTransform().position.x > roadBounds[0] && getTransform().position.x < roadBounds[1]){
             //on-road
             targetDrag = maxDragResistance;
             rigidBody.angularDrag = baseAngularDragResistance;
@@ -170,7 +170,7 @@ public class Car extends GameObject implements CollisionListener{
             crashDebounce = false;
         }
 
-        if(transform.position.x > roadBounds[1] + maxDistanceFromRoad || transform.position.x < roadBounds[0] - maxDistanceFromRoad && health > 0){
+        if(getTransform().position.x > roadBounds[1] + maxDistanceFromRoad || getTransform().position.x < roadBounds[0] - maxDistanceFromRoad && health > 0){
             dealDamage(1000);
         }
     }
@@ -186,9 +186,9 @@ public class Car extends GameObject implements CollisionListener{
             if (this instanceof Player){
                 System.out.println("game over");
                 //Main.renderer.setGameState(Renderer.GameState.GAMEOVER);
-                Main.gameManager.player.isAlive = false;
+                Main.gameManager.player.setAlive(false);
                 try {
-                    GameObject explosionHost = new GameObject(this.transform);
+                    GameObject explosionHost = new GameObject(this.getTransform());
                     explosionHost.sprite = new AnimatedSprite("images/explosion.gif",explosionHost, sprite.getZindex()+1,0.0, true );;
                     Main.addToUpdateListeners(explosionHost);
                 } catch (Exception e) {
@@ -216,6 +216,14 @@ public class Car extends GameObject implements CollisionListener{
     public void setTemporaryDriftFactor(double factor, double duration){
         temporaryDriftFactor = factor;
         temporaryDriftTimer = duration;
+    }
+
+    /**
+     * Get the health of the car
+     * @return the health of the car
+     */
+    public double getHealth(){
+        return this.health;
     }
 
     /**

@@ -15,7 +15,7 @@ public class NPC extends Car implements GlobalUpdate{
      * makes a new NPC car on the road that will drive constantly at its assigned maxSpeed and correct itself if driving off the lanes
      */
     public NPC(){
-        this.transform.size = new Vector3(5, 9,1);
+        this.getTransform().size = new Vector3(5, 9,1);
         maxSpeed = (Math.random()*30)+30;
 
         String carImage = switch (Methods.random.nextInt(0,6)) {
@@ -30,7 +30,7 @@ public class NPC extends Car implements GlobalUpdate{
         despawnDistance = 500;
 
         if(Methods.random.nextInt(0,100) == 50){
-            transform.orientation = 180;
+            getTransform().orientation = 180;
         }
     }
 
@@ -39,7 +39,7 @@ public class NPC extends Car implements GlobalUpdate{
      * @return the X position of the lane
      */
     private double findClosestLane(){
-        double x = transform.position.x;
+        double x = getTransform().position.x;
 
         double closest = lanes[0];
         double minDiff = Math.abs(lanes[0] - x);
@@ -59,16 +59,16 @@ public class NPC extends Car implements GlobalUpdate{
      * Update is called every frame
      */
     public void update() {
-        double speed = rigidBody.linearVelocity.magnitude();
+        double speed = ((RigidBody) this.getComponent(ComponentReference.RIGIDBODY)).getSpeed();
         double lane = findClosestLane();
 
-        double offset = lane - transform.position.x;
+        double offset = lane - getTransform().position.x;
 
         double targetHeading = Math.max(-15, Math.min(15, -offset * 3));
         if(hardMode){
             targetHeading = 180 - targetHeading;
         }
-        double error = ((targetHeading - transform.orientation) % 360 + 540) % 360 - 180;
+        double error = ((targetHeading - getTransform().orientation) % 360 + 540) % 360 - 180;
 
         if (error > 3) {
             steeringInput = -1;
@@ -84,7 +84,7 @@ public class NPC extends Car implements GlobalUpdate{
             accelerationInput = 0;
         }
 
-        if (transform.position.distance(Main.gameManager.player.transform.position) > despawnDistance){
+        if (getTransform().position.distance(Main.gameManager.player.getTransform().position) > despawnDistance){
             this.destroy();
         }
 

@@ -11,17 +11,26 @@ import java.util.ArrayList;
  * Holds the road's layout data for spawning props.
  */
 public class WorldGenManager implements GlobalUpdate {
+    double[] lanes = {-21.6, -12, -2.5, 7.8};//the x values f the center of each lane
+    double[] roadBounds = {-30.57, 22.95};//the x values of the start and end of the concrete part of the road
 
-    public ArrayList<RoadSegment> mapSegments = new ArrayList<RoadSegment>();
-    public int numOfSegments = 7; //the number of segments to keep loaded at a given time
+    private ArrayList<RoadSegment> mapSegments = new ArrayList<RoadSegment>();
+    private int numOfSegments = 7; //the number of segments to keep loaded at a given time
 
     //TODO: this is like a really stupid way of determining where to put what props...
     // but since the road is one sprite idk what else to do, please give ideas
-    public double[] lanes = {-21.6, -12, -2.5, 7.8};//the x values of the center of each lane
-    public double[] roadBounds = {-30.57, 22.95};//the x values of the start and end of the concrete part of the road
-    public double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
+    private double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
 
-    private Player player;
+
+    /**
+     * Creates the manager and generates the initial road the player starts on.
+     */
+    public WorldGenManager() {
+        //generate initial road segments
+        for (int i = 0; i <= numOfSegments - 1; i++) {
+            generateSegment(true, false);
+        }
+    }
 
     /**
      * Creates a new road segment and removes one from the other side of the road.
@@ -33,7 +42,7 @@ public class WorldGenManager implements GlobalUpdate {
         RoadSegment newSegment = Methods.instantiate(new RoadSegment());
 
         if (mapSegments.isEmpty()) {//spawn at the origin if there are no other segments
-            newSegment.transform.position = new Vector3(0, 0, 0);
+            newSegment.getTransform().position = new Vector3(0, 0, 0);
             mapSegments.add(newSegment);
             return;
         }
@@ -51,9 +60,9 @@ public class WorldGenManager implements GlobalUpdate {
         }
 
         //distance is calculated from half the size of each of the two relevant segments (previous and new)
-        double distance = previous.transform.size.y / 2 + newSegment.transform.size.y / 2 - overlap;
+        double distance = previous.getTransform().size.y / 2 + newSegment.getTransform().size.y / 2 - overlap;
 
-        newSegment.transform.position = previous.transform.position.add(previous.transform.up().multiply(distance * direction));
+        newSegment.getTransform().position = previous.getTransform().position.add(previous.getTransform().up().multiply(distance * direction));
 
         newSegment.init(this, shouldSpawnNPCs);
 
@@ -73,29 +82,18 @@ public class WorldGenManager implements GlobalUpdate {
     }
 
     /**
-     * Creates the manager and generates the initial road the player starts on.
-     * @param player the player
-     */
-    public WorldGenManager(Player player) {
-        //generate initial road segments
-        for (int i = 0; i <= numOfSegments - 1; i++) {
-            generateSegment(true, false);
-        }
-    }
-
-    /**
      * Update is called every frame.
      *
      * Finds the segment closest to the player and generates a new segment in whichever direction
      * has less segments loaded.
      */
     public void update() {
-        Vector3 playerPosition = Main.gameManager.player.transform.position;
+        Vector3 playerPosition = Main.gameManager.player.getTransform().position;
         int closestSegmentIndex = -1;
         double closestDistance = Double.MAX_VALUE;
         int index = 0;
         for (RoadSegment segment : mapSegments) {
-            double distance = segment.transform.position.distance(playerPosition);
+            double distance = segment.getTransform().position.distance(playerPosition);
             if (distance < closestDistance) {
                 closestSegmentIndex = index;
                 closestDistance = distance;
@@ -123,10 +121,6 @@ public class WorldGenManager implements GlobalUpdate {
 
         //TODO: this is like a really stupid way of determining where to put what props...
         // but since the road is one sprite idk what else to do, please give ideas
-        private double[] laneAxis = {-21.6, -12, -2.5, 7.8};//the x values of the center of each lane
-        private double[] roadBounds = {-30.57, 22.95};//the x values of the start and end of the concrete part of the road
-        private double maxDistanceFromRoad = 25;//the max distance to spawn grass props away from the edge of the road
-
 
         /**
          * Adds a prop to this segment's list, so it will be destroyed when the segment unloads.
@@ -146,9 +140,9 @@ public class WorldGenManager implements GlobalUpdate {
         private void generateRandomProps(int numLaneProps, int numGrassProps, int numRoadProps) {
             for (int i = 0; i < numLaneProps; i++) {
                 GameObject prop = PropRegistry.getRandom(PropRegistry.Category.LANE);
-                prop.transform.position = new Vector3(
+                prop.getTransform().position = new Vector3(
                         manager.lanes[Methods.random.nextInt(0, manager.lanes.length)],
-                        Methods.random.nextDouble(transform.position.y - transform.size.y / 2, transform.position.y + transform.size.y / 2),
+                        Methods.random.nextDouble(getTransform().position.y - getTransform().size.y / 2, getTransform().position.y + getTransform().size.y / 2),
                         0
                 );
                 addProp(Methods.instantiate(prop));
@@ -164,18 +158,18 @@ public class WorldGenManager implements GlobalUpdate {
                 }
 
 
-                prop.transform.position = new Vector3(
+                prop.getTransform().position = new Vector3(
                         x,
-                        Methods.random.nextDouble(transform.position.y - transform.size.y / 2, transform.position.y + transform.size.y / 2),
+                        Methods.random.nextDouble(getTransform().position.y - getTransform().size.y / 2, getTransform().position.y + getTransform().size.y / 2),
                         0
                 );
                 addProp(Methods.instantiate(prop));
             }
             for (int i = 0; i < numRoadProps; i++) {
                 GameObject prop = PropRegistry.getRandom(PropRegistry.Category.ROAD);
-                prop.transform.position = new Vector3(
+                prop.getTransform().position = new Vector3(
                         Methods.random.nextDouble(manager.roadBounds[0], manager.roadBounds[1]),
-                        Methods.random.nextDouble(transform.position.y - transform.size.y / 2, transform.position.y + transform.size.y / 2),
+                        Methods.random.nextDouble(getTransform().position.y - getTransform().size.y / 2, getTransform().position.y + getTransform().size.y / 2),
                         0
                 );
                 addProp(Methods.instantiate(prop));
@@ -189,7 +183,7 @@ public class WorldGenManager implements GlobalUpdate {
         private void generateRandomNPCs(){
             NPC npc = Methods.instantiate(new NPC());
             double offset = Methods.random.nextDouble(-0.5,0.5);
-            npc.transform.position = new Vector3(lanes[Methods.random.nextInt(0, lanes.length)] + offset,this.transform.position.y,0);
+            npc.getTransform().position = new Vector3(lanes[Methods.random.nextInt(0, lanes.length)] + offset,this.getTransform().position.y,0);
         }
 
         /**
@@ -211,7 +205,7 @@ public class WorldGenManager implements GlobalUpdate {
          */
         public RoadSegment() {
             this.sprite = new Sprite("images/RoadSegment.png", this, -10, 0);
-            this.transform.size = new Vector3(60, 60, 1);
+            this.getTransform().size = new Vector3(60, 60, 1);
         }
 
 

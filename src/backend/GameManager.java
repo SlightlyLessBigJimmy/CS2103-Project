@@ -10,9 +10,9 @@ import java.util.List;
  */
 public class GameManager implements GlobalUpdate {
 
-    public Player player;
+    protected Player player;
 
-    public WorldGenManager worldGenManager;
+    protected WorldGenManager worldGenManager;
 
     /**
      * Start is called once upon game initialization.
@@ -23,15 +23,15 @@ public class GameManager implements GlobalUpdate {
         System.out.println("GameStarted");
         //Create the player
         player = Methods.instantiate(new Player());
-        player.transform.size = new Vector3(5, 9,1);
+        player.getTransform().size = new Vector3(5, 9,1);
         player.sprite = new Sprite("images/Car_Green.png", player, 100, 0);
 
         //Start world generation
-        worldGenManager = Methods.instantiate(new WorldGenManager(player));
+        worldGenManager = Methods.instantiate(new WorldGenManager());
 
         //move the player to the starting position
         Vector3 playerStartingPos = new Vector3(0,170,0);
-        player.transform.position = playerStartingPos;
+        player.getTransform().position = playerStartingPos;
 
 
         /*
@@ -39,5 +39,9 @@ public class GameManager implements GlobalUpdate {
         npcTest.transform.position = playerStartingPos.add(new Vector3(0,-20,0));
 */
         new CollisionPhysicsManager();
+    }
+
+    public Player getPlayer() {
+        return this.player;
     }
 }
