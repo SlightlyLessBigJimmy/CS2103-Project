@@ -41,6 +41,10 @@ public class GameManager implements GlobalUpdate {
         new CollisionPhysicsManager();
     }
 
+    /**
+     * Get the player reference
+     * @return a reference to the player
+     */
     public Player getPlayer() {
         return this.player;
     }

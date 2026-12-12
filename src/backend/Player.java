@@ -74,10 +74,21 @@ public class Player extends Car implements InputListener {
         }
     }
 
+    /**
+     * Get whether the player is alive
+     * @return whether the player is alive
+     */
     public boolean isAlive() {
         return this.isAlive;
     }
 
+    /**
+     * Set whether the player is alive
+     * @param alive whether the player should be alive
+     */
+    public void setAlive(boolean alive){
+        isAlive = alive;
+    }
     /**
      * Used exclusively to enable testing in PlayerTest.java
      */
@@ -104,12 +115,6 @@ public class Player extends Car implements InputListener {
         }
     }
 
-    /**
-     * Set whether the player is alive
-     * @param alive whether the player should be alive
-     */
-    public void setAlive(boolean alive){
-        isAlive = alive;
-    }
+
 }
 
